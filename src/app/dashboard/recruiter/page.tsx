@@ -2,7 +2,7 @@
 
 import { useSelector } from 'react-redux';
 import ProtectedLayout from '../../../components/layout/ProtectedLayout';
-import LogoutButton from '../../../components/LogoutButton';
+import DashboardLayout from '../../../components/layout/DashboardLayout';
 import { RootState } from './../../store/index';
 
 export default function RecruiterDashboard() {
@@ -10,27 +10,64 @@ export default function RecruiterDashboard() {
 
   return (
     <ProtectedLayout allowedRoles={['RECRUITER']}>
-      <div className="min-h-screen bg-gray-100">
-        <header className="bg-white shadow">
-          <div className="max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8 flex justify-between items-center">
-            <h1 className="text-3xl font-bold text-gray-900">Recruiter Dashboard</h1>
-            <div className="flex items-center space-x-4">
-              <span className="text-gray-700">Welcome, {user?.name}</span>
-              <LogoutButton />
-            </div>
+      <DashboardLayout>
+        <div className="py-6">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <h1 className="text-2xl font-semibold text-gray-900">Recruiter Dashboard</h1>
           </div>
-        </header>
-        <main>
-          <div className="max-w-7xl mx-auto py-6 sm:px-6 lg:px-8">
-            {/* Dashboard content goes here */}
-            <div className="px-4 py-6 sm:px-0">
-              <div className="border-4 border-dashed border-gray-200 rounded-lg h-96 p-4">
-                <p>Your recruiter dashboard content here.</p>
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-6">
+            <div className="bg-white shadow overflow-hidden sm:rounded-lg">
+              <div className="px-4 py-5 sm:px-6">
+                <h2 className="text-lg leading-6 font-medium text-gray-900">Dashboard Overview</h2>
+                <p className="mt-1 max-w-2xl text-sm text-gray-500">Key metrics and activities.</p>
+              </div>
+              <div className="border-t border-gray-200">
+                <dl>
+                  <div className="bg-gray-50 px-4 py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
+                    <dt className="text-sm font-medium text-gray-500">Active Candidates</dt>
+                    <dd className="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">24</dd>
+                  </div>
+                  <div className="bg-white px-4 py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
+                    <dt className="text-sm font-medium text-gray-500">Open Positions</dt>
+                    <dd className="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">12</dd>
+                  </div>
+                  <div className="bg-gray-50 px-4 py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
+                    <dt className="text-sm font-medium text-gray-500">Interviews This Week</dt>
+                    <dd className="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">8</dd>
+                  </div>
+                  <div className="bg-white px-4 py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
+                    <dt className="text-sm font-medium text-gray-500">Placements This Month</dt>
+                    <dd className="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">3</dd>
+                  </div>
+                </dl>
+              </div>
+            </div>
+
+            <div className="mt-8 bg-white shadow overflow-hidden sm:rounded-lg">
+              <div className="px-4 py-5 sm:px-6">
+                <h2 className="text-lg leading-6 font-medium text-gray-900">Recent Activity</h2>
+                <p className="mt-1 max-w-2xl text-sm text-gray-500">Your latest actions and updates.</p>
+              </div>
+              <div className="border-t border-gray-200">
+                <div className="px-4 py-3 sm:px-6">
+                  <div className="text-sm text-gray-500">Today</div>
+                  <ul className="mt-2 divide-y divide-gray-200">
+                    <li className="py-3">Added new candidate profile for Senior Developer position</li>
+                    <li className="py-3">Scheduled interview with John Doe for Product Manager role</li>
+                  </ul>
+                </div>
+                <div className="px-4 py-3 border-t border-gray-200 sm:px-6">
+                  <div className="text-sm text-gray-500">Yesterday</div>
+                  <ul className="mt-2 divide-y divide-gray-200">
+                    <li className="py-3">Updated status for 3 candidates</li>
+                    <li className="py-3">Reviewed 8 new applications</li>
+                  </ul>
+                </div>
               </div>
             </div>
           </div>
-        </main>
-      </div>
+        </div>
+      </DashboardLayout>
     </ProtectedLayout>
   );
 }

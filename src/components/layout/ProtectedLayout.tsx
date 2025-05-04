@@ -1,18 +1,21 @@
 'use client';
 
-import { useEffect } from 'react';
-import { useRouter } from 'next/navigation';
+import { ReactNode, useEffect } from 'react';
 import { useSelector } from 'react-redux';
+import { useRouter } from 'next/navigation';
 import { RootState } from './../../app/store/index';
+// import { UserRole } from '../../../constants/userRoles';
 
 interface ProtectedLayoutProps {
-  children: React.ReactNode;
-  allowedRoles?: string[];
+  children: ReactNode;
+  allowedRoles: string[];
+  useDashboardLayout?: boolean;
 }
 
 export default function ProtectedLayout({ 
   children, 
-  allowedRoles = ['COMPANY', 'RECRUITER', 'ADMIN', 'INTERNAL'] 
+  allowedRoles,
+  useDashboardLayout = false
 }: ProtectedLayoutProps) {
   const { isAuthenticated, user } = useSelector((state: RootState) => state.auth);
   const router = useRouter();
@@ -24,8 +27,9 @@ export default function ProtectedLayout({
       return;
     }
 
-    // If authenticated but not in allowed roles, redirect to appropriate dashboard
+    // If user doesn't have required role, redirect appropriately
     if (user && !allowedRoles.includes(user.role)) {
+      // Redirect based on user role
       switch (user.role) {
         case 'COMPANY':
           router.push('/dashboard/company');
@@ -45,16 +49,28 @@ export default function ProtectedLayout({
     }
   }, [isAuthenticated, user, router, allowedRoles]);
 
-  // If not authenticated, show nothing while redirecting
-  if (!isAuthenticated) {
-    return <div className="flex justify-center items-center h-screen">Loading...</div>;
+  // Show loading while checking authentication
+  if (!isAuthenticated || !user) {
+    return (
+      <div className="flex justify-center items-center h-screen">
+        <div className="text-center">
+          <p>Loading...</p>
+        </div>
+      </div>
+    );
   }
 
-  // If authenticated but not in allowed roles, show nothing while redirecting
-  if (user && !allowedRoles.includes(user.role)) {
-    return <div className="flex justify-center items-center h-screen">Loading...</div>;
+  // If user has required role, render the children
+  if (allowedRoles.includes(user.role)) {
+    return <>{children}</>;
   }
 
-  // If authenticated and in allowed roles, show the children
-  return <>{children}</>;
+  // Fallback while redirecting
+  return (
+    <div className="flex justify-center items-center h-screen">
+      <div className="text-center">
+        <p>You don't have permission to access this page. Redirecting...</p>
+      </div>
+    </div>
+  );
 }
