@@ -1,0 +1,181 @@
+Milestone Plan for Recruitment Platform Development
+Milestone 1: Project Setup & Authentication System (5 days, 4,000 INR)
+
+Days 1-2: Project initialization and environment setup
+
+Setup Next.js project with TypeScript
+Configure MongoDB connection
+Implement folder structure and basic components
+Setup Git repository
+
+
+Days 3-5: Authentication and user management
+
+Implement role-based authentication (Company, Recruiter, Admin, Internal Team)
+Create registration and login functionality
+Design and implement user profile pages
+Set up session management and security
+
+
+
+Deliverables: Project repository with working authentication system, user roles, and profile pages
+Milestone 2: Public Pages & Company Dashboard (6 days, 4,000 INR)
+
+Days 6-7: Public home page implementation
+
+Create responsive hero section with banner
+Implement job search bar with filters
+Build public job listings section
+Develop static pages (About Us, How it Works, etc.)
+
+
+Days 8-11: Company dashboard development
+
+Create job posting functionality with all required fields
+Implement job management (edit/delete)
+Build screening questions system
+Develop commission settings interface
+Create resume viewing interface
+Implement team member management
+
+
+
+Deliverables: Working public pages and complete company dashboard with all specified functionality
+Milestone 3: Recruiter Dashboard & Admin Panel (6 days, 4,000 INR)
+
+Days 12-14: Recruiter/Vendor dashboard
+
+Implement job browsing with filters
+Create resume upload functionality with required fields
+Build submission status tracking system
+Develop team member management for recruiters
+
+
+Days 15-17: Admin/Website Manager panel
+
+Create user management interface
+Implement job post management
+Build commission settings controls
+Develop resume management system
+Create reporting dashboard
+
+
+
+Deliverables: Complete recruiter dashboard and admin panel with all specified functionality
+Milestone 4: Internal Team Dashboard & Integration (5 days, 5,000 INR)
+
+Days 18-20: Internal team dashboard
+
+Implement job listing management
+Create resume management system
+Build status change functionality
+Develop job posting on behalf of companies
+Implement job activation controls
+Create candidate/job notes system
+Build screening question management
+
+
+Days 21-22: Final integration and testing
+
+Connect all dashboard functionalities
+Implement notification system
+Conduct comprehensive testing
+Fix bugs and optimize performance
+Prepare documentation
+Final delivery
+
+
+
+Deliverables: Complete internal team dashboard, fully integrated system, and documentation
+
+
+
+
+
+
+
+
+
+
+
+
+
+� 1. Public Home Page (No Login)
+• Hero section with banner & tagline
+• Job search bar (filters: location, job title, experience, skills)
+• List of public job postings (with “Apply Now”)
+• Login/Register button (Enterprise Client, Recruiting Agency/Partner, Internal Team)
+• Other: Sections like About Us, How it Works, Testimonials
+� 2. Login Dashboard (Role-Based)
+� A. Company Dashboard
+• Post New Job
+• Posted Job includes the following details:
+o Client Name
+o Job Code
+o Posted Date
+o Country
+o Location
+o Status
+o Salary
+o Payment Terms
+o Job Positions
+o Job Type
+o Experience
+o Compensation Details
+o Replacement Terms
+o (Recruitment Fee) SP Payout – % of Annual Salary and Total Amount
+o Job Description
+o Sourcing Guidelines section
+o Screening Questions options (Numeric, Text Line, Yes/No types)
+• Edit/Delete My Jobs
+• Add Screening Questions (per job)
+• Set Commission Terms
+• View Resumes Received (per job)
+• View Recruiter Submissions & Resume Status
+• Primary Member can add team members using Name, Email, and Phone Number
+• Team Members cannot add new members. All other functionalities are the same as the
+Company Dashboard
+� B. Recruiter / Vendor Dashboard
+• Browse Active Job Listings
+• Filter by Location, Industry, Job Code, Country, and Client
+• View Job Details (read-only); on the same page, they can upload resumes
+• Upload Resumes (per job) with the following mandatory details:
+o Candidate Name
+o Email ID
+o Phone Number
+o Alternative Number (optional)
+o Country
+o Location
+o Current CTC
+o Expected CTC
+o Notice Period
+o Qualification
+o Remark Section
+o Responses to screening questions added by the job poster
+• Track Submission Status (Submitted, Reviewed, Interviewed, Hired, Rejected)
+• Primary Member can add team members using Name, Email, and Phone Number
+• Team Members cannot add new members. All other functionalities are the same
+� C. Admin / Website Manager Panel
+• Manage All Users (Recruiters, Companies, Team Members)
+• View/Edit All Job Posts
+• Customize Commission Settings
+• View & Download All Resumes
+• Edit Screening Questions, CTC, and Job Details
+• Reporting Dashboard (hiring trends, recruiter performance, etc.)
+� D. Internal Team Dashboard
+• View/Edit Job Listings
+• View submitted resumes by Vendors/Recruiters
+• Upload resumes for any job
+• Change Resume Status (Shortlisted, On Hold, Hired, etc.)
+• Post Jobs on behalf of companies including commission and CTC-based percentages
+and total amount
+• Activate/Deactivate Jobs
+• Add Notes per Candidate/Job
+• Add/Delete/Edit screening questions
+• Moderate Activity
+� Other Pages
+• Profile Page (for each role)
+• Notification Panel (email/SMS optional)
+• Resume Upload with File Preview
+• Screening Question Page (custom per job post)
+• Terms & Conditions / Privacy Policy
