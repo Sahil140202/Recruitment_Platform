@@ -39,7 +39,13 @@ export default function RegisterPage() {
         role,
       }).unwrap();
 
-      dispatch(setCredentials(result));
+      dispatch(setCredentials({
+        ...result,
+        user: {
+          ...result.user,
+          role: result.user.role as UserRole, // Ensure the role is cast to the correct type
+        },
+      }));
 
       switch (result.user.role) {
         case 'COMPANY':

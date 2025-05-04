@@ -1,11 +1,13 @@
 'use client';
 
-import { useState } from 'react';
-import { useRouter } from 'next/navigation';
+import { useState, useEffect } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
-import { useLoginMutation } from './../../store/services/authApi';
-import { setCredentials } from './../../store/slices/authSlice';
-import { useDispatch } from 'react-redux';
+import { useLoginMutation } from '../../store/services/authApi';
+import { setCredentials } from '../../store/slices/authSlice';
+import { useDispatch, useSelector } from 'react-redux';
+import { RootState } from './../../store/index';
+import { UserRole } from '../../../constants/userRoles';
 
 export default function LoginPage() {
   const [email, setEmail] = useState('');
@@ -14,6 +16,37 @@ export default function LoginPage() {
   const [login, { isLoading }] = useLoginMutation();
   const dispatch = useDispatch();
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const fromPath = searchParams.get('from') || '';
+  const { isAuthenticated, user } = useSelector((state: RootState) => state.auth);
+
+  // Redirect if already authenticated
+  useEffect(() => {
+    if (isAuthenticated && user) {
+      // Redirect to appropriate dashboard or the original requested page
+      if (fromPath && !fromPath.includes('/login') && !fromPath.includes('/register')) {
+        router.push(fromPath);
+      } else {
+        // Redirect based on user role
+        switch (user.role) {
+          case 'COMPANY':
+            router.push('/dashboard/company');
+            break;
+          case 'RECRUITER':
+            router.push('/dashboard/recruiter');
+            break;
+          case 'ADMIN':
+            router.push('/dashboard/admin');
+            break;
+          case 'INTERNAL':
+            router.push('/dashboard/internal');
+            break;
+          default:
+            router.push('/');
+        }
+      }
+    }
+  }, [isAuthenticated, user, router, fromPath]);
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -21,29 +54,24 @@ export default function LoginPage() {
 
     try {
       const result = await login({ email, password }).unwrap();
-      dispatch(setCredentials(result));
+      dispatch(setCredentials({
+        ...result,
+        user: {
+          ...result.user,
+          role: result.user.role as UserRole, // Ensure the role is cast to the correct type
+        },
+      }));
       
-      // Redirect based on user role
-      switch (result.user.role) {
-        case 'COMPANY':
-          router.push('/dashboard/company');
-          break;
-        case 'RECRUITER':
-          router.push('/dashboard/recruiter');
-          break;
-        case 'ADMIN':
-          router.push('/dashboard/admin');
-          break;
-        case 'INTERNAL':
-          router.push('/dashboard/internal');
-          break;
-        default:
-          router.push('/');
-      }
+      // Redirection will be handled by the useEffect above
     } catch (err: any) {
       setError(err.data?.error || 'Login failed. Please try again.');
     }
   };
+
+  // If already authenticated, show loading
+  if (isAuthenticated) {
+    return <div className="flex justify-center items-center h-screen">Redirecting...</div>;
+  }
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-gray-50 py-12 px-4 sm:px-6 lg:px-8">
@@ -52,6 +80,11 @@ export default function LoginPage() {
           <h2 className="mt-6 text-center text-3xl font-extrabold text-gray-900">
             Sign in to your account
           </h2>
+          {fromPath && (
+            <p className="mt-2 text-center text-sm text-gray-600">
+              Please login to continue
+            </p>
+          )}
         </div>
         <form className="mt-8 space-y-6" onSubmit={handleLogin}>
           <div className="rounded-md shadow-sm -space-y-px">

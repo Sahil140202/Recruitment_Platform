@@ -7,9 +7,12 @@ export async function POST(req: NextRequest) {
   try {
     await connectDb();
     const { email, password } = await req.json();
+    
+    console.log(`Login attempt for email: ${email}`);
 
     // Validate input
     if (!email || !password) {
+      console.log('Missing email or password');
       return NextResponse.json(
         { error: 'Email and password are required' },
         { status: 400 }
@@ -19,6 +22,7 @@ export async function POST(req: NextRequest) {
     // Find user
     const user = await User.findOne({ email });
     if (!user) {
+      console.log(`User not found: ${email}`);
       return NextResponse.json(
         { error: 'Invalid credentials' },
         { status: 401 }
@@ -28,6 +32,7 @@ export async function POST(req: NextRequest) {
     // Verify password
     const isMatch = await user.comparePassword(password);
     if (!isMatch) {
+      console.log(`Invalid password for user: ${email}`);
       return NextResponse.json(
         { error: 'Invalid credentials' },
         { status: 401 }
@@ -41,14 +46,18 @@ export async function POST(req: NextRequest) {
       role: user.role,
     });
 
+    const userData = {
+      id: user._id,
+      name: user.name,
+      email: user.email,
+      role: user.role,
+      isPrimary: user.isPrimary,
+    };
+
+    console.log(`User logged in successfully: ${email}`);
+
     const response = NextResponse.json({
-      user: {
-        id: user._id,
-        name: user.name,
-        email: user.email,
-        role: user.role,
-        isPrimary: user.isPrimary,
-      },
+      user: userData,
       token,
     });
     
@@ -62,18 +71,6 @@ export async function POST(req: NextRequest) {
     });
     
     return response;
-
-    // Return user data and token
-    return NextResponse.json({
-      user: {
-        id: user._id,
-        name: user.name,
-        email: user.email,
-        role: user.role,
-        isPrimary: user.isPrimary,
-      },
-      token,
-    });
   } catch (error) {
     console.error('Login error:', error);
     return NextResponse.json(

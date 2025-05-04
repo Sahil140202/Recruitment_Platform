@@ -8,8 +8,11 @@ export async function POST(req: NextRequest) {
     await connectDb();
     const { name, email, password, phone, role } = await req.json();
 
+    console.log(`Registration attempt for email: ${email}`);
+
     // Validate input
     if (!name || !email || !password || !phone || !role) {
+      console.log('Missing required fields');
       return NextResponse.json(
         { error: 'All fields are required' },
         { status: 400 }
@@ -18,6 +21,7 @@ export async function POST(req: NextRequest) {
 
     // Check if role is valid
     if (!Object.values(UserRole).includes(role as UserRole)) {
+      console.log(`Invalid role: ${role}`);
       return NextResponse.json(
         { error: 'Invalid role' },
         { status: 400 }
@@ -27,6 +31,7 @@ export async function POST(req: NextRequest) {
     // Check if user already exists
     const existingUser = await User.findOne({ email });
     if (existingUser) {
+      console.log(`User already exists: ${email}`);
       return NextResponse.json(
         { error: 'User already exists' },
         { status: 409 }
@@ -52,17 +57,31 @@ export async function POST(req: NextRequest) {
       role: user.role,
     });
 
-    // Return user data and token
-    return NextResponse.json({
-      user: {
-        id: user._id,
-        name: user.name,
-        email: user.email,
-        role: user.role,
-        isPrimary: user.isPrimary,
-      },
+    const userData = {
+      id: user._id,
+      name: user.name,
+      email: user.email,
+      role: user.role,
+      isPrimary: user.isPrimary,
+    };
+
+    console.log(`User registered successfully: ${email}`);
+
+    const response = NextResponse.json({
+      user: userData,
       token,
     });
+    
+    // Set HTTP-only cookie
+    response.cookies.set('auth-token', token, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === 'production',
+      sameSite: 'strict',
+      path: '/',
+      maxAge: 60 * 60 * 24 * 7, // 7 days
+    });
+    
+    return response;
   } catch (error) {
     console.error('Registration error:', error);
     return NextResponse.json(

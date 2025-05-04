@@ -1,6 +1,5 @@
 import { createApi, fetchBaseQuery } from '@reduxjs/toolkit/query/react';
 import { RootState } from './../index';
-import { UserRole } from '../../models/User';
 
 interface LoginRequest {
   email: string;
@@ -12,15 +11,15 @@ interface RegisterRequest {
   email: string;
   password: string;
   phone: string;
-  role: UserRole;
+  role: string;
 }
 
-interface AuthResponse {
+interface UserResponse {
   user: {
     id: string;
     name: string;
     email: string;
-    role: UserRole;
+    role: string;
     isPrimary: boolean;
   };
   token: string;
@@ -31,7 +30,10 @@ export const authApi = createApi({
   baseQuery: fetchBaseQuery({
     baseUrl: '/api/auth',
     prepareHeaders: (headers, { getState }) => {
+      // Get token from auth state
       const token = (getState() as RootState).auth.token;
+      
+      // If we have a token set in state, let's assume that we should be passing it
       if (token) {
         headers.set('authorization', `Bearer ${token}`);
       }
@@ -39,23 +41,16 @@ export const authApi = createApi({
     },
   }),
   endpoints: (builder) => ({
-    login: builder.mutation<AuthResponse, LoginRequest>({
+    login: builder.mutation<UserResponse, LoginRequest>({
       query: (credentials) => ({
         url: '/login',
         method: 'POST',
         body: credentials,
       }),
     }),
-    register: builder.mutation<AuthResponse, RegisterRequest>({
+    register: builder.mutation<UserResponse, RegisterRequest>({
       query: (userData) => ({
         url: '/register',
-        method: 'POST',
-        body: userData,
-      }),
-    }),
-    addTeamMember: builder.mutation<{ success: boolean }, Omit<RegisterRequest, 'role'>>({
-      query: (userData) => ({
-        url: '/team',
         method: 'POST',
         body: userData,
       }),
@@ -63,4 +58,4 @@ export const authApi = createApi({
   }),
 });
 
-export const { useLoginMutation, useRegisterMutation, useAddTeamMemberMutation } = authApi;
+export const { useLoginMutation, useRegisterMutation } = authApi;
