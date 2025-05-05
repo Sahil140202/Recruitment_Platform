@@ -63,12 +63,8 @@ export async function PUT(req: NextRequest) {
       );
     }
     
-    // Hash new password
-    const salt = await bcrypt.genSalt(10);
-    const hashedPassword = await bcrypt.hash(newPassword, salt);
-    
     // Update password
-    user.password = hashedPassword;
+    user.password = newPassword;
     await user.save();
     
     return NextResponse.json({

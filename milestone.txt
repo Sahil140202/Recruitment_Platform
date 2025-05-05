@@ -3,18 +3,18 @@ Milestone 1: Project Setup & Authentication System (5 days, 4,000 INR)
 
 Days 1-2: Project initialization and environment setup
 
-Setup Next.js project with TypeScript
-Configure MongoDB connection
-Implement folder structure and basic components
-Setup Git repository
+Setup Next.js project with TypeScript (done)
+Configure MongoDB connection (done)
+Implement folder structure and basic components (done)
+Setup Git repository (done)
 
 
 Days 3-5: Authentication and user management
 
-Implement role-based authentication (Company, Recruiter, Admin, Internal Team)
-Create registration and login functionality
-Design and implement user profile pages
-Set up session management and security
+Implement role-based authentication (Company, Recruiter, Admin, Internal Team) (done)
+Create registration and login functionality (done)
+Design and implement user profile pages (done)
+Set up session management and security (done)
 
 
 
