@@ -1,0 +1,224 @@
+'use client';
+
+import { useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { useGetJobByIdQuery, useUpdateJobStatusMutation } from '../../../../store/services/jobsApi';
+import ProtectedLayout from '../../../../../components/layout/ProtectedLayout';
+import DashboardLayout from '../../../../../components/layout/DashboardLayout';
+import { Loader2, ArrowLeft, Edit, FileQuestion } from 'lucide-react';
+import { format } from 'date-fns';
+import { toast } from 'react-hot-toast';
+import { JobStatus } from '../../../../../constants/jobStatus';
+
+export default function ViewJobPage({ params }: { params: { id: string } }) {
+  const router = useRouter();
+  const { data: job, isLoading, refetch } = useGetJobByIdQuery(params.id);
+  const [updateJobStatus, { isLoading: isUpdating }] = useUpdateJobStatusMutation();
+  const [isStatusMenuOpen, setIsStatusMenuOpen] = useState(false);
+
+  // Status badge colors
+  const statusColors = {
+    DRAFT: 'bg-gray-100 text-gray-800',
+    ACTIVE: 'bg-green-100 text-green-800',
+    PAUSED: 'bg-yellow-100 text-yellow-800',
+    CLOSED: 'bg-red-100 text-red-800',
+  };
+
+  // Format status text
+  const formatStatus = (status: string) => {
+    return status.charAt(0) + status.slice(1).toLowerCase();
+  };
+
+  // Handle job status update
+  const handleStatusChange = async (status: JobStatus) => {
+    try {
+      await updateJobStatus({ id: params.id, status }).unwrap();
+      toast.success(`Job status updated to ${formatStatus(status)}`);
+      setIsStatusMenuOpen(false);
+      refetch();
+    } catch (error) {
+      toast.error('Failed to update job status');
+      console.error('Error updating job status:', error);
+    }
+  };
+
+  return (
+    <ProtectedLayout allowedRoles={['COMPANY']}>
+      <DashboardLayout>
+        <div className="py-6">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="mb-6">
+              <button
+                onClick={() => router.push('/dashboard/company/jobs')}
+                className="inline-flex items-center text-sm font-medium text-indigo-600 hover:text-indigo-900"
+              >
+                <ArrowLeft className="mr-2 h-4 w-4" />
+                Back to Jobs
+              </button>
+            </div>
+
+            {isLoading ? (
+              <div className="flex justify-center items-center h-64">
+                <Loader2 className="h-8 w-8 animate-spin text-indigo-500" />
+              </div>
+            ) : job ? (
+              <div className="bg-white shadow overflow-hidden sm:rounded-lg">
+                <div className="px-4 py-5 sm:px-6 flex justify-between items-center">
+                  <div>
+                    <h3 className="text-lg leading-6 font-medium text-gray-900">{job.title}</h3>
+                    <p className="mt-1 max-w-2xl text-sm text-gray-500">Job Code: {job.jobCode}</p>
+                  </div>
+                  <div className="flex items-center space-x-4">
+                    <div className="relative">
+                      <button
+                        onClick={() => setIsStatusMenuOpen(!isStatusMenuOpen)}
+                        className={`inline-flex items-center px-3 py-1.5 rounded-full text-sm font-medium ${
+                          statusColors[job.status]
+                        }`}
+                        disabled={isUpdating}
+                      >
+                        {isUpdating ? (
+                          <Loader2 className="h-4 w-4 animate-spin mr-2" />
+                        ) : (
+                          formatStatus(job.status)
+                        )}
+                        <svg
+                          className="ml-2 h-4 w-4"
+                          fill="none"
+                          stroke="currentColor"
+                          viewBox="0 0 24 24"
+                          xmlns="http://www.w3.org/2000/svg"
+                        >
+                          <path
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            strokeWidth="2"
+                            d="M19 9l-7 7-7-7"
+                          ></path>
+                        </svg>
+                      </button>
+                      {isStatusMenuOpen && (
+                        <div className="absolute right-0 mt-2 w-48 rounded-md shadow-lg bg-white ring-1 ring-black ring-opacity-5 z-10">
+                          <div
+                            className="py-1"
+                            role="menu"
+                            aria-orientation="vertical"
+                            aria-labelledby="options-menu"
+                          >
+                            {Object.values(JobStatus).map((status) => (
+                              <button
+                                key={status}
+                                onClick={() => handleStatusChange(status as JobStatus)}
+                                className="block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
+                                role="menuitem"
+                              >
+                                {formatStatus(status)}
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                    <button
+                      onClick={() => router.push(`/dashboard/company/jobs/${params.id}/edit`)}
+                      className="inline-flex items-center px-3 py-2 border border-gray-300 shadow-sm text-sm leading-4 font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                    >
+                      <Edit className="mr-2 h-4 w-4" />
+                      Edit Job
+                    </button>
+                    <button
+                      onClick={() => router.push(`/dashboard/company/jobs/${params.id}/questions`)}
+                      className="inline-flex items-center px-3 py-2 border border-gray-300 shadow-sm text-sm leading-4 font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                    >
+                      <FileQuestion className="mr-2 h-4 w-4" />
+                      Screening Questions
+                    </button>
+                  </div>
+                </div>
+                <div className="border-t border-gray-200">
+                  <dl>
+                    <div className="bg-gray-50 px-4 py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
+                      <dt className="text-sm font-medium text-gray-500">Posted Date</dt>
+                      <dd className="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">
+                        {format(new Date(job.postedDate), 'MMMM dd, yyyy')}
+                      </dd>
+                    </div>
+                    <div className="bg-white px-4 py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
+                      <dt className="text-sm font-medium text-gray-500">Location</dt>
+                      <dd className="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">
+                        {job.location}, {job.country}
+                      </dd>
+                    </div>
+                    <div className="bg-gray-50 px-4 py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
+                      <dt className="text-sm font-medium text-gray-500">Job Type</dt>
+                      <dd className="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">
+                        {job.jobType.replace('_', ' ')}
+                      </dd>
+                    </div>
+                    <div className="bg-white px-4 py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
+                      <dt className="text-sm font-medium text-gray-500">Positions</dt>
+                      <dd className="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">
+                        {job.positions}
+                      </dd>
+                    </div>
+                    <div className="bg-gray-50 px-4 py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
+                      <dt className="text-sm font-medium text-gray-500">Salary</dt>
+                      <dd className="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">
+                        {job.salary.currency} {job.salary.min.toLocaleString()} - {job.salary.max.toLocaleString()}
+                      </dd>
+                    </div>
+                    <div className="bg-white px-4 py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
+                      <dt className="text-sm font-medium text-gray-500">Experience Level</dt>
+                      <dd className="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">
+                        {job.experienceLevel.min} - {job.experienceLevel.max} years
+                      </dd>
+                    </div>
+                    <div className="bg-gray-50 px-4 py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
+                      <dt className="text-sm font-medium text-gray-500">Commission</dt>
+                      <dd className="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">
+                        {job.commissionPercentage}% ({job.salary.currency} {job.commissionAmount.toLocaleString()})
+                      </dd>
+                    </div>
+                    <div className="bg-white px-4 py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
+                      <dt className="text-sm font-medium text-gray-500">Payment Terms</dt>
+                      <dd className="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">
+                        {job.paymentTerms || 'Not specified'}
+                      </dd>
+                    </div>
+                    <div className="bg-gray-50 px-4 py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
+                      <dt className="text-sm font-medium text-gray-500">Replacement Terms</dt>
+                      <dd className="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">
+                        {job.replacementTerms || 'Not specified'}
+                      </dd>
+                    </div>
+                    <div className="bg-white px-4 py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
+                      <dt className="text-sm font-medium text-gray-500">Description</dt>
+                      <dd className="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">
+                        <div className="prose" dangerouslySetInnerHTML={{ __html: job.description }} />
+                      </dd>
+                    </div>
+                    {job.sourcingGuidelines && (
+                      <div className="bg-gray-50 px-4 py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
+                        <dt className="text-sm font-medium text-gray-500">Sourcing Guidelines</dt>
+                        <dd className="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">
+                          <div className="prose" dangerouslySetInnerHTML={{ __html: job.sourcingGuidelines }} />
+                        </dd>
+                      </div>
+                    )}
+                  </dl>
+                </div>
+              </div>
+            ) : (
+              <div className="text-center py-10">
+                <p className="text-lg font-medium text-gray-900">Job not found</p>
+                <p className="mt-1 text-sm text-gray-500">
+                  The job you are looking for does not exist or you do not have permission to view it.
+                </p>
+              </div>
+            )}
+          </div>
+        </div>
+      </DashboardLayout>
+    </ProtectedLayout>
+  );
+}

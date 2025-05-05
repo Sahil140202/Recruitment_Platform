@@ -1,6 +1,8 @@
+// src/app/api/jobs/[id]/route.ts
 import { NextRequest, NextResponse } from 'next/server';
 import connectDb from './../../../lib/db';
 import Job from './../../../models/Job';
+import ScreeningQuestion from './../../../models/ScreeningQuestion'; // Import to ensure the model is registered
 import { authenticateRequest, authorizeRoles, unauthorized, forbidden } from './../../../lib/auth';
 import { UserRole } from './../../../models/User';
 
@@ -15,6 +17,13 @@ export async function GET(
     }
 
     await connectDb();
+    
+    // Ensure params.id is a valid ObjectId format
+    if (!params.id || params.id.length !== 24) {
+      return NextResponse.json({ error: 'Invalid job ID format' }, { status: 400 });
+    }
+    
+    // First load the job without population
     const job = await Job.findById(params.id);
 
     if (!job) {
@@ -27,6 +36,11 @@ export async function GET(
       job.postedBy.toString() !== userData.userId
     ) {
       return forbidden();
+    }
+    
+    // Now populate if needed
+    if (job.screeningQuestions && job.screeningQuestions.length > 0) {
+      await job.populate('screeningQuestions');
     }
 
     return NextResponse.json(job);
@@ -50,6 +64,12 @@ export async function PUT(
     }
 
     await connectDb();
+    
+    // Validate ID
+    if (!params.id || params.id.length !== 24) {
+      return NextResponse.json({ error: 'Invalid job ID format' }, { status: 400 });
+    }
+    
     const jobData = await req.json();
     const job = await Job.findById(params.id);
 
@@ -69,12 +89,17 @@ export async function PUT(
       return forbidden();
     }
 
-    // Update the job
+    // Update the job - only populate if needed
     const updatedJob = await Job.findByIdAndUpdate(
       params.id,
       { $set: jobData },
       { new: true }
     );
+    
+    // Populate only if needed
+    if (updatedJob.screeningQuestions && updatedJob.screeningQuestions.length > 0) {
+      await updatedJob.populate('screeningQuestions');
+    }
 
     return NextResponse.json(updatedJob);
   } catch (error) {
@@ -97,6 +122,12 @@ export async function DELETE(
     }
 
     await connectDb();
+    
+    // Validate ID
+    if (!params.id || params.id.length !== 24) {
+      return NextResponse.json({ error: 'Invalid job ID format' }, { status: 400 });
+    }
+    
     const job = await Job.findById(params.id);
 
     if (!job) {

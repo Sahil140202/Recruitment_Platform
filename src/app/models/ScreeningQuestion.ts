@@ -1,16 +1,14 @@
+// src/app/models/ScreeningQuestion.ts
 import mongoose, { Schema, Document } from 'mongoose';
-
-export enum QuestionType {
-  NUMERIC = 'NUMERIC',
-  TEXT = 'TEXT',
-  YESNO = 'YESNO'
-}
+import { QuestionType } from './../types/ScreeningQuestionTypes';
 
 export interface IScreeningQuestion extends Document {
   jobId: mongoose.Types.ObjectId;
   question: string;
   questionType: QuestionType;
-  isRequired: boolean;
+  options?: string[];
+  required: boolean;
+  // order: number;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -23,15 +21,25 @@ const ScreeningQuestionSchema = new Schema<IScreeningQuestion>(
       required: true
     },
     question: { type: String, required: true },
-    questionType: { 
-      type: String, 
-      enum: Object.values(QuestionType), 
-      required: true 
+    questionType: {
+      type: String,
+      enum: Object.values(QuestionType),
+      required: true
     },
-    isRequired: { type: Boolean, default: true }
+    options: {
+      type: [String],
+      required: function() {
+        return ['MULTIPLE_CHOICE', 'CHECKBOX'].includes(this.questionType);
+      }
+    },
+    required: { type: Boolean, default: false },
+    // order: { type: Number, required: false }
   },
   { timestamps: true }
 );
 
-export default mongoose.models.ScreeningQuestion || mongoose.model<IScreeningQuestion>('ScreeningQuestion', ScreeningQuestionSchema);
+// Only create/export the model if we're on the server
+const ScreeningQuestion = mongoose.models.ScreeningQuestion || 
+  mongoose.model<IScreeningQuestion>('ScreeningQuestion', ScreeningQuestionSchema);
 
+export default ScreeningQuestion;

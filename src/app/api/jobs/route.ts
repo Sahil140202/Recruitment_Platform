@@ -24,6 +24,9 @@ export async function GET(req: NextRequest) {
     } else if (userData.role === UserRole.RECRUITER) {
       // Recruiters can see all active jobs
       jobs = await Job.find({ status: 'ACTIVE' }).sort({ createdAt: -1 });
+    } else {
+      // Default case - return an empty array
+      jobs = [];
     }
 
     return NextResponse.json(jobs);

@@ -1,68 +1,108 @@
 import mongoose, { Schema, Document } from 'mongoose';
+import { IScreeningQuestion } from './ScreeningQuestion';
 
 export enum JobStatus {
+  DRAFT = 'DRAFT',
   ACTIVE = 'ACTIVE',
-  INACTIVE = 'INACTIVE',
-  FILLED = 'FILLED',
+  PAUSED = 'PAUSED',
   CLOSED = 'CLOSED'
 }
 
+export enum JobType {
+  FULL_TIME = 'FULL_TIME',
+  PART_TIME = 'PART_TIME',
+  CONTRACT = 'CONTRACT',
+  FREELANCE = 'FREELANCE',
+  INTERNSHIP = 'INTERNSHIP'
+}
+
 export interface IJob extends Document {
-  clientName: string;
+  title: string;
   jobCode: string;
+  postedBy: mongoose.Types.ObjectId;
+  postedDate: Date;
   country: string;
   location: string;
   status: JobStatus;
-  salary: string;
+  salary: {
+    min: number;
+    max: number;
+    currency: string;
+  };
   paymentTerms: string;
   positions: number;
-  jobType: string;
-  experience: string;
+  jobType: JobType;
+  experienceLevel: {
+    min: number;
+    max: number;
+  };
   compensationDetails: string;
   replacementTerms: string;
-  recruitmentFeePercentage: number;
-  recruitmentFeeAmount: number;
-  jobDescription: string;
+  commissionPercentage: number;
+  commissionAmount: number;
+  description: string;
   sourcingGuidelines: string;
-  screeningQuestions: mongoose.Types.ObjectId[];
-  postedBy: mongoose.Types.ObjectId;
+  screeningQuestions: IScreeningQuestion[];
   createdAt: Date;
   updatedAt: Date;
 }
 
 const JobSchema = new Schema<IJob>(
   {
-    clientName: { type: String, required: true },
+    title: { type: String, required: true },
     jobCode: { type: String, required: true, unique: true },
+    postedBy: { 
+      type: mongoose.Schema.Types.ObjectId, 
+      ref: 'User',
+      required: true 
+    },
+    postedDate: { type: Date, default: Date.now },
     country: { type: String, required: true },
     location: { type: String, required: true },
     status: { 
       type: String, 
       enum: Object.values(JobStatus), 
-      default: JobStatus.ACTIVE 
+      default: JobStatus.DRAFT,
+      required: true 
     },
-    salary: { type: String, required: true },
-    paymentTerms: { type: String, required: true },
-    positions: { type: Number, required: true },
-    jobType: { type: String, required: true },
-    experience: { type: String, required: true },
-    compensationDetails: { type: String, required: true },
-    replacementTerms: { type: String, required: true },
-    recruitmentFeePercentage: { type: Number, required: true },
-    recruitmentFeeAmount: { type: Number, required: true },
-    jobDescription: { type: String, required: true },
-    sourcingGuidelines: { type: String, required: true },
-    screeningQuestions: [{ 
-      type: mongoose.Schema.Types.ObjectId, 
-      ref: 'ScreeningQuestion' 
-    }],
-    postedBy: { 
-      type: mongoose.Schema.Types.ObjectId, 
-      ref: 'User',
-      required: true
-    }
+    salary: {
+      min: { type: Number, required: true },
+      max: { type: Number, required: true },
+      currency: { type: String, default: 'USD', required: true }
+    },
+    paymentTerms: { type: String },
+    positions: { type: Number, default: 1, required: true },
+    jobType: { 
+      type: String, 
+      enum: Object.values(JobType), 
+      default: JobType.FULL_TIME,
+      required: true 
+    },
+    experienceLevel: {
+      min: { type: Number, required: true },
+      max: { type: Number, required: true }
+    },
+    compensationDetails: { type: String },
+    replacementTerms: { type: String },
+    commissionPercentage: { type: Number, required: true },
+    commissionAmount: { type: Number, required: true },
+    description: { type: String, required: true },
+    sourcingGuidelines: { type: String },
+    screeningQuestions: [{
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'ScreeningQuestion'
+    }]
   },
   { timestamps: true }
 );
+
+// Create a unique job code if not provided
+JobSchema.pre('save', async function(next) {
+  if (this.isNew && !this.jobCode) {
+    const date = new Date();
+    this.jobCode = `JOB-${date.getFullYear()}${(date.getMonth() + 1).toString().padStart(2, '0')}${date.getDate().toString().padStart(2, '0')}-${Math.floor(1000 + Math.random() * 9000)}`;
+  }
+  next();
+});
 
 export default mongoose.models.Job || mongoose.model<IJob>('Job', JobSchema);
