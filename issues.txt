@@ -3,3 +3,6 @@ questions post request issue
 job not viewing due to questions issue
 reload to see changes issue
 hydration issue
+http://localhost:3000/dashboard/company/jobs/6818e81a5ece61a4822934d3/resumes  sidebar issue
+ GET /api/resumes/681a49edf6c7913c6d3e0ef8 404 in 149ms make api
+ 
