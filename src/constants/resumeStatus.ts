@@ -1,0 +1,9 @@
+export enum ResumeStatus {
+    SUBMITTED = 'SUBMITTED',
+    REVIEWED = 'REVIEWED',
+    SHORTLISTED = 'SHORTLISTED',
+    ONHOLD = 'ONHOLD',
+    INTERVIEWED = 'INTERVIEWED',
+    HIRED = 'HIRED',
+    REJECTED = 'REJECTED'
+  }
