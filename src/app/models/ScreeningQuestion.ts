@@ -8,7 +8,7 @@ export interface IScreeningQuestion extends Document {
   questionType: QuestionType;
   options?: string[];
   required: boolean;
-  // order: number;
+  order: number;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -33,20 +33,13 @@ const ScreeningQuestionSchema = new Schema<IScreeningQuestion>(
       }
     },
     required: { type: Boolean, default: false },
-    // order: { type: Number, required: false }
+    order: { type: Number, required: false }
   },
   { timestamps: true }
 );
 
-// Create and export the model
-// Using a more explicit approach to ensure consistent model registration
-let ScreeningQuestion;
-
-// Check if the model already exists to prevent duplicate model error
-if (mongoose.models && mongoose.models.ScreeningQuestion) {
-  ScreeningQuestion = mongoose.models.ScreeningQuestion;
-} else {
-  ScreeningQuestion = mongoose.model<IScreeningQuestion>('ScreeningQuestion', ScreeningQuestionSchema);
-}
+// Ensure the model is registered correctly using modelName
+const ScreeningQuestion = mongoose.models.ScreeningQuestion || 
+  mongoose.model<IScreeningQuestion>('ScreeningQuestion', ScreeningQuestionSchema);
 
 export default ScreeningQuestion;
