@@ -12,7 +12,7 @@ export enum QuestionType {
     questionType: QuestionType;
     options?: string[];
     required: boolean;
-    // order: number;
+    order: number;
     createdAt: Date | string;
     updatedAt: Date | string;
   }

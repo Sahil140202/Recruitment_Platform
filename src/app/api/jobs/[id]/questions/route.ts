@@ -1,9 +1,10 @@
+// src/app/api/jobs/[id]/questions/route.ts
 import { NextRequest, NextResponse } from 'next/server';
-import connectDb from './../../../../lib/db';
-import Job from './../../../../models/Job';
-import ScreeningQuestion from './../../../../models/ScreeningQuestion';
-import { authenticateRequest, authorizeRoles, unauthorized, forbidden } from './../../../../lib/auth';
-import { UserRole } from './../../../../models/User';
+import connectDb from '../../../../lib/db';
+import Job from '../../../../models/Job';
+import ScreeningQuestion from '../../../../models/ScreeningQuestion';
+import { authenticateRequest, authorizeRoles, unauthorized, forbidden } from '../../../../lib/auth';
+import { UserRole } from '../../../../models/User';
 
 export async function POST(
   req: NextRequest,
@@ -21,6 +22,7 @@ export async function POST(
     }
 
     await connectDb();
+    const id = params.id;
     const { question, questionType, isRequired } = await req.json();
 
     // Validate input
@@ -32,7 +34,7 @@ export async function POST(
     }
 
     // Check if job exists
-    const job = await Job.findById(params.id);
+    const job = await Job.findById(id);
     if (!job) {
       return NextResponse.json({ error: 'Job not found' }, { status: 404 });
     }
@@ -47,16 +49,16 @@ export async function POST(
 
     // Create the screening question
     const screeningQuestion = new ScreeningQuestion({
-      jobId: params.id,
+      jobId: id,
       question,
       questionType,
-      isRequired: isRequired ?? true,
+      required: isRequired ?? true,
     });
 
     await screeningQuestion.save();
 
     // Update the job with the new question ID
-    await Job.findByIdAndUpdate(params.id, {
+    await Job.findByIdAndUpdate(id, {
       $push: { screeningQuestions: screeningQuestion._id },
     });
 

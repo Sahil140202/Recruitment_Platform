@@ -1,5 +1,8 @@
+
+// src/app/models/Job.ts
 import mongoose, { Schema, Document } from 'mongoose';
-import { IScreeningQuestion } from './ScreeningQuestion';
+// Ensure ScreeningQuestion model is imported and registered first
+import './ScreeningQuestion';
 
 export enum JobStatus {
   DRAFT = 'DRAFT',
@@ -42,7 +45,8 @@ export interface IJob extends Document {
   commissionAmount: number;
   description: string;
   sourcingGuidelines: string;
-  screeningQuestions: IScreeningQuestion[];
+  screeningQuestions: mongoose.Types.ObjectId[];
+  // postedBy: mongoose.Types.ObjectId;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -88,10 +92,10 @@ const JobSchema = new Schema<IJob>(
     commissionAmount: { type: Number, required: true },
     description: { type: String, required: true },
     sourcingGuidelines: { type: String },
-    screeningQuestions: [{
-      type: mongoose.Schema.Types.ObjectId,
-      ref: 'ScreeningQuestion'
-    }]
+    screeningQuestions: [{ 
+      type: mongoose.Schema.Types.ObjectId, 
+      ref: 'ScreeningQuestion' 
+    }],
   },
   { timestamps: true }
 );
@@ -105,4 +109,7 @@ JobSchema.pre('save', async function(next) {
   next();
 });
 
-export default mongoose.models.Job || mongoose.model<IJob>('Job', JobSchema);
+// Use modelName to avoid issues with hot reloading
+const Job = mongoose.models.Job || mongoose.model<IJob>('Job', JobSchema);
+
+export default Job;

@@ -1,6 +1,6 @@
 // src/app/models/ScreeningQuestion.ts
 import mongoose, { Schema, Document } from 'mongoose';
-import { QuestionType } from './../types/ScreeningQuestionTypes';
+import { QuestionType } from '../types/ScreeningQuestionTypes';
 
 export interface IScreeningQuestion extends Document {
   jobId: mongoose.Types.ObjectId;
@@ -38,8 +38,15 @@ const ScreeningQuestionSchema = new Schema<IScreeningQuestion>(
   { timestamps: true }
 );
 
-// Only create/export the model if we're on the server
-const ScreeningQuestion = mongoose.models.ScreeningQuestion || 
-  mongoose.model<IScreeningQuestion>('ScreeningQuestion', ScreeningQuestionSchema);
+// Create and export the model
+// Using a more explicit approach to ensure consistent model registration
+let ScreeningQuestion;
+
+// Check if the model already exists to prevent duplicate model error
+if (mongoose.models && mongoose.models.ScreeningQuestion) {
+  ScreeningQuestion = mongoose.models.ScreeningQuestion;
+} else {
+  ScreeningQuestion = mongoose.model<IScreeningQuestion>('ScreeningQuestion', ScreeningQuestionSchema);
+}
 
 export default ScreeningQuestion;

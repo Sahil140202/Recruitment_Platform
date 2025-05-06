@@ -2,7 +2,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import connectDb from './../../../lib/db';
 import Job from './../../../models/Job';
-import ScreeningQuestion from './../../../models/ScreeningQuestion'; // Import to ensure the model is registered
+import ScreeningQuestion from './../../../models/ScreeningQuestion';
 import { authenticateRequest, authorizeRoles, unauthorized, forbidden } from './../../../lib/auth';
 import { UserRole } from './../../../models/User';
 
@@ -18,13 +18,15 @@ export async function GET(
 
     await connectDb();
     
-    // Ensure params.id is a valid ObjectId format
-    if (!params.id || params.id.length !== 24) {
+    const id = params.id;
+    
+    // Ensure id is a valid ObjectId format
+    if (!id || id.length !== 24) {
       return NextResponse.json({ error: 'Invalid job ID format' }, { status: 400 });
     }
     
     // First load the job without population
-    const job = await Job.findById(params.id);
+    const job = await Job.findById(id);
 
     if (!job) {
       return NextResponse.json({ error: 'Job not found' }, { status: 404 });
@@ -37,6 +39,10 @@ export async function GET(
     ) {
       return forbidden();
     }
+    
+    // Import and register ScreeningQuestion model before using it
+    // This ensures the model is properly registered when we need it
+    await import('./../../../models/ScreeningQuestion');
     
     // Now populate if needed
     if (job.screeningQuestions && job.screeningQuestions.length > 0) {
@@ -65,13 +71,15 @@ export async function PUT(
 
     await connectDb();
     
+    const id = params.id;
+    
     // Validate ID
-    if (!params.id || params.id.length !== 24) {
+    if (!id || id.length !== 24) {
       return NextResponse.json({ error: 'Invalid job ID format' }, { status: 400 });
     }
     
     const jobData = await req.json();
-    const job = await Job.findById(params.id);
+    const job = await Job.findById(id);
 
     if (!job) {
       return NextResponse.json({ error: 'Job not found' }, { status: 404 });
@@ -89,9 +97,12 @@ export async function PUT(
       return forbidden();
     }
 
+    // Import and register ScreeningQuestion model before using it
+    await import('./../../../models/ScreeningQuestion');
+    
     // Update the job - only populate if needed
     const updatedJob = await Job.findByIdAndUpdate(
-      params.id,
+      id,
       { $set: jobData },
       { new: true }
     );
@@ -123,12 +134,14 @@ export async function DELETE(
 
     await connectDb();
     
+    const id = params.id;
+    
     // Validate ID
-    if (!params.id || params.id.length !== 24) {
+    if (!id || id.length !== 24) {
       return NextResponse.json({ error: 'Invalid job ID format' }, { status: 400 });
     }
     
-    const job = await Job.findById(params.id);
+    const job = await Job.findById(id);
 
     if (!job) {
       return NextResponse.json({ error: 'Job not found' }, { status: 404 });
@@ -147,7 +160,7 @@ export async function DELETE(
     }
 
     // Delete the job
-    await Job.findByIdAndDelete(params.id);
+    await Job.findByIdAndDelete(id);
 
     return NextResponse.json({ success: true });
   } catch (error) {
