@@ -1,12 +1,8 @@
 // components/company/ResumeDetailModal.tsx
-import React, { useState } from 'react';
-import { 
-  useGetResumeByIdQuery, 
-  useUpdateResumeStatusMutation 
-} from '../../app/store/services/resumesApi';
+import { useState, useEffect } from 'react';
+import { useGetResumeByIdQuery, useUpdateResumeStatusMutation, useAddResumeNoteMutation } from '../../app/store/services/resumesApi';
 import { ResumeStatus } from '../../constants/resumeStatus';
-import LoadingSpinner from '../ui/LoadingSpinner';
-import ErrorAlert from '../ui/ErrorAlert';
+import { X, FileText, Download, Loader2 } from 'lucide-react';
 
 interface ResumeDetailModalProps {
   resumeId: string;
@@ -16,36 +12,62 @@ interface ResumeDetailModalProps {
 const ResumeDetailModal: React.FC<ResumeDetailModalProps> = ({ resumeId, onClose }) => {
   const { data: resume, isLoading, isError } = useGetResumeByIdQuery(resumeId);
   const [updateStatus, { isLoading: isUpdating }] = useUpdateResumeStatusMutation();
-  
-  const [showConfirmation, setShowConfirmation] = useState(false);
-  const [newStatus, setNewStatus] = useState<ResumeStatus | null>(null);
+  const [addNote, { isLoading: isAddingNote }] = useAddResumeNoteMutation();
+  const [note, setNote] = useState('');
+  const [showStatusDropdown, setShowStatusDropdown] = useState(false);
 
-  const handleUpdateStatus = async (status: ResumeStatus) => {
-    setNewStatus(status);
-    setShowConfirmation(true);
-  };
-
-  const confirmStatusUpdate = async () => {
-    if (newStatus) {
-      try {
-        await updateStatus({ id: resumeId, status: newStatus }).unwrap();
-        setShowConfirmation(false);
-      } catch (error) {
-        console.error('Failed to update status:', error);
+  // Close modal on escape key press
+  useEffect(() => {
+    const handleEsc = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        onClose();
       }
+    };
+    window.addEventListener('keydown', handleEsc);
+    return () => {
+      window.removeEventListener('keydown', handleEsc);
+    };
+  }, [onClose]);
+
+  const handleStatusChange = async (status: ResumeStatus) => {
+    try {
+      await updateStatus({ id: resumeId, status }).unwrap();
+      setShowStatusDropdown(false);
+    } catch (error) {
+      console.error('Failed to update status:', error);
     }
   };
 
-  const cancelStatusUpdate = () => {
-    setShowConfirmation(false);
-    setNewStatus(null);
+  const handleAddNote = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!note.trim()) return;
+    
+    try {
+      await addNote({ id: resumeId, note }).unwrap();
+      setNote('');
+    } catch (error) {
+      console.error('Failed to add note:', error);
+    }
+  };
+
+  // Status badge colors
+  const statusColors = {
+    SUBMITTED: 'bg-blue-100 text-blue-800',
+    REVIEWED: 'bg-indigo-100 text-indigo-800',
+    SHORTLISTED: 'bg-green-100 text-green-800',
+    ONHOLD: 'bg-yellow-100 text-yellow-800',
+    INTERVIEWED: 'bg-purple-100 text-purple-800',
+    HIRED: 'bg-emerald-100 text-emerald-800',
+    REJECTED: 'bg-red-100 text-red-800',
   };
 
   if (isLoading) {
     return (
       <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-        <div className="bg-white p-6 rounded-lg shadow-xl w-full max-w-2xl">
-          <LoadingSpinner />
+        <div className="bg-white p-6 rounded-lg shadow-xl w-full max-w-4xl max-h-[90vh] overflow-y-auto">
+          <div className="flex justify-center items-center h-64">
+            <Loader2 className="h-8 w-8 animate-spin text-indigo-500" />
+          </div>
         </div>
       </div>
     );
@@ -54,194 +76,196 @@ const ResumeDetailModal: React.FC<ResumeDetailModalProps> = ({ resumeId, onClose
   if (isError || !resume) {
     return (
       <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-        <div className="bg-white p-6 rounded-lg shadow-xl w-full max-w-2xl">
-          <ErrorAlert message="Failed to load resume details" />
-          <div className="mt-4 flex justify-end">
-            <button
-              onClick={onClose}
-              className="px-4 py-2 bg-gray-300 rounded-md hover:bg-gray-400"
-            >
-              Close
+        <div className="bg-white p-6 rounded-lg shadow-xl w-full max-w-4xl">
+          <div className="flex justify-between items-center mb-4">
+            <h2 className="text-xl font-semibold">Error</h2>
+            <button onClick={onClose} className="text-gray-500 hover:text-gray-700">
+              <X className="h-6 w-6" />
             </button>
           </div>
+          <p className="text-red-500">Failed to load resume details.</p>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 overflow-y-auto">
-      <div className="bg-white p-6 rounded-lg shadow-xl w-full max-w-4xl mx-4 my-8">
-        <div className="flex justify-between items-center mb-6">
-          <h2 className="text-2xl font-bold">{resume.candidateName}</h2>
-          <button
-            onClick={onClose}
-            className="text-gray-500 hover:text-gray-700"
-          >
-            <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-            </svg>
+    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+      <div className="bg-white p-6 rounded-lg shadow-xl w-full max-w-4xl max-h-[90vh] overflow-y-auto">
+        <div className="flex justify-between items-center mb-4">
+          <h2 className="text-xl font-semibold">{resume.candidateName}</h2>
+          <button onClick={onClose} className="text-gray-500 hover:text-gray-700">
+            <X className="h-6 w-6" />
           </button>
         </div>
         
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
-          <div>
-            <h3 className="text-lg font-semibold mb-2">Personal Information</h3>
-            <div className="bg-gray-50 p-4 rounded-md">
-              <div className="grid grid-cols-1 gap-2">
-                <div>
-                  <span className="text-gray-600">Email:</span> {resume.email}
-                </div>
-                <div>
-                  <span className="text-gray-600">Phone:</span> {resume.phone}
-                </div>
-                {resume.alternativePhone && (
-                  <div>
-                    <span className="text-gray-600">Alternative Phone:</span> {resume.alternativePhone}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+          <div className="col-span-2 space-y-4">
+            <div className="flex items-center justify-between">
+              <div className="relative">
+                <span className="font-medium mr-2">Status:</span>
+                <button 
+                  onClick={() => setShowStatusDropdown(!showStatusDropdown)}
+                  className={`inline-flex items-center px-3 py-1 rounded-full text-sm font-medium ${statusColors[resume.status as keyof typeof statusColors]}`}
+                >
+                  {resume.status.charAt(0) + resume.status.slice(1).toLowerCase()}
+                  <svg
+                    className="ml-2 h-4 w-4"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                    xmlns="http://www.w3.org/2000/svg"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth="2"
+                      d="M19 9l-7 7-7-7"
+                    ></path>
+                  </svg>
+                </button>
+                
+                {showStatusDropdown && (
+                  <div className="absolute mt-2 w-48 rounded-md shadow-lg bg-white ring-1 ring-black ring-opacity-5 z-10">
+                    <div
+                      className="py-1"
+                      role="menu"
+                      aria-orientation="vertical"
+                      aria-labelledby="options-menu"
+                    >
+                      {Object.values(ResumeStatus).map((status) => (
+                        <button
+                          key={status}
+                          onClick={() => handleStatusChange(status as ResumeStatus)}
+                          className="block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
+                        >
+                          {status.charAt(0) + status.slice(1).toLowerCase()}
+                        </button>
+                      ))}
+                    </div>
                   </div>
                 )}
+              </div>
+              
+              <a 
+                href={resume.resumeFile} 
+                download 
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center text-indigo-600 hover:text-indigo-900"
+              >
+                <Download className="h-5 w-5 mr-1" />
+                Download Resume
+              </a>
+            </div>
+            
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <p className="text-sm font-medium text-gray-500">Email</p>
+                <p className="mt-1">{resume.email}</p>
+              </div>
+              <div>
+                <p className="text-sm font-medium text-gray-500">Phone</p>
+                <p className="mt-1">{resume.phone}</p>
+              </div>
+              {resume.alternativePhone && (
                 <div>
-                  <span className="text-gray-600">Location:</span> {resume.location}, {resume.country}
+                  <p className="text-sm font-medium text-gray-500">Alternative Phone</p>
+                  <p className="mt-1">{resume.alternativePhone}</p>
                 </div>
-                <div>
-                  <span className="text-gray-600">Qualification:</span> {resume.qualification}
-                </div>
+              )}
+              <div>
+                <p className="text-sm font-medium text-gray-500">Location</p>
+                <p className="mt-1">{resume.location}, {resume.country}</p>
+              </div>
+              <div>
+                <p className="text-sm font-medium text-gray-500">Current CTC</p>
+                <p className="mt-1">{resume.currentCTC}</p>
+              </div>
+              <div>
+                <p className="text-sm font-medium text-gray-500">Expected CTC</p>
+                <p className="mt-1">{resume.expectedCTC}</p>
+              </div>
+              <div>
+                <p className="text-sm font-medium text-gray-500">Notice Period</p>
+                <p className="mt-1">{resume.noticePeriod}</p>
+              </div>
+              <div>
+                <p className="text-sm font-medium text-gray-500">Qualification</p>
+                <p className="mt-1">{resume.qualification}</p>
               </div>
             </div>
+            
+            {resume.remarks && (
+              <div>
+                <p className="text-sm font-medium text-gray-500">Remarks</p>
+                <p className="mt-1">{resume.remarks}</p>
+              </div>
+            )}
+            
+            {resume.screeningAnswers && resume.screeningAnswers.length > 0 && (
+              <div className="mt-6">
+                <h3 className="text-lg font-medium text-gray-900 mb-3">Screening Questions</h3>
+                <div className="bg-gray-50 p-4 rounded-md">
+                  {resume.screeningAnswers.map((item, index) => (
+                    <div key={index} className="mb-4 last:mb-0">
+                      <p className="font-medium">
+                        {typeof item.questionId === 'object' && 'question' in item.questionId
+                          ? String(item.questionId.question)
+                          : `Question ${index + 1}`}
+                      </p>
+                      <p className="mt-1 text-gray-700">{item.answer}</p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
           
-          <div>
-            <h3 className="text-lg font-semibold mb-2">Employment Details</h3>
-            <div className="bg-gray-50 p-4 rounded-md">
-              <div className="grid grid-cols-1 gap-2">
-                <div>
-                  <span className="text-gray-600">Current CTC:</span> {resume.currentCTC}
-                </div>
-                <div>
-                  <span className="text-gray-600">Expected CTC:</span> {resume.expectedCTC}
-                </div>
-                <div>
-                  <span className="text-gray-600">Notice Period:</span> {resume.noticePeriod}
-                </div>
-                <div>
-                  <span className="text-gray-600">Status:</span>
-                  <span className={`ml-2 inline-flex rounded-full px-2 py-1 text-xs font-semibold
-                    ${resume.status === ResumeStatus.SUBMITTED ? 'bg-blue-100 text-blue-800' : ''}
-                    ${resume.status === ResumeStatus.REVIEWED ? 'bg-purple-100 text-purple-800' : ''}
-                    ${resume.status === ResumeStatus.SHORTLISTED ? 'bg-green-100 text-green-800' : ''}
-                    ${resume.status === ResumeStatus.ONHOLD ? 'bg-yellow-100 text-yellow-800' : ''}
-                    ${resume.status === ResumeStatus.INTERVIEWED ? 'bg-indigo-100 text-indigo-800' : ''}
-                    ${resume.status === ResumeStatus.HIRED ? 'bg-green-200 text-green-900' : ''}
-                    ${resume.status === ResumeStatus.REJECTED ? 'bg-red-100 text-red-800' : ''}
-                  `}>
-                    {resume.status}
-                  </span>
-                </div>
-                <div>
-                  <span className="text-gray-600">Submitted On:</span> {new Date(resume.createdAt).toLocaleString()}
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-        
-        {resume.remarks && (
-          <div className="mb-6">
-            <h3 className="text-lg font-semibold mb-2">Remarks</h3>
-            <div className="bg-gray-50 p-4 rounded-md">
-              <p>{resume.remarks}</p>
-            </div>
-          </div>
-        )}
-        
-        {resume.screeningAnswers && resume.screeningAnswers.length > 0 && (
-          <div className="mb-6">
-            <h3 className="text-lg font-semibold mb-2">Screening Questions</h3>
-            <div className="bg-gray-50 p-4 rounded-md">
-              <ul className="divide-y divide-gray-200">
-                {resume.screeningAnswers.map((answer, index) => (
-                  <li key={index} className="py-2">
-                    <div className="font-medium">Question {index + 1}</div>
-                    <div className="text-gray-600 mt-1">Answer: {answer.answer}</div>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </div>
-        )}
-        
-        <div className="mb-6">
-          <h3 className="text-lg font-semibold mb-2">Resume File</h3>
-          <div className="bg-gray-50 p-4 rounded-md">
-            <a 
-              href={resume.resumeFile} 
-              target="_blank" 
-              rel="noopener noreferrer"
-              className="inline-flex items-center px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700"
-            >
-              <svg className="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-              </svg>
-              View Resume
-            </a>
-          </div>
-        </div>
-        
-        <div className="mt-6">
-          <h3 className="text-lg font-semibold mb-2">Update Status</h3>
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
-            {Object.values(ResumeStatus).map((status) => (
+          <div className="col-span-1">
+            <h3 className="text-lg font-medium text-gray-900 mb-3">Notes</h3>
+            <form onSubmit={handleAddNote} className="mb-4">
+              <textarea
+                value={note}
+                onChange={(e) => setNote(e.target.value)}
+                className="w-full border border-gray-300 rounded-md p-2 h-24 resize-none"
+                placeholder="Add a note..."
+              ></textarea>
               <button
-                key={status}
-                onClick={() => handleUpdateStatus(status)}
-                disabled={resume.status === status || isUpdating}
-                className={`px-3 py-2 rounded-md text-sm font-medium 
-                  ${resume.status === status 
-                    ? 'bg-gray-300 text-gray-700 cursor-not-allowed' 
-                    : 'bg-blue-600 text-white hover:bg-blue-700'
-                  }`}
+                type="submit"
+                disabled={isAddingNote || !note.trim()}
+                className="mt-2 px-4 py-2 bg-indigo-600 text-white rounded-md hover:bg-indigo-700 disabled:bg-indigo-300"
               >
-                {status}
+                {isAddingNote ? (
+                  <Loader2 className="h-4 w-4 animate-spin mx-auto" />
+                ) : (
+                  'Add Note'
+                )}
               </button>
-            ))}
-          </div>
-        </div>
-        
-        <div className="mt-6 flex justify-end">
-          <button
-            onClick={onClose}
-            className="px-4 py-2 bg-gray-300 rounded-md hover:bg-gray-400"
-          >
-            Close
-          </button>
-        </div>
-        
-        {showConfirmation && (
-          <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-            <div className="bg-white p-6 rounded-lg shadow-xl max-w-md mx-4">
-              <h3 className="text-lg font-bold mb-4">Confirm Status Update</h3>
-              <p className="mb-4">
-                Are you sure you want to update this candidate's status to <strong>{newStatus}</strong>?
-              </p>
-              <div className="flex justify-end space-x-2">
-                <button
-                  onClick={cancelStatusUpdate}
-                  className="px-4 py-2 bg-gray-300 rounded-md hover:bg-gray-400"
-                  disabled={isUpdating}
-                >
-                  Cancel
-                </button>
-                <button
-                  onClick={confirmStatusUpdate}
-                  className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700"
-                  disabled={isUpdating}
-                >
-                  {isUpdating ? 'Updating...' : 'Confirm'}
-                </button>
-              </div>
+            </form>
+            
+            <div className="space-y-3 max-h-64 overflow-y-auto">
+              {resume.notes && resume.notes.length > 0 ? (
+                resume.notes.map((noteItem, index) => (
+                  <div key={index} className="bg-gray-50 p-3 rounded-md">
+                    <p className="text-sm">{noteItem.note}</p>
+                    <p className="text-xs text-gray-500 mt-1">
+                      {new Date(noteItem.createdAt).toLocaleString()}
+                    </p>
+                  </div>
+                ))
+              ) : (
+                <p className="text-sm text-gray-500">No notes yet</p>
+              )}
             </div>
           </div>
-        )}
+        </div>
+        
+        <iframe
+          src={resume.resumeFile}
+          className="w-full h-96 border border-gray-300 rounded-lg"
+          title={`Resume for ${resume.candidateName}`}
+        ></iframe>
       </div>
     </div>
   );

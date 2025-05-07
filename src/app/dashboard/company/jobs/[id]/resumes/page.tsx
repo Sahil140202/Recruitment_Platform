@@ -1,26 +1,28 @@
 // app/dashboard/company/jobs/[jobId]/resumes/page.tsx
 "use client";
 
-import { useState } from 'react';
-import { useRouter, useParams } from 'next/navigation';
-import { useGetResumesByJobIdQuery } from '../../../../../store/services/resumesApi';
-import { ResumeStatus } from '../../../../../../constants/resumeStatus';
-import ResumeStatusBadge from '../../../../../../components/company/ResumeStatusBadge';
-import ResumeDetailModal from '../../../../../../components/company/ResumeDetailModal';
-import LoadingSpinner from '../../../../../../components/ui/LoadingSpinner';
-import ErrorAlert from '../../../../../../components/ui/ErrorAlert';
+import { useState } from "react";
+import { useRouter, useParams } from "next/navigation";
+import { useGetResumesByJobIdQuery } from "../../../../../store/services/resumesApi";
+import { ResumeStatus } from "../../../../../../constants/resumeStatus";
+import ResumeStatusBadge from "../../../../../../components/company/ResumeStatusBadge";
+import ResumeDetailModal from "../../../../../../components/company/ResumeDetailModal";
+import { Loader2, ArrowLeft, Edit, FileQuestion } from "lucide-react";
+import ErrorAlert from "../../../../../../components/ui/ErrorAlert";
+import ProtectedLayout from "../../../../../../components/layout/ProtectedLayout";
+import DashboardLayout from "../../../../../../components/layout/DashboardLayout";
 
 export default function JobResumesPage() {
   const router = useRouter();
   const params = useParams();
   const jobId = params.id as string;
   const [selectedResumeId, setSelectedResumeId] = useState<string | null>(null);
-  
-  const { 
-    data: resumes, 
-    isLoading, 
-    isError, 
-    error 
+
+  const {
+    data: resumes,
+    isLoading,
+    isError,
+    error,
   } = useGetResumesByJobIdQuery(jobId);
 
   const handleBack = () => {
@@ -35,23 +37,28 @@ export default function JobResumesPage() {
     setSelectedResumeId(null);
   };
 
-  if (isLoading) {
-    return <LoadingSpinner />;
-  }
+  // if (isLoading) {
+  //   return <LoadingSpinner />;
+  // }
 
   if (isError) {
-    return <ErrorAlert message={(error as any)?.data?.error || 'Failed to load resumes'} />;
+    return (
+      <ErrorAlert
+        message={(error as any)?.data?.error || "Failed to load resumes"}
+      />
+    );
   }
 
   if (!resumes || resumes.length === 0) {
     return (
       <div className="p-6">
-        <button 
-          onClick={handleBack}
-          className="mb-6 px-4 py-2 bg-gray-200 rounded-md hover:bg-gray-300"
-        >
-          &larr; Back to Job
-        </button>
+        <button
+                onClick={handleBack}
+                className="inline-flex items-center text-sm font-medium text-indigo-600 hover:text-indigo-900"
+              >
+                <ArrowLeft className="mr-2 h-4 w-4" />
+                Back to Jobs
+              </button>
         <div className="text-center py-10">
           <h2 className="text-2xl font-semibold mb-2">No Resumes Yet</h2>
           <p className="text-gray-600">
@@ -63,89 +70,109 @@ export default function JobResumesPage() {
   }
 
   return (
-    <div className="p-6">
-      <button 
-        onClick={handleBack} 
-        className="mb-6 px-4 py-2 bg-gray-200 rounded-md hover:bg-gray-300"
-      >
-        &larr; Back to Job
-      </button>
-      
-      <h1 className="text-2xl font-bold mb-6">Resumes ({resumes.length})</h1>
-      
-      <div className="bg-white shadow-md rounded-lg overflow-hidden">
-        <div className="overflow-x-auto">
-          <table className="min-w-full divide-y divide-gray-200">
-            <thead className="bg-gray-50">
-              <tr>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                  Candidate
-                </th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                  Contact Info
-                </th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                  CTC
-                </th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                  Notice Period
-                </th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                  Status
-                </th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                  Submitted On
-                </th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                  Actions
-                </th>
-              </tr>
-            </thead>
-            <tbody className="bg-white divide-y divide-gray-200">
-              {resumes.map((resume) => (
-                <tr key={resume._id as string} className="hover:bg-gray-50">
-                  <td className="px-6 py-4 whitespace-nowrap">
-                    <div className="text-sm font-medium text-gray-900">{resume.candidateName}</div>
-                    <div className="text-sm text-gray-500">{resume.qualification}</div>
-                  </td>
-                  <td className="px-6 py-4 whitespace-nowrap">
-                    <div className="text-sm text-gray-900">{resume.email}</div>
-                    <div className="text-sm text-gray-500">{resume.phone}</div>
-                  </td>
-                  <td className="px-6 py-4 whitespace-nowrap">
-                    <div className="text-sm text-gray-900">Current: {resume.currentCTC}</div>
-                    <div className="text-sm text-gray-500">Expected: {resume.expectedCTC}</div>
-                  </td>
-                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                    {resume.noticePeriod}
-                  </td>
-                  <td className="px-6 py-4 whitespace-nowrap">
-                    <ResumeStatusBadge status={resume.status as ResumeStatus} />
-                  </td>
-                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                    {new Date(resume.createdAt).toLocaleDateString()}
-                  </td>
-                  <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
-                    <button
-                      onClick={() => handleViewResume(resume._id as string)}
-                      className="text-indigo-600 hover:text-indigo-900"
-                    >
-                      View Details
-                    </button>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </div>
+    <ProtectedLayout allowedRoles={["COMPANY"]}>
+      <DashboardLayout>
+        <div className="p-6">
+          <button
+            onClick={handleBack}
+            className="mb-6 px-4 py-2 bg-gray-200 rounded-md hover:bg-gray-300"
+          >
+            &larr; Back to Job
+          </button>
 
-      {selectedResumeId && (
-        <ResumeDetailModal
-          resumeId={selectedResumeId}
-          onClose={handleCloseModal}
-        />
-      )}
-    </div>
+          <h1 className="text-2xl font-bold mb-6">
+            Resumes ({resumes.length})
+          </h1>
+
+          <div className="bg-white shadow-md rounded-lg overflow-hidden">
+            <div className="overflow-x-auto">
+              <table className="min-w-full divide-y divide-gray-200">
+                <thead className="bg-gray-50">
+                  <tr>
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      Candidate
+                    </th>
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      Contact Info
+                    </th>
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      CTC
+                    </th>
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      Notice Period
+                    </th>
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      Status
+                    </th>
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      Submitted On
+                    </th>
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      Actions
+                    </th>
+                  </tr>
+                </thead>
+                <tbody className="bg-white divide-y divide-gray-200">
+                  {resumes.map((resume) => (
+                    <tr key={resume._id as string} className="hover:bg-gray-50">
+                      <td className="px-6 py-4 whitespace-nowrap">
+                        <div className="text-sm font-medium text-gray-900">
+                          {resume.candidateName}
+                        </div>
+                        <div className="text-sm text-gray-500">
+                          {resume.qualification}
+                        </div>
+                      </td>
+                      <td className="px-6 py-4 whitespace-nowrap">
+                        <div className="text-sm text-gray-900">
+                          {resume.email}
+                        </div>
+                        <div className="text-sm text-gray-500">
+                          {resume.phone}
+                        </div>
+                      </td>
+                      <td className="px-6 py-4 whitespace-nowrap">
+                        <div className="text-sm text-gray-900">
+                          Current: {resume.currentCTC}
+                        </div>
+                        <div className="text-sm text-gray-500">
+                          Expected: {resume.expectedCTC}
+                        </div>
+                      </td>
+                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                        {resume.noticePeriod}
+                      </td>
+                      <td className="px-6 py-4 whitespace-nowrap">
+                        <ResumeStatusBadge
+                          status={resume.status as ResumeStatus}
+                        />
+                      </td>
+                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                        {new Date(resume.createdAt).toLocaleDateString()}
+                      </td>
+                      <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                        <button
+                          onClick={() => handleViewResume(resume._id as string)}
+                          className="text-indigo-600 hover:text-indigo-900"
+                        >
+                          View Details
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          {selectedResumeId && (
+            <ResumeDetailModal
+              resumeId={selectedResumeId}
+              onClose={handleCloseModal}
+            />
+          )}
+        </div>
+      </DashboardLayout>
+    </ProtectedLayout>
   );
 }

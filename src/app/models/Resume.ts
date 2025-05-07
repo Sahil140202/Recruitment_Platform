@@ -1,3 +1,4 @@
+// src/app/models/Resume.ts
 import mongoose, { Schema, Document } from 'mongoose';
 
 export enum ResumeStatus {

@@ -1,3 +1,4 @@
+//src/app/store/services/usersApi.ts
 import { createApi, fetchBaseQuery } from '@reduxjs/toolkit/query/react';
 import { RootState } from './../index';
 import { IUser, UserRole } from '../../models/User';
@@ -5,7 +6,7 @@ import { IUser, UserRole } from '../../models/User';
 export const usersApi = createApi({
   reducerPath: 'usersApi',
   baseQuery: fetchBaseQuery({
-    baseUrl: '/api/users',
+    baseUrl: '/api/user',
     prepareHeaders: (headers, { getState }) => {
       const token = (getState() as RootState).auth.token;
       if (token) {

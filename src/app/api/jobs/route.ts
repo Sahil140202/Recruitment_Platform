@@ -7,6 +7,7 @@ import { UserRole } from './../../models/User';
 export async function GET(req: NextRequest) {
   try {
     const userData = authenticateRequest(req);
+    console.log('User data:', userData);
     if (!userData) {
       return unauthorized();
     }

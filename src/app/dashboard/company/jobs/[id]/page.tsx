@@ -1,3 +1,4 @@
+//dashboard/company/jobs/[id]/page.tsx
 "use client";
 
 import { useState } from "react";

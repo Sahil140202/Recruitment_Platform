@@ -1,3 +1,4 @@
+//lib/auth.ts
 import jwt from 'jsonwebtoken';
 import { NextRequest, NextResponse } from 'next/server';
 import { UserRole } from './../models/User';

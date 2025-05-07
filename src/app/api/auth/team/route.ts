@@ -1,3 +1,4 @@
+//src/app/api/auth/team/route.ts
 import { NextRequest, NextResponse } from 'next/server';
 import connectDb from './../../../lib/db';
 import User from './../../../models/User';
@@ -6,6 +7,7 @@ import { authenticateRequest, unauthorized } from './../../../lib/auth';
 export async function POST(req: NextRequest) {
   try {
     const userData = authenticateRequest(req);
+    console.log('User data:', userData);
     if (!userData) {
       return unauthorized();
     }

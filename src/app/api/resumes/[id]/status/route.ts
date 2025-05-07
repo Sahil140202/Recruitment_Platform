@@ -1,3 +1,4 @@
+//api/resumes/[id]/status/route.ts
 import { NextRequest, NextResponse } from 'next/server';
 import connectDb from './../../../../lib/db';
 import Resume, { ResumeStatus } from './../../../../models/Resume';

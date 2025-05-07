@@ -115,7 +115,7 @@ export default function JobsListPage() {
                                 <Edit className="h-5 w-5" />
                             </button>
                             <button
-                                onClick={() => openDeleteModal(job._id)}
+                                onClick={() => openDeleteModal(job._id as string)}
                                 className="text-red-600 hover:text-red-900"
                             >
                                 <Trash2 className="h-5 w-5" />
