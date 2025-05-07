@@ -1,9 +1,51 @@
 import { NextRequest, NextResponse } from 'next/server';
 import connectDb from './../../../../lib/db';
-import Job, { JobStatus } from './../../../../models/Job';
-import { authenticateRequest, authorizeRoles, unauthorized, forbidden } from './../../../../lib/auth';
-import { UserRole } from './../../../../models/User';
+import Job from './../../../../models/Job';
+import { authenticateRequest, unauthorized, forbidden, JwtPayload } from './../../../../lib/auth';
+import User, { UserRole } from './../../../../models/User';
+import mongoose from 'mongoose';
 
+// Helper function to check if user has access to modify job questions
+async function hasAccessToModifyJobQuestions(userData: JwtPayload, jobId: string) {
+  // Admin and internal users have access to modify all job questions
+  if (userData.role === UserRole.ADMIN || userData.role === UserRole.INTERNAL) {
+    return true;
+  }
+  
+  // Get the job to check ownership and other permissions
+  const job = await Job.findById(jobId);
+  if (!job) {
+    return false;
+  }
+  
+  // Job creator always has access
+  if (job.postedBy.toString() === userData.userId) {
+    return true;
+  }
+  
+  // Primary company users have access to jobs posted by their team members
+  if (userData.role === UserRole.COMPANY) {
+    // Get the current user to check isPrimary status
+    const currentUser = await User.findById(userData.userId);
+    
+    if (currentUser?.isPrimary) {
+      // Check if the job was posted by a team member
+      const teamMember = await User.findOne({
+        _id: job.postedBy,
+        parentId: userData.userId
+      });
+      
+      if (teamMember) {
+        return true;
+      }
+    }
+  }
+  
+  // Recruiters cannot modify job questions
+  return false;
+}
+
+// PUT - Update job status
 export async function PUT(
   req: NextRequest,
   { params }: { params: { id: string } }
@@ -14,39 +56,37 @@ export async function PUT(
       return unauthorized();
     }
 
-    // Only Company, Admin, and Internal users can update job status
-    if (!authorizeRoles(req, [UserRole.COMPANY, UserRole.ADMIN, UserRole.INTERNAL])) {
-      return forbidden();
-    }
-
     await connectDb();
+    
+    const id = params.id;
+    
+    // Ensure id is a valid ObjectId format
+    if (!id || id.length !== 24) {
+      return NextResponse.json({ error: 'Invalid job ID format' }, { status: 400 });
+    }
+    
+    // Validate input data
     const { status } = await req.json();
     
-    // Validate the status value
-    if (!Object.values(JobStatus).includes(status)) {
-      return NextResponse.json(
-        { error: 'Invalid status value' },
-        { status: 400 }
-      );
+    if (!status) {
+      return NextResponse.json({ error: 'Status is required' }, { status: 400 });
     }
-
-    const job = await Job.findById(params.id);
-
+    
+    // Check if job exists
+    const job = await Job.findById(id);
     if (!job) {
       return NextResponse.json({ error: 'Job not found' }, { status: 404 });
     }
 
-    // Verify user is authorized to update this job
-    if (
-      userData.role === UserRole.COMPANY &&
-      job.postedBy.toString() !== userData.userId
-    ) {
+    // Check if user has permission to update the job status
+    const hasAccess = await hasAccessToModifyJobQuestions(userData, id);
+    if (!hasAccess) {
       return forbidden();
     }
 
     // Update only the status field
     const updatedJob = await Job.findByIdAndUpdate(
-      params.id,
+      id,
       { $set: { status } },
       { new: true }
     ).populate('screeningQuestions');

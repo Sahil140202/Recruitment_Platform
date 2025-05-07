@@ -2,9 +2,49 @@
 import { NextRequest, NextResponse } from 'next/server';
 import connectDb from './../../../lib/db';
 import Job from './../../../models/Job';
+import User from './../../../models/User';
 import ScreeningQuestion from './../../../models/ScreeningQuestion';
-import { authenticateRequest, authorizeRoles, unauthorized, forbidden } from './../../../lib/auth';
+import { authenticateRequest, authorizeRoles, unauthorized, forbidden, JwtPayload } from './../../../lib/auth';
 import { UserRole } from './../../../models/User';
+import mongoose from 'mongoose';
+
+// Helper function to check if user has access to the job
+async function hasAccessToJob(userData: JwtPayload, job: { status: string; postedBy: { toString: () => any; }; }) {
+  // Admin and internal users have access to all jobs
+  if (userData.role === UserRole.ADMIN || userData.role === UserRole.INTERNAL) {
+    return true;
+  }
+  
+  // Recruiters can access active jobs
+  if (userData.role === UserRole.RECRUITER && job.status === 'ACTIVE') {
+    return true;
+  }
+  
+  // Job creator always has access
+  if (job.postedBy.toString() === userData.userId) {
+    return true;
+  }
+  
+  // Primary company users have access to jobs posted by their team members
+  if (userData.role === UserRole.COMPANY) {
+    // Get the current user to check isPrimary status
+    const currentUser = await User.findById(userData.userId);
+    
+    if (currentUser?.isPrimary) {
+      // Check if the job was posted by a team member
+      const teamMember = await User.findOne({
+        _id: job.postedBy,
+        parentId: userData.userId
+      });
+      
+      if (teamMember) {
+        return true;
+      }
+    }
+  }
+  
+  return false;
+}
 
 export async function GET(
   req: NextRequest,
@@ -32,11 +72,9 @@ export async function GET(
       return NextResponse.json({ error: 'Job not found' }, { status: 404 });
     }
 
-    // Verify user is authorized to view this job
-    if (
-      userData.role === UserRole.COMPANY &&
-      job.postedBy.toString() !== userData.userId
-    ) {
+    // Check if user has access to this job
+    const hasAccess = await hasAccessToJob(userData, job);
+    if (!hasAccess) {
       return forbidden();
     }
     
@@ -47,6 +85,15 @@ export async function GET(
     // Now populate if needed
     if (job.screeningQuestions && job.screeningQuestions.length > 0) {
       await job.populate('screeningQuestions');
+    }
+
+    // If this job was not posted by the current user and user is primary,
+    // add postedByName for context
+    if (job.postedBy.toString() !== userData.userId && userData.role === UserRole.COMPANY) {
+      const jobPoster = await User.findById(job.postedBy).select('name');
+      const jobObj = job.toObject();
+      jobObj.postedByName = jobPoster?.name || 'Team Member';
+      return NextResponse.json(jobObj);
     }
 
     return NextResponse.json(job);
@@ -85,14 +132,37 @@ export async function PUT(
       return NextResponse.json({ error: 'Job not found' }, { status: 404 });
     }
 
-    // Verify user is authorized to update this job
-    if (
-      userData.role === UserRole.COMPANY &&
-      job.postedBy.toString() !== userData.userId
-    ) {
+    // Check if user has access to update this job
+    // For updates, we need to check if user is primary and can edit team member jobs
+    let canEdit = job.postedBy.toString() === userData.userId; // Default: own jobs
+    
+    if (!canEdit && userData.role === UserRole.COMPANY) {
+      // Check if primary user trying to edit team member's job
+      const currentUser = await User.findById(userData.userId);
+      
+      if (currentUser?.isPrimary) {
+        // Check if the job was posted by a team member
+        const teamMember = await User.findOne({
+          _id: job.postedBy,
+          parentId: userData.userId
+        });
+        
+        if (teamMember) {
+          canEdit = true;
+        }
+      }
+    }
+    
+    // Allow admin and internal users to edit
+    if (userData.role === UserRole.ADMIN || userData.role === UserRole.INTERNAL) {
+      canEdit = true;
+    }
+    
+    if (!canEdit) {
       return forbidden();
     }
 
+    // Recruiters cannot edit jobs
     if (userData.role === UserRole.RECRUITER) {
       return forbidden();
     }
@@ -147,11 +217,33 @@ export async function DELETE(
       return NextResponse.json({ error: 'Job not found' }, { status: 404 });
     }
 
-    // Verify user is authorized to delete this job
-    if (
-      userData.role === UserRole.COMPANY &&
-      job.postedBy.toString() !== userData.userId
-    ) {
+    // Check if user has access to delete this job
+    // For deletions, we need to check if user is primary and can delete team member jobs
+    let canDelete = job.postedBy.toString() === userData.userId; // Default: own jobs
+    
+    if (!canDelete && userData.role === UserRole.COMPANY) {
+      // Check if primary user trying to delete team member's job
+      const currentUser = await User.findById(userData.userId);
+      
+      if (currentUser?.isPrimary) {
+        // Check if the job was posted by a team member
+        const teamMember = await User.findOne({
+          _id: job.postedBy,
+          parentId: userData.userId
+        });
+        
+        if (teamMember) {
+          canDelete = true;
+        }
+      }
+    }
+    
+    // Allow admin and internal users to delete
+    if (userData.role === UserRole.ADMIN || userData.role === UserRole.INTERNAL) {
+      canDelete = true;
+    }
+    
+    if (!canDelete) {
       return forbidden();
     }
 

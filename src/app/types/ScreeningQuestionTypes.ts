@@ -1,8 +1,7 @@
 export enum QuestionType {
     TEXT = 'TEXT',
-    MULTIPLE_CHOICE = 'MULTIPLE_CHOICE',
-    CHECKBOX = 'CHECKBOX',
-    BOOLEAN = 'BOOLEAN' 
+    NUMERIC = 'NUMERIC',
+    YES_NO = 'YES_NO', 
   }
   
   export interface ScreeningQuestionInterface {

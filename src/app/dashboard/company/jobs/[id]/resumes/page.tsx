@@ -15,7 +15,7 @@ import DashboardLayout from "../../../../../../components/layout/DashboardLayout
 export default function JobResumesPage() {
   const router = useRouter();
   const params = useParams();
-  const jobId = params.id as string;
+  const jobId = params.id as string;  // Make sure this matches your URL parameter
   const [selectedResumeId, setSelectedResumeId] = useState<string | null>(null);
 
   const {
@@ -102,6 +102,9 @@ export default function JobResumesPage() {
                       Notice Period
                     </th>
                     <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      Submitted By
+                    </th>
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                       Status
                     </th>
                     <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
@@ -141,6 +144,10 @@ export default function JobResumesPage() {
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                         {resume.noticePeriod}
+                      </td>
+                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                        {/* Display the submitter name if it exists, otherwise display a fallback */}
+                        {resume.submitterName || "Unknown Recruiter"}
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap">
                         <ResumeStatusBadge

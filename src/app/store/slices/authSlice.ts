@@ -1,7 +1,9 @@
+//src/app/store/slices/authSlice.ts
 import { createSlice, PayloadAction } from '@reduxjs/toolkit';
 import { UserRole } from '../../models/User';
 
 interface User {
+  _id: import("mongoose").Types.ObjectId;
   id: string;
   name: string;
   email: string;

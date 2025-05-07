@@ -184,8 +184,8 @@ export default function RegisterPage() {
               >
                 <option value={UserRole.COMPANY}>Company</option>
                 <option value={UserRole.RECRUITER}>Recruiter</option>
-                <option value={UserRole.ADMIN}>Admin</option>
-                <option value={UserRole.INTERNAL}>Internal</option>
+                {/* <option value={UserRole.ADMIN}>Admin</option> */}
+                {/* <option value={UserRole.INTERNAL}>Internal</option> */}
               </select>
             </motion.div>
 

@@ -1,3 +1,4 @@
+//src/app/dashboard/company/jobs/page.tsx
 'use client';
 
 import { useEffect, useState } from 'react';
@@ -5,10 +6,11 @@ import { useRouter } from 'next/navigation';
 import ProtectedLayout from '../../../../components/layout/ProtectedLayout';
 import DashboardLayout from '../../../../components/layout/DashboardLayout';
 import { useGetJobsQuery, useDeleteJobMutation } from '../../../store/services/jobsApi';
+import { useSelector } from 'react-redux';
+import { RootState } from '../../../store';
 import { Loader2, PlusCircle, Edit, Trash2, Eye, FileQuestion } from 'lucide-react';
 import { format } from 'date-fns';
 import { toast } from 'react-hot-toast';
-// import { JobStatus } from '../../../../models/Job';
 
 export default function JobsListPage() {
   const router = useRouter();
@@ -16,6 +18,10 @@ export default function JobsListPage() {
   const [deleteJob, { isLoading: isDeleting }] = useDeleteJobMutation();
   const [jobToDelete, setJobToDelete] = useState<string | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
+  
+  // Get user data from auth state to check isPrimary status
+  const user = useSelector((state: RootState) => state.auth.user);
+  const isPrimary = user?.isPrimary;
 
   // Status badge colors
   const statusColors = {
@@ -58,7 +64,9 @@ export default function JobsListPage() {
               <div className="flex-1 min-w-0">
                 <h1 className="text-2xl font-semibold text-gray-900">Job Listings</h1>
                 <p className="mt-1 text-sm text-gray-500">
-                  Manage your job postings and applications
+                  {isPrimary 
+                    ? 'Manage all job postings from your company' 
+                    : 'Manage your job postings and applications'}
                 </p>
               </div>
               <div className="mt-4 flex md:mt-0 md:ml-4">
@@ -78,51 +86,81 @@ export default function JobsListPage() {
               </div>
             ) : (
               <div className="overflow-hidden shadow ring-1 ring-black ring-opacity-5 sm:rounded-lg">
+                {isPrimary && (
+                  <div className="bg-blue-50 p-4 border-b border-blue-100">
+                    <div className="flex">
+                      <div className="flex-shrink-0">
+                        <FileQuestion className="h-5 w-5 text-blue-400" />
+                      </div>
+                      <div className="ml-3">
+                        <p className="text-sm text-blue-700">
+                          As a primary account holder, you can see all jobs posted by your company members.
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                )}
                 <table className="min-w-full divide-y divide-gray-200">
                   <thead className="bg-gray-50">
                     <tr>
                       <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Job Title</th>
                       <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Posted Date</th>
                       <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                      {isPrimary && (
+                        <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Posted By</th>
+                      )}
                       <th scope="col" className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
                     </tr>
                   </thead>
                   <tbody className="bg-white divide-y divide-gray-200">
-                    {jobs?.map((job) =>
-                        <tr key={job._id as string}>
-                            <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
-                            {job.title}
-                            </td>
-                            <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                            {format(new Date(job.postedDate), 'MMMM dd, yyyy')}
-                            </td>
-                            <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                            <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${statusColors[job.status]}`}>
-                                {formatStatus(job.status)}
-                            </span>
-                            </td>
-                            <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
-                            <button
-                                onClick={() => router.push(`/dashboard/company/jobs/${job._id}`)}
-                                className="text-indigo-600 hover:text-indigo-900 mr-4"
-                            >
-                                <Eye className="h-5 w-5" />
-                            </button>
-                            <button
+                    {jobs?.map((job) => (
+                      <tr key={job._id as string}>
+                        <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
+                          {job.title}
+                        </td>
+                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                          {format(new Date(job.postedDate), 'MMMM dd, yyyy')}
+                        </td>
+                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                          <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${statusColors[job.status]}`}>
+                            {formatStatus(job.status)}
+                          </span>
+                        </td>
+                        {isPrimary && (
+                          <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                            {job.postedBy === user?._id ? 'You' : job.postedByName || 'Team Member'}
+                          </td>
+                        )}
+                        <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                          <button
+                            onClick={() => router.push(`/dashboard/company/jobs/${job._id}`)}
+                            className="text-indigo-600 hover:text-indigo-900 mr-4"
+                            title="View Job Details"
+                          >
+                            <Eye className="h-5 w-5" />
+                          </button>
+                          {/* Only allow edit/delete if job was posted by current user or user is primary */}
+                          
+                            <>
+                              <button
                                 onClick={() => router.push(`/dashboard/company/jobs/${job._id}/edit`)}
                                 className="text-indigo-600 hover:text-indigo-900 mr-4"
-                            >
+                                title="Edit Job"
+                              >
                                 <Edit className="h-5 w-5" />
-                            </button>
-                            <button
+                              </button>
+                              <button
                                 onClick={() => openDeleteModal(job._id as string)}
                                 className="text-red-600 hover:text-red-900"
-                            >
+                                title="Delete Job"
+                              >
                                 <Trash2 className="h-5 w-5" />
-                            </button>
-                            </td>
-                        </tr>
-                    )}
+                              </button>
+                            </>
+                          
+                        </td>
+                      </tr>
+                    ))}
                   </tbody>
                 </table>
                 {jobs?.length === 0 && (

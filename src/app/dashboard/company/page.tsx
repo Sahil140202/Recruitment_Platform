@@ -1,16 +1,18 @@
-'use client';
+"use client";
 
-import { useState, useEffect } from 'react';
-import { useSelector } from 'react-redux';
-import ProtectedLayout from '../../../components/layout/ProtectedLayout';
-import DashboardLayout from '../../../components/layout/DashboardLayout';
-import { RootState } from './../../store/index';
-import TeamManagement from './TeamManagement';
-import { useGetTeamMembersQuery } from '../../store/services/usersApi';
+import { useState, useEffect } from "react";
+import { useSelector } from "react-redux";
+import ProtectedLayout from "../../../components/layout/ProtectedLayout";
+import DashboardLayout from "../../../components/layout/DashboardLayout";
+import { RootState } from "./../../store/index";
+import TeamManagement from "./TeamManagement";
+import { useGetTeamMembersQuery } from "../../store/services/usersApi";
 
 export default function CompanyDashboard() {
   const { user } = useSelector((state: RootState) => state.auth);
-  const [activePage, setActivePage] = useState<'dashboard' | 'team'>('dashboard');
+  const [activePage, setActivePage] = useState<"dashboard" | "team">(
+    "dashboard"
+  );
   const { data: teamMembers } = useGetTeamMembersQuery();
   const [teamMemberCount, setTeamMemberCount] = useState(0);
 
@@ -21,32 +23,34 @@ export default function CompanyDashboard() {
   }, [teamMembers]);
 
   return (
-    <ProtectedLayout allowedRoles={['COMPANY']}>
+    <ProtectedLayout allowedRoles={["COMPANY"]}>
       <DashboardLayout>
         <div className="py-6">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="flex justify-between items-center">
               <h1 className="text-2xl font-semibold text-gray-900">
-                {activePage === 'dashboard' ? 'Company Dashboard' : 'Team Management'}
+                {activePage === "dashboard"
+                  ? "Company Dashboard"
+                  : "Team Management"}
               </h1>
               <div className="flex space-x-4">
                 <button
-                  onClick={() => setActivePage('dashboard')}
+                  onClick={() => setActivePage("dashboard")}
                   className={`px-3 py-2 text-sm font-medium rounded-md ${
-                    activePage === 'dashboard'
-                      ? 'bg-indigo-100 text-indigo-700'
-                      : 'text-gray-500 hover:text-gray-700'
+                    activePage === "dashboard"
+                      ? "bg-indigo-100 text-indigo-700"
+                      : "text-gray-500 hover:text-gray-700"
                   }`}
                 >
                   Dashboard
                 </button>
                 {user?.isPrimary && (
                   <button
-                    onClick={() => setActivePage('team')}
+                    onClick={() => setActivePage("team")}
                     className={`px-3 py-2 text-sm font-medium rounded-md ${
-                      activePage === 'team'
-                        ? 'bg-indigo-100 text-indigo-700'
-                        : 'text-gray-500 hover:text-gray-700'
+                      activePage === "team"
+                        ? "bg-indigo-100 text-indigo-700"
+                        : "text-gray-500 hover:text-gray-700"
                     }`}
                   >
                     Team Management
@@ -56,7 +60,7 @@ export default function CompanyDashboard() {
             </div>
           </div>
 
-          {activePage === 'dashboard' ? (
+          {activePage === "dashboard" ? (
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-6">
               <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 md:grid-cols-3">
                 {/* Jobs Card */}
@@ -68,9 +72,13 @@ export default function CompanyDashboard() {
                       </div>
                       <div className="ml-5 w-0 flex-1">
                         <dl>
-                          <dt className="text-sm font-medium text-gray-500 truncate">Active Jobs</dt>
+                          <dt className="text-sm font-medium text-gray-500 truncate">
+                            Active Jobs
+                          </dt>
                           <dd>
-                            <div className="text-lg font-medium text-gray-900">12</div>
+                            <div className="text-lg font-medium text-gray-900">
+                              12
+                            </div>
                           </dd>
                         </dl>
                       </div>
@@ -78,7 +86,10 @@ export default function CompanyDashboard() {
                   </div>
                   <div className="bg-gray-50 px-5 py-3">
                     <div className="text-sm">
-                      <a href="#" className="font-medium text-indigo-600 hover:text-indigo-500">
+                      <a
+                        href="#"
+                        className="font-medium text-indigo-600 hover:text-indigo-500"
+                      >
                         View all jobs
                       </a>
                     </div>
@@ -94,9 +105,13 @@ export default function CompanyDashboard() {
                       </div>
                       <div className="ml-5 w-0 flex-1">
                         <dl>
-                          <dt className="text-sm font-medium text-gray-500 truncate">Total Candidates</dt>
+                          <dt className="text-sm font-medium text-gray-500 truncate">
+                            Total Candidates
+                          </dt>
                           <dd>
-                            <div className="text-lg font-medium text-gray-900">48</div>
+                            <div className="text-lg font-medium text-gray-900">
+                              48
+                            </div>
                           </dd>
                         </dl>
                       </div>
@@ -104,7 +119,10 @@ export default function CompanyDashboard() {
                   </div>
                   <div className="bg-gray-50 px-5 py-3">
                     <div className="text-sm">
-                      <a href="#" className="font-medium text-indigo-600 hover:text-indigo-500">
+                      <a
+                        href="#"
+                        className="font-medium text-indigo-600 hover:text-indigo-500"
+                      >
                         View all candidates
                       </a>
                     </div>
@@ -120,24 +138,30 @@ export default function CompanyDashboard() {
                       </div>
                       <div className="ml-5 w-0 flex-1">
                         <dl>
-                          <dt className="text-sm font-medium text-gray-500 truncate">Team Members</dt>
+                          <dt className="text-sm font-medium text-gray-500 truncate">
+                            Team Members
+                          </dt>
                           <dd>
-                            <div className="text-lg font-medium text-gray-900">{teamMemberCount}</div>
+                            <div className="text-lg font-medium text-gray-900">
+                              {teamMemberCount}
+                            </div>
                           </dd>
                         </dl>
                       </div>
                     </div>
                   </div>
-                  <div className="bg-gray-50 px-5 py-3">
-                    <div className="text-sm">
-                      <button 
-                        onClick={() => setActivePage('team')}
-                        className="font-medium text-indigo-600 hover:text-indigo-500"
-                      >
-                        Manage team
-                      </button>
+                  {user?.isPrimary && (
+                    <div className="bg-gray-50 px-5 py-3">
+                      <div className="text-sm">
+                        <button
+                          onClick={() => setActivePage("team")}
+                          className="font-medium text-indigo-600 hover:text-indigo-500"
+                        >
+                          Manage team
+                        </button>
+                      </div>
                     </div>
-                  </div>
+                  )}
                 </div>
               </div>
 
@@ -189,19 +213,34 @@ export default function CompanyDashboard() {
                   <table className="min-w-full divide-y divide-gray-200">
                     <thead className="bg-gray-50">
                       <tr>
-                        <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                        <th
+                          scope="col"
+                          className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                        >
                           Job Title
                         </th>
-                        <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                        <th
+                          scope="col"
+                          className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                        >
                           Job Code
                         </th>
-                        <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                        <th
+                          scope="col"
+                          className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                        >
                           Location
                         </th>
-                        <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                        <th
+                          scope="col"
+                          className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                        >
                           Status
                         </th>
-                        <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                        <th
+                          scope="col"
+                          className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                        >
                           Posted Date
                         </th>
                         <th scope="col" className="relative px-6 py-3">
@@ -212,13 +251,19 @@ export default function CompanyDashboard() {
                     <tbody className="bg-white divide-y divide-gray-200">
                       <tr>
                         <td className="px-6 py-4 whitespace-nowrap">
-                          <div className="text-sm font-medium text-gray-900">Senior Frontend Developer</div>
+                          <div className="text-sm font-medium text-gray-900">
+                            Senior Frontend Developer
+                          </div>
                         </td>
                         <td className="px-6 py-4 whitespace-nowrap">
-                          <div className="text-sm text-gray-900">FE-2025-001</div>
+                          <div className="text-sm text-gray-900">
+                            FE-2025-001
+                          </div>
                         </td>
                         <td className="px-6 py-4 whitespace-nowrap">
-                          <div className="text-sm text-gray-900">New York, USA</div>
+                          <div className="text-sm text-gray-900">
+                            New York, USA
+                          </div>
                         </td>
                         <td className="px-6 py-4 whitespace-nowrap">
                           <span className="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">
@@ -229,16 +274,30 @@ export default function CompanyDashboard() {
                           Apr 28, 2025
                         </td>
                         <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
-                          <a href="#" className="text-indigo-600 hover:text-indigo-900 mr-4">Edit</a>
-                          <a href="#" className="text-indigo-600 hover:text-indigo-900">View Applications (12)</a>
+                          <a
+                            href="#"
+                            className="text-indigo-600 hover:text-indigo-900 mr-4"
+                          >
+                            Edit
+                          </a>
+                          <a
+                            href="#"
+                            className="text-indigo-600 hover:text-indigo-900"
+                          >
+                            View Applications (12)
+                          </a>
                         </td>
                       </tr>
                       <tr>
                         <td className="px-6 py-4 whitespace-nowrap">
-                          <div className="text-sm font-medium text-gray-900">Product Manager</div>
+                          <div className="text-sm font-medium text-gray-900">
+                            Product Manager
+                          </div>
                         </td>
                         <td className="px-6 py-4 whitespace-nowrap">
-                          <div className="text-sm text-gray-900">PM-2025-003</div>
+                          <div className="text-sm text-gray-900">
+                            PM-2025-003
+                          </div>
                         </td>
                         <td className="px-6 py-4 whitespace-nowrap">
                           <div className="text-sm text-gray-900">Remote</div>
@@ -252,19 +311,35 @@ export default function CompanyDashboard() {
                           Apr 25, 2025
                         </td>
                         <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
-                          <a href="#" className="text-indigo-600 hover:text-indigo-900 mr-4">Edit</a>
-                          <a href="#" className="text-indigo-600 hover:text-indigo-900">View Applications (8)</a>
+                          <a
+                            href="#"
+                            className="text-indigo-600 hover:text-indigo-900 mr-4"
+                          >
+                            Edit
+                          </a>
+                          <a
+                            href="#"
+                            className="text-indigo-600 hover:text-indigo-900"
+                          >
+                            View Applications (8)
+                          </a>
                         </td>
                       </tr>
                       <tr>
                         <td className="px-6 py-4 whitespace-nowrap">
-                          <div className="text-sm font-medium text-gray-900">DevOps Engineer</div>
+                          <div className="text-sm font-medium text-gray-900">
+                            DevOps Engineer
+                          </div>
                         </td>
                         <td className="px-6 py-4 whitespace-nowrap">
-                          <div className="text-sm text-gray-900">DO-2025-002</div>
+                          <div className="text-sm text-gray-900">
+                            DO-2025-002
+                          </div>
                         </td>
                         <td className="px-6 py-4 whitespace-nowrap">
-                          <div className="text-sm text-gray-900">San Francisco, USA</div>
+                          <div className="text-sm text-gray-900">
+                            San Francisco, USA
+                          </div>
                         </td>
                         <td className="px-6 py-4 whitespace-nowrap">
                           <span className="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-yellow-100 text-yellow-800">
@@ -275,8 +350,18 @@ export default function CompanyDashboard() {
                           Apr 22, 2025
                         </td>
                         <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
-                          <a href="#" className="text-indigo-600 hover:text-indigo-900 mr-4">Edit</a>
-                          <a href="#" className="text-indigo-600 hover:text-indigo-900">View Applications (5)</a>
+                          <a
+                            href="#"
+                            className="text-indigo-600 hover:text-indigo-900 mr-4"
+                          >
+                            Edit
+                          </a>
+                          <a
+                            href="#"
+                            className="text-indigo-600 hover:text-indigo-900"
+                          >
+                            View Applications (5)
+                          </a>
                         </td>
                       </tr>
                     </tbody>

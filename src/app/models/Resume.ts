@@ -12,6 +12,7 @@ export enum ResumeStatus {
 }
 
 export interface IResume extends Document {
+  submitterName: string;
   jobId: mongoose.Types.ObjectId;
   submittedBy: mongoose.Types.ObjectId;
   candidateName: string;

@@ -1,4 +1,3 @@
-
 // src/app/models/Job.ts
 import mongoose, { Schema, Document } from 'mongoose';
 // Ensure ScreeningQuestion model is imported and registered first
@@ -46,9 +45,10 @@ export interface IJob extends Document {
   description: string;
   sourcingGuidelines: string;
   screeningQuestions: mongoose.Types.ObjectId[];
-  // postedBy: mongoose.Types.ObjectId;
   createdAt: Date;
   updatedAt: Date;
+  // Added property for team member name
+  postedByName?: string;
 }
 
 const JobSchema = new Schema<IJob>(

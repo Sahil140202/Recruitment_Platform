@@ -1,3 +1,4 @@
+//src/app/store/services/jobsApi.ts
 import { createApi, fetchBaseQuery } from '@reduxjs/toolkit/query/react';
 import { RootState } from './../index';
 import { IJob, JobStatus } from '../../models/Job';

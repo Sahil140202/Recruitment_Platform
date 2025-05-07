@@ -1,13 +1,15 @@
+//src/app/api/jobs/route.ts
 import { NextRequest, NextResponse } from 'next/server';
 import connectDb from './../../lib/db';
 import Job from './../../models/Job';
+import User from './../../models/User';
 import { authenticateRequest, authorizeRoles, unauthorized, forbidden } from './../../lib/auth';
 import { UserRole } from './../../models/User';
+import mongoose from 'mongoose';
 
 export async function GET(req: NextRequest) {
   try {
     const userData = authenticateRequest(req);
-    console.log('User data:', userData);
     if (!userData) {
       return unauthorized();
     }
@@ -20,8 +22,34 @@ export async function GET(req: NextRequest) {
       // Admin and Internal users can see all jobs
       jobs = await Job.find().sort({ createdAt: -1 });
     } else if (userData.role === UserRole.COMPANY) {
-      // Company users can only see their own jobs
-      jobs = await Job.find({ postedBy: userData.userId }).sort({ createdAt: -1 });
+      // Get the current user to check isPrimary status
+      const currentUser = await User.findById(userData.userId);
+      
+      if (currentUser?.isPrimary) {
+        // Primary company users can see all jobs from their company (including those posted by their team members)
+        const companyMembers = await User.find({ 
+          $or: [
+            { _id: userData.userId },
+            { parentId: userData.userId }
+          ]
+        }).select('_id');
+        
+        const memberIds = companyMembers.map(member => member._id);
+        jobs = await Job.find({ postedBy: { $in: memberIds } }).sort({ createdAt: -1 });
+        
+        // Add poster name information for better context
+        const posters = await User.find({ _id: { $in: memberIds } }).select('_id name');
+        const posterMap = new Map(posters.map(user => [user._id.toString(), user.name]));
+        
+        jobs = jobs.map(job => {
+          const jobObj = job.toObject();
+          jobObj.postedByName = posterMap.get(job.postedBy.toString());
+          return jobObj;
+        });
+      } else {
+        // Non-primary company users can only see their own jobs
+        jobs = await Job.find({ postedBy: userData.userId }).sort({ createdAt: -1 });
+      }
     } else if (userData.role === UserRole.RECRUITER) {
       // Recruiters can see all active jobs
       jobs = await Job.find({ status: 'ACTIVE' }).sort({ createdAt: -1 });
