@@ -79,7 +79,6 @@ export default function Home() {
               <Link href="#features" className="text-gray-600 hover:text-indigo-600 dark:text-gray-300 dark:hover:text-indigo-400 px-3 py-2 font-medium text-sm">Features</Link>
               <Link href="#how-it-works" className="text-gray-600 hover:text-indigo-600 dark:text-gray-300 dark:hover:text-indigo-400 px-3 py-2 font-medium text-sm">How It Works</Link>
               <Link href="#testimonials" className="text-gray-600 hover:text-indigo-600 dark:text-gray-300 dark:hover:text-indigo-400 px-3 py-2 font-medium text-sm">Testimonials</Link>
-              <Link href="#pricing" className="text-gray-600 hover:text-indigo-600 dark:text-gray-300 dark:hover:text-indigo-400 px-3 py-2 font-medium text-sm">Pricing</Link>
               <Link href="/login" className="bg-indigo-100 text-indigo-600 hover:bg-indigo-200 dark:bg-gray-700 dark:text-indigo-400 dark:hover:bg-gray-600 px-4 py-2 rounded-md font-medium text-sm">Log In</Link>
               <Link href="/register" className="bg-indigo-600 text-white hover:bg-indigo-700 px-4 py-2 rounded-md font-medium text-sm">Sign Up</Link>
             </div>
@@ -104,7 +103,6 @@ export default function Home() {
               <Link href="#features" className="block px-3 py-2 text-base font-medium text-gray-600 hover:text-indigo-600 dark:text-gray-300 dark:hover:text-indigo-400">Features</Link>
               <Link href="#how-it-works" className="block px-3 py-2 text-base font-medium text-gray-600 hover:text-indigo-600 dark:text-gray-300 dark:hover:text-indigo-400">How It Works</Link>
               <Link href="#testimonials" className="block px-3 py-2 text-base font-medium text-gray-600 hover:text-indigo-600 dark:text-gray-300 dark:hover:text-indigo-400">Testimonials</Link>
-              <Link href="#pricing" className="block px-3 py-2 text-base font-medium text-gray-600 hover:text-indigo-600 dark:text-gray-300 dark:hover:text-indigo-400">Pricing</Link>
               <Link href="/login" className="block px-3 py-2 text-base font-medium text-indigo-600 hover:bg-indigo-100 dark:text-indigo-400 dark:hover:bg-gray-700">Log In</Link>
               <Link href="/register" className="block px-3 py-2 text-base font-medium bg-indigo-600 text-white hover:bg-indigo-700 rounded-md">Sign Up</Link>
             </div>
@@ -499,176 +497,7 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Pricing Section */}
-      <section id="pricing" className="py-16 bg-white dark:bg-gray-800">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <motion.div 
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true }}
-            variants={fadeIn}
-            className="text-center mb-16"
-          >
-            <h2 className="text-3xl md:text-4xl font-bold text-gray-900 dark:text-white">
-              Simple, Transparent Pricing
-            </h2>
-            <p className="mt-4 text-xl text-gray-600 dark:text-gray-300 max-w-3xl mx-auto">
-              Choose the plan that works best for your recruitment needs.
-            </p>
-          </motion.div>
-
-          <motion.div 
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true }}
-            variants={staggerContainer}
-            className="grid grid-cols-1 md:grid-cols-3 gap-8"
-          >
-            {/* Basic Plan */}
-            <motion.div variants={fadeIn} className="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl shadow-lg overflow-hidden">
-              <div className="p-8">
-                <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-4">Starter</h3>
-                <p className="text-gray-600 dark:text-gray-300 mb-6">Perfect for small businesses and independent recruiters.</p>
-                <div className="flex items-baseline mb-8">
-                  <span className="text-4xl font-bold text-gray-900 dark:text-white">$49</span>
-                  <span className="text-gray-500 dark:text-gray-400 ml-2">/month</span>
-                </div>
-                <ul className="space-y-4 mb-8">
-                  <li className="flex items-start">
-                    <svg className="h-6 w-6 text-green-500 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 13l4 4L19 7"></path>
-                    </svg>
-                    <span className="ml-3 text-gray-600 dark:text-gray-300">Up to 5 active jobs</span>
-                  </li>
-                  <li className="flex items-start">
-                    <svg className="h-6 w-6 text-green-500 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 13l4 4L19 7"></path>
-                    </svg>
-                    <span className="ml-3 text-gray-600 dark:text-gray-300">10 recruiter connections</span>
-                  </li>
-                  <li className="flex items-start">
-                    <svg className="h-6 w-6 text-green-500 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 13l4 4L19 7"></path>
-                    </svg>
-                    <span className="ml-3 text-gray-600 dark:text-gray-300">Basic analytics</span>
-                  </li>
-                  <li className="flex items-start">
-                    <svg className="h-6 w-6 text-green-500 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 13l4 4L19 7"></path>
-                    </svg>
-                    <span className="ml-3 text-gray-600 dark:text-gray-300">Email support</span>
-                  </li>
-                </ul>
-              </div>
-              <div className="px-8 pb-8">
-                <button className="w-full py-3 px-4 bg-indigo-600 hover:bg-indigo-700 text-white font-medium rounded-md shadow transition duration-300">
-                  Get Started
-                </button>
-              </div>
-            </motion.div>
-
-            {/* Pro Plan */}
-            <motion.div 
-              variants={fadeIn}
-              className="bg-gradient-to-br from-indigo-600 to-blue-600 rounded-xl shadow-xl transform md:-translate-y-4 scale-105 overflow-hidden"
-            >
-              <div className="p-1">
-                <div className="bg-white dark:bg-gray-800 rounded-lg p-8">
-                  <div className="bg-indigo-100 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400 text-xs font-bold uppercase px-3 py-1 rounded-full inline-block mb-4">
-                    Most Popular
-                  </div>
-                  <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-4">Professional</h3>
-                  <p className="text-gray-600 dark:text-gray-300 mb-6">Ideal for growing companies and active recruiters.</p>
-                  <div className="flex items-baseline mb-8">
-                    <span className="text-4xl font-bold text-gray-900 dark:text-white">$99</span>
-                    <span className="text-gray-500 dark:text-gray-400 ml-2">/month</span>
-                  </div>
-                  <ul className="space-y-4 mb-8">
-                    <li className="flex items-start">
-                      <svg className="h-6 w-6 text-green-500 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 13l4 4L19 7"></path>
-                      </svg>
-                      <span className="ml-3 text-gray-600 dark:text-gray-300">Up to 20 active jobs</span>
-                    </li>
-                    <li className="flex items-start">
-                      <svg className="h-6 w-6 text-green-500 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 13l4 4L19 7"></path>
-                      </svg>
-                      <span className="ml-3 text-gray-600 dark:text-gray-300">Unlimited recruiter connections</span>
-                    </li>
-                    <li className="flex items-start">
-                      <svg className="h-6 w-6 text-green-500 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 13l4 4L19 7"></path>
-                      </svg>
-                      <span className="ml-3 text-gray-600 dark:text-gray-300">Advanced analytics & reporting</span>
-                    </li>
-                    <li className="flex items-start">
-                      <svg className="h-6 w-6 text-green-500 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 13l4 4L19 7"></path>
-                      </svg>
-                      <span className="ml-3 text-gray-600 dark:text-gray-300">Priority support</span>
-                    </li>
-                    <li className="flex items-start">
-                      <svg className="h-6 w-6 text-green-500 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 13l4 4L19 7"></path>
-                      </svg>
-                      <span className="ml-3 text-gray-600 dark:text-gray-300">Custom screening questions</span>
-                    </li>
-                  </ul>
-                </div>
-              </div>
-              <div className="px-8 pb-8 bg-white dark:bg-gray-800">
-                <button className="w-full py-3 px-4 bg-indigo-600 hover:bg-indigo-700 text-white font-medium rounded-md shadow-lg transition duration-300">
-                  Get Started
-                </button>
-              </div>
-            </motion.div>
-
-            {/* Enterprise Plan */}
-            <motion.div variants={fadeIn} className="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl shadow-lg overflow-hidden">
-              <div className="p-8">
-                <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-4">Enterprise</h3>
-                <p className="text-gray-600 dark:text-gray-300 mb-6">For large organizations with complex recruitment needs.</p>
-                <div className="flex items-baseline mb-8">
-                  <span className="text-4xl font-bold text-gray-900 dark:text-white">$249</span>
-                  <span className="text-gray-500 dark:text-gray-400 ml-2">/month</span>
-                </div>
-                <ul className="space-y-4 mb-8">
-                  <li className="flex items-start">
-                    <svg className="h-6 w-6 text-green-500 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 13l4 4L19 7"></path>
-                    </svg>
-                    <span className="ml-3 text-gray-600 dark:text-gray-300">Unlimited active jobs</span>
-                  </li>
-                  <li className="flex items-start">
-                    <svg className="h-6 w-6 text-green-500 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 13l4 4L19 7"></path>
-                    </svg>
-                    <span className="ml-3 text-gray-600 dark:text-gray-300">Unlimited recruiter connections</span>
-                  </li>
-                  <li className="flex items-start">
-                    <svg className="h-6 w-6 text-green-500 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 13l4 4L19 7"></path>
-                    </svg>
-                    <span className="ml-3 text-gray-600 dark:text-gray-300">Custom reporting & API access</span>
-                  </li>
-                  <li className="flex items-start">
-                    <svg className="h-6 w-6 text-green-500 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 13l4 4L19 7"></path>
-                    </svg>
-                    <span className="ml-3 text-gray-600 dark:text-gray-300">Dedicated account manager</span>
-                  </li>
-                </ul>
-              </div>
-              <div className="px-8 pb-8">
-                <button className="w-full py-3 px-4 bg-indigo-600 hover:bg-indigo-700 text-white font-medium rounded-md shadow transition duration-300">
-                  Contact Sales
-                </button>
-              </div>
-            </motion.div>
-          </motion.div>
-        </div>
-      </section>
+      
 
       {/* CTA Section */}
       <section className="py-16 bg-gradient-to-r from-indigo-600 to-blue-600 text-white">
@@ -738,7 +567,6 @@ export default function Home() {
               <ul className="space-y-2">
                 <li><a href="#" className="text-gray-400 hover:text-white">Features</a></li>
                 <li><a href="#" className="text-gray-400 hover:text-white">How it works</a></li>
-                <li><a href="#" className="text-gray-400 hover:text-white">Pricing</a></li>
                 <li><a href="#" className="text-gray-400 hover:text-white">FAQ</a></li>
               </ul>
             </div>
