@@ -13,7 +13,7 @@ interface DashboardLayoutProps {
 
 export default function DashboardLayout({ children }: DashboardLayoutProps) {
   const { user } = useSelector((state: RootState) => state.auth);
-
+  
   return (
     <div className="flex h-screen bg-gray-100">
       {/* Sidebar */}
@@ -32,9 +32,12 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
             <div className="flex items-center space-x-4">
               {user && (
                 <>
-                  <div className="text-sm text-gray-700">
-                    Welcome, {user.name}
-                  </div>
+                  <Link href={`/dashboard/profile`} className="text-gray-700 hover:text-gray-900">
+                    <div className="flex items-center space-x-1">
+                      <span className="w-5 h-5 inline-block">👤</span>
+                      <span>Profile</span>
+                    </div>
+                  </Link>
                   <LogoutButton />
                 </>
               )}

@@ -17,15 +17,6 @@ export default function Sidebar() {
   
   if (!user) return null;
   
-  // Define common links for all user types
-  const commonLinks: SidebarLink[] = [
-    {
-      path: `/dashboard/profile`,
-      label: 'My Profile',
-      icon: 'user-circle'
-    }
-  ];
-  
   // Role-specific links
   const roleSpecificLinks: Record<string, SidebarLink[]> = {
     'COMPANY': [
@@ -83,8 +74,8 @@ export default function Sidebar() {
     ]
   };
 
-  // Combine links based on user role
-  const links = [...(roleSpecificLinks[user.role] || []), ...commonLinks];
+  // Get links based on user role
+  const links = roleSpecificLinks[user.role] || [];
 
   return (
     <div className="h-full bg-gray-800 text-white w-64 flex-shrink-0">
