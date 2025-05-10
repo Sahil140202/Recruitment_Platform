@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useGetResumeByIdQuery } from '../../../../store/services/resumesApi';
-import { useGetJobByIdQuery } from '../../../../store/services/jobsApi';
+import {  useGetJobByIdQuery } from '../../../../store/services/jobsApi';
 import ProtectedLayout from '../../../../../components/layout/ProtectedLayout';
 import DashboardLayout from '../../../../../components/layout/DashboardLayout';
 import { 
@@ -32,11 +32,15 @@ import { ResumeStatus } from '@/app/models/Resume';
 export default function ResumeDetail({ params }: { params: { id: string } }) {
   const router = useRouter();
   const { data: resume, isLoading: resumeLoading, error: resumeError } = useGetResumeByIdQuery(params.id);
-  const { data: job, isLoading: jobLoading } = resume?.jobId 
-    ? useGetJobByIdQuery(resume.jobId.toString()) 
-    : { data: null, isLoading: false };
   
-  const isLoading = resumeLoading || jobLoading;
+  // Always call the hook with a fallback value when jobId might be undefined
+  const jobId = resume?.jobId ? resume.jobId.toString() : 'placeholder';
+  const skipJobFetch = !resume?.jobId;
+  const { data: job, isLoading: jobLoading } = useGetJobByIdQuery(jobId, { 
+    skip: skipJobFetch // Skip the query when we don't have a jobId
+  });
+  
+  const isLoading = resumeLoading || (jobLoading && !skipJobFetch);
   
   // Function to get status badge color
   const getStatusColor = (status: ResumeStatus) => {
@@ -299,7 +303,7 @@ export default function ResumeDetail({ params }: { params: { id: string } }) {
                         <h3 className="text-lg leading-6 font-medium text-gray-900">Job Details</h3>
                       </div>
                       <div className="border-t border-gray-200">
-                        {job ? (
+                        {job && !skipJobFetch ? (
                           <dl>
                             <div className="bg-gray-50 px-4 py-4 sm:px-6">
                               <dt className="text-sm font-medium text-gray-500 flex items-center mb-1">
