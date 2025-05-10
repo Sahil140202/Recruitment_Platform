@@ -1,5 +1,5 @@
 // src/app/models/Resume.ts
-import mongoose, { Schema, Document } from 'mongoose';
+import mongoose, { Schema, Document, Model } from 'mongoose';
 
 export enum ResumeStatus {
   SUBMITTED = 'SUBMITTED',
@@ -12,12 +12,6 @@ export enum ResumeStatus {
 }
 
 export interface IResume extends Document {
-  rejectedAt: any;
-  hiredAt: any;
-  interviewedAt(interviewedAt: any): import("react").ReactNode;
-  reviewedAt: any;
-  submittedAt: string | number | Date;
-  submitterName: string;
   jobId: mongoose.Types.ObjectId;
   submittedBy: mongoose.Types.ObjectId;
   candidateName: string;
@@ -33,6 +27,16 @@ export interface IResume extends Document {
   remarks: string;
   status: ResumeStatus;
   resumeFile: string;
+  
+  // Status timestamps
+  submittedAt: Date;
+  reviewedAt: Date | null;
+  shortlistedAt: Date | null;
+  onholdAt: Date | null;
+  interviewedAt: Date | null;
+  hiredAt: Date | null;
+  rejectedAt: Date | null;
+  
   screeningAnswers: {
     questionId: mongoose.Types.ObjectId;
     answer: string;
@@ -76,6 +80,16 @@ const ResumeSchema = new Schema<IResume>(
       default: ResumeStatus.SUBMITTED 
     },
     resumeFile: { type: String, required: true },
+    
+    // Status timestamps
+    submittedAt: { type: Date, default: Date.now },
+    reviewedAt: { type: Date, default: null },
+    shortlistedAt: { type: Date, default: null },
+    onholdAt: { type: Date, default: null },
+    interviewedAt: { type: Date, default: null },
+    hiredAt: { type: Date, default: null },
+    rejectedAt: { type: Date, default: null },
+    
     screeningAnswers: [{
       questionId: { 
         type: mongoose.Schema.Types.ObjectId,
@@ -97,4 +111,14 @@ const ResumeSchema = new Schema<IResume>(
   { timestamps: true }
 );
 
-export default mongoose.models.Resume || mongoose.model<IResume>('Resume', ResumeSchema);
+// Fix for "cannot read properties of undefined (reading 'Resume')"
+let ResumeModel: Model<IResume>;
+
+// Check if model already exists to prevent OverwriteModelError
+try {
+  ResumeModel = mongoose.model<IResume>('Resume');
+} catch {
+  ResumeModel = mongoose.model<IResume>('Resume', ResumeSchema);
+}
+
+export default ResumeModel;

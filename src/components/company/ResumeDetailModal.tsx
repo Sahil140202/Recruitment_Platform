@@ -1,20 +1,33 @@
 // components/company/ResumeDetailModal.tsx
-import { useState, useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
+import { X, Paperclip, Download, Loader2 } from 'lucide-react';
 import { useGetResumeByIdQuery, useUpdateResumeStatusMutation, useAddResumeNoteMutation } from '../../app/store/services/resumesApi';
-import { ResumeStatus } from '../../constants/resumeStatus';
-import { X, FileText, Download, Loader2 } from 'lucide-react';
+import ResumeStatusBadge from './ResumeStatusBadge';
+import ResumeStatusHistory from './ResumeStatusHistory';
+import { ResumeStatus } from '../../app/models/Resume';
+import { useSelector } from 'react-redux';
+import { RootState } from '../../app/store';
 
 interface ResumeDetailModalProps {
   resumeId: string;
   onClose: () => void;
 }
 
-const ResumeDetailModal: React.FC<ResumeDetailModalProps> = ({ resumeId, onClose }) => {
-  const { data: resume, isLoading, isError } = useGetResumeByIdQuery(resumeId);
+const ResumeDetailModal: React.FC<ResumeDetailModalProps> = ({
+  resumeId,
+  onClose,
+}) => {
+  const {
+    data: resume,
+    isLoading,
+    isError,
+    error,
+  } = useGetResumeByIdQuery(resumeId);
+
   const [updateStatus, { isLoading: isUpdating }] = useUpdateResumeStatusMutation();
   const [addNote, { isLoading: isAddingNote }] = useAddResumeNoteMutation();
-  const [note, setNote] = useState('');
-  const [showStatusDropdown, setShowStatusDropdown] = useState(false);
+  const [newNote, setNewNote] = useState('');
+  const userRole = useSelector((state: RootState) => state.auth.user?.role);
 
   // Close modal on escape key press
   useEffect(() => {
@@ -29,44 +42,13 @@ const ResumeDetailModal: React.FC<ResumeDetailModalProps> = ({ resumeId, onClose
     };
   }, [onClose]);
 
-  const handleStatusChange = async (status: ResumeStatus) => {
-    try {
-      await updateStatus({ id: resumeId, status }).unwrap();
-      setShowStatusDropdown(false);
-    } catch (error) {
-      console.error('Failed to update status:', error);
-    }
-  };
-
-  const handleAddNote = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!note.trim()) return;
-    
-    try {
-      await addNote({ id: resumeId, note }).unwrap();
-      setNote('');
-    } catch (error) {
-      console.error('Failed to add note:', error);
-    }
-  };
-
-  // Status badge colors
-  const statusColors = {
-    SUBMITTED: 'bg-blue-100 text-blue-800',
-    REVIEWED: 'bg-indigo-100 text-indigo-800',
-    SHORTLISTED: 'bg-green-100 text-green-800',
-    ONHOLD: 'bg-yellow-100 text-yellow-800',
-    INTERVIEWED: 'bg-purple-100 text-purple-800',
-    HIRED: 'bg-emerald-100 text-emerald-800',
-    REJECTED: 'bg-red-100 text-red-800',
-  };
-
   if (isLoading) {
     return (
       <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-        <div className="bg-white p-6 rounded-lg shadow-xl w-full max-w-4xl max-h-[90vh] overflow-y-auto">
+        <div className="bg-white p-6 rounded-lg shadow-xl max-w-4xl w-full max-h-[90vh] overflow-auto">
           <div className="flex justify-center items-center h-64">
             <Loader2 className="h-8 w-8 animate-spin text-indigo-500" />
+            <span className="ml-2">Loading resume details...</span>
           </div>
         </div>
       </div>
@@ -76,196 +58,301 @@ const ResumeDetailModal: React.FC<ResumeDetailModalProps> = ({ resumeId, onClose
   if (isError || !resume) {
     return (
       <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-        <div className="bg-white p-6 rounded-lg shadow-xl w-full max-w-4xl">
+        <div className="bg-white p-6 rounded-lg shadow-xl max-w-4xl w-full max-h-[90vh] overflow-auto">
           <div className="flex justify-between items-center mb-4">
-            <h2 className="text-xl font-semibold">Error</h2>
+            <h2 className="text-2xl font-bold text-red-600">Error</h2>
             <button onClick={onClose} className="text-gray-500 hover:text-gray-700">
               <X className="h-6 w-6" />
             </button>
           </div>
-          <p className="text-red-500">Failed to load resume details.</p>
+          <p className="text-red-500">
+            {(error as any)?.data?.error || 'Failed to load resume details'}
+          </p>
         </div>
       </div>
     );
   }
 
+  const handleSubmitNote = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newNote.trim()) return;
+
+    try {
+      await addNote({ id: resumeId, note: newNote }).unwrap();
+      setNewNote('');
+    } catch (err) {
+      console.error('Failed to add note:', err);
+    }
+  };
+
+  const handleStatusChange = async (e: React.ChangeEvent<HTMLSelectElement>) => {
+    const status = e.target.value as ResumeStatus;
+    if (!status) return;
+
+    try {
+      await updateStatus({ id: resumeId, status }).unwrap();
+    } catch (err) {
+      console.error('Failed to update status:', err);
+    }
+  };
+
+  // Function to determine if user can change status
+  const canChangeStatus = () => {
+    return ['COMPANY', 'ADMIN', 'INTERNAL'].includes(userRole || '');
+  };
+
+  // Function to extract question text from questionId
+  const getQuestionText = (questionId: any) => {
+    if (typeof questionId === 'object' && questionId !== null) {
+      if ('question' in questionId) {
+        return questionId.question;
+      }
+    }
+    return `Question`;
+  };
+
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-      <div className="bg-white p-6 rounded-lg shadow-xl w-full max-w-4xl max-h-[90vh] overflow-y-auto">
+      <div className="bg-white p-6 rounded-lg shadow-xl max-w-4xl w-full max-h-[90vh] overflow-auto">
         <div className="flex justify-between items-center mb-4">
-          <h2 className="text-xl font-semibold">{resume.candidateName}</h2>
-          <button onClick={onClose} className="text-gray-500 hover:text-gray-700">
+          <h2 className="text-2xl font-bold">{resume.candidateName}</h2>
+          <button
+            onClick={onClose}
+            className="text-gray-500 hover:text-gray-700"
+          >
             <X className="h-6 w-6" />
           </button>
         </div>
-        
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
-          <div className="col-span-2 space-y-4">
-            <div className="flex items-center justify-between">
-              <div className="relative">
-                <span className="font-medium mr-2">Status:</span>
-                <button 
-                  onClick={() => setShowStatusDropdown(!showStatusDropdown)}
-                  className={`inline-flex items-center px-3 py-1 rounded-full text-sm font-medium ${statusColors[resume.status as keyof typeof statusColors]}`}
-                >
-                  {resume.status.charAt(0) + resume.status.slice(1).toLowerCase()}
-                  <svg
-                    className="ml-2 h-4 w-4"
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
-                    xmlns="http://www.w3.org/2000/svg"
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth="2"
-                      d="M19 9l-7 7-7-7"
-                    ></path>
-                  </svg>
-                </button>
-                
-                {showStatusDropdown && (
-                  <div className="absolute mt-2 w-48 rounded-md shadow-lg bg-white ring-1 ring-black ring-opacity-5 z-10">
-                    <div
-                      className="py-1"
-                      role="menu"
-                      aria-orientation="vertical"
-                      aria-labelledby="options-menu"
-                    >
-                      {Object.values(ResumeStatus).map((status) => (
-                        <button
-                          key={status}
-                          onClick={() => handleStatusChange(status as ResumeStatus)}
-                          className="block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
-                        >
-                          {status.charAt(0) + status.slice(1).toLowerCase()}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                )}
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+          <div>
+            <h3 className="text-lg font-medium text-gray-900 mb-2">
+              Basic Information
+            </h3>
+            <dl className="grid grid-cols-1 gap-x-4 gap-y-2 sm:grid-cols-2">
+              <div className="sm:col-span-1">
+                <dt className="text-sm font-medium text-gray-500">Email</dt>
+                <dd className="mt-1 text-sm text-gray-900">{resume.email}</dd>
               </div>
-              
-              <a 
-                href={resume.resumeFile} 
-                download 
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center text-indigo-600 hover:text-indigo-900"
-              >
-                <Download className="h-5 w-5 mr-1" />
-                Download Resume
-              </a>
-            </div>
-            
-            <div className="grid grid-cols-2 gap-4">
-              <div>
-                <p className="text-sm font-medium text-gray-500">Email</p>
-                <p className="mt-1">{resume.email}</p>
-              </div>
-              <div>
-                <p className="text-sm font-medium text-gray-500">Phone</p>
-                <p className="mt-1">{resume.phone}</p>
+              <div className="sm:col-span-1">
+                <dt className="text-sm font-medium text-gray-500">Phone</dt>
+                <dd className="mt-1 text-sm text-gray-900">{resume.phone}</dd>
               </div>
               {resume.alternativePhone && (
-                <div>
-                  <p className="text-sm font-medium text-gray-500">Alternative Phone</p>
-                  <p className="mt-1">{resume.alternativePhone}</p>
+                <div className="sm:col-span-1">
+                  <dt className="text-sm font-medium text-gray-500">
+                    Alternative Phone
+                  </dt>
+                  <dd className="mt-1 text-sm text-gray-900">
+                    {resume.alternativePhone}
+                  </dd>
                 </div>
               )}
-              <div>
-                <p className="text-sm font-medium text-gray-500">Location</p>
-                <p className="mt-1">{resume.location}, {resume.country}</p>
+              <div className="sm:col-span-1">
+                <dt className="text-sm font-medium text-gray-500">Country</dt>
+                <dd className="mt-1 text-sm text-gray-900">{resume.country}</dd>
               </div>
-              <div>
-                <p className="text-sm font-medium text-gray-500">Current CTC</p>
-                <p className="mt-1">{resume.currentCTC}</p>
+              <div className="sm:col-span-1">
+                <dt className="text-sm font-medium text-gray-500">Location</dt>
+                <dd className="mt-1 text-sm text-gray-900">{resume.location}</dd>
               </div>
-              <div>
-                <p className="text-sm font-medium text-gray-500">Expected CTC</p>
-                <p className="mt-1">{resume.expectedCTC}</p>
+              <div className="sm:col-span-1">
+                <dt className="text-sm font-medium text-gray-500">
+                  Qualification
+                </dt>
+                <dd className="mt-1 text-sm text-gray-900">
+                  {resume.qualification}
+                </dd>
               </div>
-              <div>
-                <p className="text-sm font-medium text-gray-500">Notice Period</p>
-                <p className="mt-1">{resume.noticePeriod}</p>
-              </div>
-              <div>
-                <p className="text-sm font-medium text-gray-500">Qualification</p>
-                <p className="mt-1">{resume.qualification}</p>
-              </div>
-            </div>
-            
-            {resume.remarks && (
-              <div>
-                <p className="text-sm font-medium text-gray-500">Remarks</p>
-                <p className="mt-1">{resume.remarks}</p>
-              </div>
-            )}
-            
-            {resume.screeningAnswers && resume.screeningAnswers.length > 0 && (
-              <div className="mt-6">
-                <h3 className="text-lg font-medium text-gray-900 mb-3">Screening Questions</h3>
-                <div className="bg-gray-50 p-4 rounded-md">
-                  {resume.screeningAnswers.map((item, index) => (
-                    <div key={index} className="mb-4 last:mb-0">
-                      <p className="font-medium">
-                        {typeof item.questionId === 'object' && 'question' in item.questionId
-                          ? String(item.questionId.question)
-                          : `Question ${index + 1}`}
-                      </p>
-                      <p className="mt-1 text-gray-700">{item.answer}</p>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
+            </dl>
           </div>
-          
-          <div className="col-span-1">
-            <h3 className="text-lg font-medium text-gray-900 mb-3">Notes</h3>
-            <form onSubmit={handleAddNote} className="mb-4">
-              <textarea
-                value={note}
-                onChange={(e) => setNote(e.target.value)}
-                className="w-full border border-gray-300 rounded-md p-2 h-24 resize-none"
-                placeholder="Add a note..."
-              ></textarea>
-              <button
-                type="submit"
-                disabled={isAddingNote || !note.trim()}
-                className="mt-2 px-4 py-2 bg-indigo-600 text-white rounded-md hover:bg-indigo-700 disabled:bg-indigo-300"
-              >
-                {isAddingNote ? (
-                  <Loader2 className="h-4 w-4 animate-spin mx-auto" />
-                ) : (
-                  'Add Note'
-                )}
-              </button>
-            </form>
-            
-            <div className="space-y-3 max-h-64 overflow-y-auto">
-              {resume.notes && resume.notes.length > 0 ? (
-                resume.notes.map((noteItem, index) => (
-                  <div key={index} className="bg-gray-50 p-3 rounded-md">
-                    <p className="text-sm">{noteItem.note}</p>
-                    <p className="text-xs text-gray-500 mt-1">
-                      {new Date(noteItem.createdAt).toLocaleString()}
-                    </p>
-                  </div>
-                ))
-              ) : (
-                <p className="text-sm text-gray-500">No notes yet</p>
-              )}
-            </div>
+
+          <div>
+            <h3 className="text-lg font-medium text-gray-900 mb-2">
+              Career Information
+            </h3>
+            <dl className="grid grid-cols-1 gap-x-4 gap-y-2 sm:grid-cols-2">
+              <div className="sm:col-span-1">
+                <dt className="text-sm font-medium text-gray-500">
+                  Current CTC
+                </dt>
+                <dd className="mt-1 text-sm text-gray-900">
+                  {resume.currentCTC}
+                </dd>
+              </div>
+              <div className="sm:col-span-1">
+                <dt className="text-sm font-medium text-gray-500">
+                  Expected CTC
+                </dt>
+                <dd className="mt-1 text-sm text-gray-900">
+                  {resume.expectedCTC}
+                </dd>
+              </div>
+              <div className="sm:col-span-1">
+                <dt className="text-sm font-medium text-gray-500">
+                  Notice Period
+                </dt>
+                <dd className="mt-1 text-sm text-gray-900">
+                  {resume.noticePeriod}
+                </dd>
+              </div>
+              <div className="sm:col-span-1">
+                <dt className="text-sm font-medium text-gray-500">Status</dt>
+                <dd className="mt-1">
+                  <ResumeStatusBadge status={resume.status} />
+                </dd>
+              </div>
+            </dl>
           </div>
         </div>
-        
-        <iframe
-          src={resume.resumeFile}
-          className="w-full h-96 border border-gray-300 rounded-lg"
-          title={`Resume for ${resume.candidateName}`}
-        ></iframe>
+
+        {/* Resume Status History */}
+        <ResumeStatusHistory resume={resume} />
+
+        {/* Resume Download Section */}
+        <div className="bg-gray-50 p-4 rounded-lg border border-gray-200 mb-6">
+          <div className="flex items-center mb-2">
+            <Paperclip className="mr-2 h-5 w-5 text-gray-500" />
+            <h3 className="text-lg font-medium text-gray-900">Resume File</h3>
+          </div>
+          <div className="flex items-center">
+            <span className="text-sm text-gray-500 truncate flex-grow">
+              {resume.resumeFile.split('/').pop()}
+            </span>
+            <a
+              href={resume.resumeFile}
+              download
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center px-3 py-1.5 border border-transparent text-xs font-medium rounded shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+            >
+              <Download className="mr-1 h-4 w-4" />
+              Download
+            </a>
+          </div>
+        </div>
+
+        {/* Screening Answers with fixed display */}
+        {resume.screeningAnswers && resume.screeningAnswers.length > 0 && (
+          <div className="mb-6">
+            <h3 className="text-lg font-medium text-gray-900 mb-2">
+              Screening Questions
+            </h3>
+            <div className="bg-gray-50 p-4 rounded-lg border border-gray-200">
+              {resume.screeningAnswers.map((item, index) => (
+                <div key={index} className="mb-4 last:mb-0">
+                  <p className="font-medium text-gray-900">
+                    {getQuestionText(item.questionId)}
+                  </p>
+                  <p className="mt-1 text-gray-700">{item.answer}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* Remarks Section */}
+        {resume.remarks && (
+          <div className="mb-6">
+            <h3 className="text-lg font-medium text-gray-900 mb-2">Remarks</h3>
+            <div className="bg-gray-50 p-4 rounded-lg border border-gray-200">
+              <p className="text-sm text-gray-600">{resume.remarks}</p>
+            </div>
+          </div>
+        )}
+
+        <div className="flex flex-col md:flex-row gap-6 mb-6">
+          {/* Status Update Section - Only visible to COMPANY, ADMIN, INTERNAL */}
+          {canChangeStatus() && (
+            <div className="flex-1">
+              <h3 className="text-lg font-medium text-gray-900 mb-2">
+                Update Status
+              </h3>
+              <div className="mt-1">
+                <select
+                  onChange={handleStatusChange}
+                  defaultValue=""
+                  className="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md"
+                >
+                  <option value="" disabled>Select a new status</option>
+                  {Object.values(ResumeStatus).map((status) => (
+                    <option key={status} value={status}>
+                      {status.charAt(0) + status.slice(1).toLowerCase()}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+          )}
+
+          {/* Notes Section */}
+          <div className="flex-1">
+            <h3 className="text-lg font-medium text-gray-900 mb-2">
+              Add a Note
+            </h3>
+            <form onSubmit={handleSubmitNote}>
+              <div className="mt-1">
+                <textarea
+                  value={newNote}
+                  onChange={(e) => setNewNote(e.target.value)}
+                  rows={3}
+                  className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md"
+                  placeholder="Add your note here..."
+                ></textarea>
+              </div>
+              <div className="mt-2 flex justify-end">
+                <button
+                  type="submit"
+                  disabled={isAddingNote || !newNote.trim()}
+                  className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 disabled:bg-indigo-300"
+                >
+                  {isAddingNote ? (
+                    <Loader2 className="h-4 w-4 animate-spin mr-2" />
+                  ) : null}
+                  Add Note
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        {/* Notes History */}
+        {resume.notes && resume.notes.length > 0 && (
+          <div className="mb-6">
+            <h3 className="text-lg font-medium text-gray-900 mb-2">
+              Notes History
+            </h3>
+            <div className="bg-white shadow overflow-hidden sm:rounded-md max-h-64 overflow-y-auto">
+              <ul className="divide-y divide-gray-200">
+                {resume.notes.map((note, index) => (
+                  <li key={index} className="px-4 py-4 sm:px-6">
+                    <div className="flex justify-between">
+                      <span className="text-sm font-medium text-gray-900">
+                        {note.userId ? `User: ${note.userId}` : 'User'}
+                      </span>
+                      <span className="text-sm text-gray-500">
+                        {new Date(note.createdAt).toLocaleString()}
+                      </span>
+                    </div>
+                    <div className="mt-2 text-sm text-gray-500">
+                      {note.note}
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        )}
+
+        {/* Resume Viewer */}
+        <div className="mb-6">
+          <h3 className="text-lg font-medium text-gray-900 mb-2">Resume Preview</h3>
+          <iframe
+            src={resume.resumeFile}
+            className="w-full h-96 border border-gray-300 rounded-lg"
+            title={`Resume for ${resume.candidateName}`}
+          ></iframe>
+        </div>
       </div>
     </div>
   );
