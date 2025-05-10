@@ -1,3 +1,4 @@
+//app/api/user/team/route.ts
 import { NextRequest, NextResponse } from 'next/server';
 import connectDb from '../../../lib/db';
 import User from '../../../models/User';

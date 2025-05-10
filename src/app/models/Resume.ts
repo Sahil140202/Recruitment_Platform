@@ -27,6 +27,7 @@ export interface IResume extends Document {
   remarks: string;
   status: ResumeStatus;
   resumeFile: string;
+  submittedByName?: string;
   
   // Status timestamps
   submittedAt: Date;
