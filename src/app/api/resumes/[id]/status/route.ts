@@ -1,4 +1,4 @@
-//src/app/api/resumes/[id]/status/route.ts
+// src/app/api/resumes/[id]/status/route.ts
 import { NextRequest, NextResponse } from 'next/server';
 import connectDb from './../../../../lib/db';
 import Resume, { ResumeStatus } from './../../../../models/Resume';
@@ -72,7 +72,35 @@ export async function PUT(
     }
 
     // Update status
+    const oldStatus = resume.status;
     resume.status = status as ResumeStatus;
+    
+    // Update corresponding timestamp based on the new status
+    const now = new Date();
+    switch (status) {
+      case ResumeStatus.SUBMITTED:
+        resume.submittedAt = now;
+        break;
+      case ResumeStatus.REVIEWED:
+        resume.reviewedAt = now;
+        break;
+      case ResumeStatus.SHORTLISTED:
+        resume.shortlistedAt = now;
+        break;
+      case ResumeStatus.ONHOLD:
+        resume.onholdAt = now;
+        break;
+      case ResumeStatus.INTERVIEWED:
+        resume.interviewedAt = now;
+        break;
+      case ResumeStatus.HIRED:
+        resume.hiredAt = now;
+        break;
+      case ResumeStatus.REJECTED:
+        resume.rejectedAt = now;
+        break;
+    }
+
     await resume.save();
 
     return NextResponse.json(resume);

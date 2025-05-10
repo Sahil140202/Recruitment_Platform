@@ -1,98 +1,89 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import { useGetRecruiterSubmissionsQuery } from "../../../store/services/resumesApi";
-import ProtectedLayout from "../../../../components/layout/ProtectedLayout";
-import DashboardLayout from "../../../../components/layout/DashboardLayout";
-import {
-  Briefcase,
-  Search,
-  Filter,
+import ResumeStatusBadge from "../../../../components/company/ResumeStatusBadge";
+import { 
+  Loader2, 
+  Filter, 
+  Search, 
+  Clock, 
+  CalendarClock, 
   FileText,
-  Clock,
-  User,
-  Loader2,
-  Award,
   Send,
   ThumbsUp,
   PauseCircle,
+  User,
+  Award
 } from "lucide-react";
-import { format } from "date-fns";
+import ErrorAlert from "../../../../components/ui/ErrorAlert";
+import ProtectedLayout from "../../../../components/layout/ProtectedLayout";
+import DashboardLayout from "../../../../components/layout/DashboardLayout";
+import RecruiterResumeView from "../../../../components/recruiter/RecruiterResumeView";
 import { ResumeStatus } from "@/app/models/Resume";
 
-export default function RecruiterSubmissions() {
-  const router = useRouter();
-  const { data: submissions, isLoading } = useGetRecruiterSubmissionsQuery();
-
-  // Filter states
+export default function RecruiterSubmissionsPage() {
+  const [selectedResumeId, setSelectedResumeId] = useState<string | null>(null);
   const [searchTerm, setSearchTerm] = useState("");
-  const [jobFilter, setJobFilter] = useState("");
-  const [statusFilter, setStatusFilter] = useState("");
+  const [statusFilter, setStatusFilter] = useState<string>("");
+  const [jobFilter, setJobFilter] = useState<string>("");
 
-  // Filter submissions based on current filter settings
-  const filteredSubmissions = submissions?.filter((submission) => {
-    // Apply search filter (candidate name or email)
-    if (
-      searchTerm &&
-      !submission.candidateName
-        .toLowerCase()
-        .includes(searchTerm.toLowerCase()) &&
-      !submission.email.toLowerCase().includes(searchTerm.toLowerCase())
-    ) {
-      return false;
-    }
+  const {
+    data: resumes,
+    isLoading,
+    isError,
+    error,
+  } = useGetRecruiterSubmissionsQuery();
 
-    // Apply job filter
-    if (jobFilter && submission.jobId.toString() !== jobFilter) {
-      return false;
-    }
-
-    // Apply status filter
-    if (statusFilter && submission.status !== statusFilter) {
-      return false;
-    }
-
-    return true;
-  });
-
-  // Get unique job IDs from submissions
-  const uniqueJobIds = submissions
-    ? [...new Set(submissions.map((sub) => sub.jobId))]
-    : [];
-
-  // Get unique statuses from submissions
-  const uniqueStatuses = submissions
-    ? [...new Set(submissions.map((sub) => sub.status))]
-    : [];
-
-  // Clear all filters
-  const clearFilters = () => {
-    setSearchTerm("");
-    setJobFilter("");
-    setStatusFilter("");
+  const handleViewResume = (resumeId: string) => {
+    setSelectedResumeId(resumeId);
   };
 
-  // Helper function to get status badge color
-  const getStatusColor = (status: ResumeStatus) => {
-    switch (status) {
-      case "SUBMITTED":
-        return "bg-blue-100 text-blue-800";
-      case "REVIEWED":
-        return "bg-purple-100 text-purple-800";
-      case "SHORTLISTED":
-        return "bg-indigo-100 text-indigo-800";
-      case "ONHOLD":
-        return "bg-orange-100 text-orange-800";
-      case "INTERVIEWED":
-        return "bg-yellow-100 text-yellow-800";
-      case "HIRED":
-        return "bg-green-100 text-green-800";
-      case "REJECTED":
-        return "bg-red-100 text-red-800";
-      default:
-        return "bg-gray-100 text-gray-800";
-    }
+  const handleCloseModal = () => {
+    setSelectedResumeId(null);
+  };
+
+  const clearFilters = () => {
+    setSearchTerm("");
+    setStatusFilter("");
+    setJobFilter("");
+  };
+
+  // Get unique job IDs and titles from resumes
+  const uniqueJobs = resumes
+    ? [...new Set(resumes.map((resume) => resume.jobId))]
+        .map(jobId => {
+          const resume = resumes.find(r => r.jobId === jobId);
+          return {
+            id: jobId.toString(),
+            title: resume?.jobTitle || "Unknown Job"
+          };
+        })
+    : [];
+
+  // Filter resumes based on search term, status filter, and job filter
+  const filteredResumes = resumes
+    ? resumes.filter((resume) => {
+        const matchesSearch =
+          searchTerm === "" ||
+          resume.candidateName.toLowerCase().includes(searchTerm.toLowerCase()) ||
+          resume.jobTitle?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+          resume.qualification.toLowerCase().includes(searchTerm.toLowerCase()) ||
+          resume.email?.toLowerCase().includes(searchTerm.toLowerCase());
+
+        const matchesStatus =
+          statusFilter === "" || resume.status === statusFilter;
+          
+        const matchesJob =
+          jobFilter === "" || resume.jobId.toString() === jobFilter;
+
+        return matchesSearch && matchesStatus && matchesJob;
+      })
+    : [];
+
+  // Stats calculation
+  const getStatusCount = (status: ResumeStatus) => {
+    return resumes ? resumes.filter(resume => resume.status === status).length : 0;
   };
 
   const StatCard = ({
@@ -106,106 +97,52 @@ export default function RecruiterSubmissions() {
     title: string;
     count: number;
   }) => (
-    <div className="bg-white overflow-hidden shadow rounded-lg">
-      <div className="px-4 py-5 sm:p-6">
-        <div className="flex items-center">
-          <div className={`flex-shrink-0 ${bgColor} rounded-md p-3`}>
-            {icon}
-          </div>
-          <div className="ml-5 w-0 flex-1">
-            <dl>
-              <dt className="text-sm font-medium text-gray-500 truncate">
-                {title}
-              </dt>
-              <dd className="text-lg font-semibold text-gray-900">{count}</dd>
-            </dl>
-          </div>
+    <div className="bg-white shadow rounded-lg p-4">
+      <div className="flex items-center">
+        <div className={`flex-shrink-0 ${bgColor} rounded-md p-2`}>
+          {icon}
+        </div>
+        <div className="ml-4">
+          <p className="text-sm font-medium text-gray-500">{title}</p>
+          <p className="text-lg font-semibold text-gray-900">{count}</p>
         </div>
       </div>
     </div>
   );
 
+  if (isLoading) {
+    return (
+      <div className="flex items-center justify-center h-screen">
+        <Loader2 className="h-8 w-8 animate-spin text-indigo-600" />
+        <span className="ml-2">Loading submissions...</span>
+      </div>
+    );
+  }
+
+  if (isError) {
+    return (
+      <ErrorAlert
+        message={(error as any)?.data?.error || "Failed to load submissions"}
+      />
+    );
+  }
+
   return (
     <ProtectedLayout allowedRoles={["RECRUITER"]}>
       <DashboardLayout>
-        <div className="py-6">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <h1 className="text-2xl font-semibold text-gray-900 mb-6">
-              My Submissions
-            </h1>
+        <div className="p-6">
+          <h1 className="text-2xl font-bold mb-6">My Submissions</h1>
 
-            {/* Search and filter section */}
-            <div className="bg-white p-4 rounded-lg shadow mb-6">
-              <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-                {/* Search bar */}
-                <div className="relative">
-                  <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                    <Search className="h-5 w-5 text-gray-400" />
-                  </div>
-                  <input
-                    type="text"
-                    className="block w-full pl-10 pr-3 py-2 border border-gray-300 rounded-md leading-5 bg-white placeholder-gray-500 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
-                    placeholder="Search by candidate name or email"
-                    value={searchTerm}
-                    onChange={(e) => setSearchTerm(e.target.value)}
-                  />
-                </div>
-
-                {/* Job filter dropdown */}
-                <div>
-                  <select
-                    className="block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md"
-                    value={jobFilter}
-                    onChange={(e) => setJobFilter(e.target.value)}
-                  >
-                    <option value="">All Jobs</option>
-                    {uniqueJobIds.map((jobId) => (
-                      <option key={jobId.toString()} value={jobId.toString()}>
-                        {submissions?.find(
-                          (sub) => sub.jobId.toString() === jobId.toString()
-                        )?.jobTitle || "Unknown Job"}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                {/* Status dropdown */}
-                <div>
-                  <select
-                    className="block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md"
-                    value={statusFilter}
-                    onChange={(e) => setStatusFilter(e.target.value)}
-                  >
-                    <option value="">All Statuses</option>
-                    {uniqueStatuses.map((status) => (
-                      <option key={status} value={status}>
-                        {status.replace("_", " ")}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              </div>
-
-              {/* Filter actions */}
-              <div className="flex justify-end mt-4">
-                <button
-                  onClick={clearFilters}
-                  className="inline-flex items-center px-4 py-2 border border-gray-300 shadow-sm text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
-                >
-                  <Filter className="mr-2 h-4 w-4" />
-                  Clear Filters
-                </button>
-              </div>
-            </div>
-
-            {/* Submission stats */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-6">
+          {/* Stats Section */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-6">
               {/* Total submissions */}
               <StatCard
                 icon={<FileText className="h-6 w-6 text-indigo-600" />}
                 bgColor="bg-indigo-100"
                 title="Total Submissions"
-                count={submissions?.length || 0}
+                count= {
+                  resumes?.length || 0
+                }
               />
 
               {/* Submitted */}
@@ -214,8 +151,7 @@ export default function RecruiterSubmissions() {
                 bgColor="bg-blue-100"
                 title="Submitted"
                 count={
-                  submissions?.filter((s) => s.status === "SUBMITTED").length ||
-                  0
+                  getStatusCount(ResumeStatus.SUBMITTED)
                 }
               />
 
@@ -225,8 +161,7 @@ export default function RecruiterSubmissions() {
                 bgColor="bg-purple-100"
                 title="Reviewed"
                 count={
-                  submissions?.filter((s) => s.status === "REVIEWED").length ||
-                  0
+                  getStatusCount(ResumeStatus.REVIEWED)
                 }
               />
 
@@ -236,8 +171,7 @@ export default function RecruiterSubmissions() {
                 bgColor="bg-indigo-100"
                 title="Shortlisted"
                 count={
-                  submissions?.filter((s) => s.status === "SHORTLISTED")
-                    .length || 0
+                  getStatusCount(ResumeStatus.SHORTLISTED)
                 }
               />
 
@@ -247,7 +181,7 @@ export default function RecruiterSubmissions() {
                 bgColor="bg-orange-100"
                 title="On Hold"
                 count={
-                  submissions?.filter((s) => s.status === "ONHOLD").length || 0
+                  getStatusCount(ResumeStatus.ONHOLD)
                 }
               />
 
@@ -257,8 +191,7 @@ export default function RecruiterSubmissions() {
                 bgColor="bg-yellow-100"
                 title="Interviewed"
                 count={
-                  submissions?.filter((s) => s.status === "INTERVIEWED")
-                    .length || 0
+                  getStatusCount(ResumeStatus.INTERVIEWED)
                 }
               />
 
@@ -268,7 +201,7 @@ export default function RecruiterSubmissions() {
                 bgColor="bg-green-100"
                 title="Hired"
                 count={
-                  submissions?.filter((s) => s.status === "HIRED").length || 0
+                  getStatusCount(ResumeStatus.HIRED)
                 }
               />
 
@@ -278,125 +211,214 @@ export default function RecruiterSubmissions() {
                 bgColor="bg-red-100"
                 title="Rejected"
                 count={
-                  submissions?.filter((s) => s.status === "REJECTED").length ||
-                  0
+                  getStatusCount(ResumeStatus.REJECTED)
                 }
               />
             </div>
 
-            {/* Submissions list */}
-            <div className="bg-white shadow overflow-hidden sm:rounded-md">
-              {isLoading ? (
-                <div className="flex justify-center items-center h-64">
-                  <Loader2 className="h-8 w-8 animate-spin text-indigo-500" />
+          {/* Search and Filter Controls */}
+          <div className="bg-white p-4 rounded-lg shadow mb-6">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+              <div className="col-span-1">
+                <label className="block text-sm font-medium text-gray-700 mb-1">
+                  Search
+                </label>
+                <div className="relative">
+                  <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                    <Search className="h-5 w-5 text-gray-400" />
+                  </div>
+                  <input
+                    type="text"
+                    value={searchTerm}
+                    onChange={(e) => setSearchTerm(e.target.value)}
+                    placeholder="Search by name, job title, qualification or email"
+                    className="pl-10 focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md"
+                  />
                 </div>
-              ) : filteredSubmissions && filteredSubmissions.length > 0 ? (
-                <ul className="divide-y divide-gray-200">
-                  {filteredSubmissions.map((submission) => (
-                    <li key={submission._id as string}>
-                      <div className="block hover:bg-gray-50 transition duration-150">
-                        <div className="px-4 py-4 sm:px-6">
-                          <div className="flex items-center justify-between">
-                            <div className="flex items-center">
-                              <div className="flex-shrink-0 bg-indigo-100 rounded-md p-2">
-                                <Briefcase className="h-6 w-6 text-indigo-600" />
-                              </div>
-                              <div className="ml-4">
-                                <div className="text-lg font-semibold text-gray-900">
-                                  {submission.candidateName}
-                                </div>
-                                <div className="text-sm text-gray-500">
-                                  {submission.email} | {submission.phone}
-                                </div>
-                              </div>
-                            </div>
-                            <div>
-                              <button
-                                onClick={() =>
-                                  router.push(
-                                    `/dashboard/recruiter/submissions/${submission._id}`
-                                  )
-                                }
-                                className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
-                              >
-                                View Details
-                              </button>
-                            </div>
-                          </div>
-                          <div className="mt-2">
-                            <div className="flex flex-wrap gap-y-1">
-                              <div className="flex items-center text-sm text-gray-500 mr-6">
-                                <Briefcase className="flex-shrink-0 mr-1.5 h-4 w-4 text-gray-400" />
-                                Job: {submission.jobTitle || "Unknown Job"}
-                              </div>
-                              <div className="flex items-center text-sm text-gray-500 mr-6">
-                                <Clock className="flex-shrink-0 mr-1.5 h-4 w-4 text-gray-400" />
-                                Submitted:{" "}
-                                {submission.submittedAt
-                                  ? format(
-                                      new Date(submission.submittedAt),
-                                      "MMM dd, yyyy"
-                                    )
-                                  : "N/A"}
-                              </div>
-                            </div>
+              </div>
 
-                            {/* Job and Candidate Details */}
-                            <div className="mt-2 flex flex-wrap gap-2">
-                              <span
-                                className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${getStatusColor(
-                                  submission.status
-                                )}`}
-                              >
-                                {submission.status}
-                              </span>
-
-                              <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-800">
-                                Notice: {submission.noticePeriod} days
-                              </span>
-
-                              <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
-                                Current CTC: {submission.currentCTC}
-                              </span>
-
-                              <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
-                                Expected CTC: {submission.expectedCTC}
-                              </span>
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                    </li>
-                  ))}
-                </ul>
-              ) : (
-                <div className="text-center py-12">
-                  <svg
-                    className="mx-auto h-12 w-12 text-gray-400"
-                    fill="none"
-                    viewBox="0 0 24 24"
-                    stroke="currentColor"
-                    aria-hidden="true"
+              <div className="col-span-1">
+                <label className="block text-sm font-medium text-gray-700 mb-1">
+                  Filter by Status
+                </label>
+                <div className="relative">
+                  <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                    <Filter className="h-5 w-5 text-gray-400" />
+                  </div>
+                  <select
+                    value={statusFilter}
+                    onChange={(e) => setStatusFilter(e.target.value)}
+                    className="pl-10 focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md"
                   >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth="2"
-                      d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
-                    />
-                  </svg>
-                  <h3 className="mt-2 text-sm font-medium text-gray-900">
-                    No submissions found
-                  </h3>
-                  <p className="mt-1 text-sm text-gray-500">
-                    {submissions && submissions.length > 0
-                      ? "No submissions match your current filters. Try adjusting your search criteria."
-                      : "You haven't submitted any resumes yet."}
+                    <option value="">All Statuses</option>
+                    <option value="SUBMITTED">Submitted</option>
+                    <option value="REVIEWED">Reviewed</option>
+                    <option value="SHORTLISTED">Shortlisted</option>
+                    <option value="ONHOLD">On Hold</option>
+                    <option value="INTERVIEWED">Interviewed</option>
+                    <option value="HIRED">Hired</option>
+                    <option value="REJECTED">Rejected</option>
+                  </select>
+                </div>
+              </div>
+
+              <div className="col-span-1">
+                <label className="block text-sm font-medium text-gray-700 mb-1">
+                  Filter by Job
+                </label>
+                <div className="relative">
+                  <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                    <Filter className="h-5 w-5 text-gray-400" />
+                  </div>
+                  <select
+                    value={jobFilter}
+                    onChange={(e) => setJobFilter(e.target.value)}
+                    className="pl-10 focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md"
+                  >
+                    <option value="">All Jobs</option>
+                    {uniqueJobs.map((job) => (
+                      <option key={job.id} value={job.id}>
+                        {job.title}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+            </div>
+            
+            {/* Clear filters button */}
+            <div className="flex justify-end">
+              <button
+                onClick={clearFilters}
+                className="inline-flex items-center px-3 py-2 border border-gray-300 shadow-sm text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+              >
+                <Filter className="mr-2 h-4 w-4" />
+                Clear Filters
+              </button>
+            </div>
+          </div>
+
+          {/* Submissions Table */}
+          <div className="bg-white shadow-md rounded-lg overflow-hidden">
+            <div className="overflow-x-auto">
+              {filteredResumes.length === 0 ? (
+                <div className="text-center py-10">
+                  <CalendarClock className="mx-auto h-12 w-12 text-gray-400" />
+                  <h2 className="text-xl font-semibold mt-2">No submissions found</h2>
+                  <p className="text-gray-500 mt-1">
+                    {resumes && resumes.length > 0
+                      ? "Try adjusting your search filters"
+                      : "You haven't submitted any resumes yet"}
                   </p>
                 </div>
+              ) : (
+                <table className="min-w-full divide-y divide-gray-200">
+                  <thead className="bg-gray-50">
+                    <tr>
+                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                        Candidate
+                      </th>
+                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                        Job Title
+                      </th>
+                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                        Status
+                      </th>
+                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                        Details
+                      </th>
+                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                        Last Updated
+                      </th>
+                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                        Actions
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody className="bg-white divide-y divide-gray-200">
+                    {filteredResumes.map((resume) => (
+                      <tr key={resume._id as string} className="hover:bg-gray-50">
+                        <td className="px-6 py-4 whitespace-nowrap">
+                          <div className="text-sm font-medium text-gray-900">
+                            {resume.candidateName}
+                          </div>
+                          <div className="text-sm text-gray-500">
+                            {resume.email}
+                          </div>
+                        </td>
+                        <td className="px-6 py-4 whitespace-nowrap">
+                          <div className="text-sm text-gray-900">
+                            {resume.jobTitle || "Unknown Job"}
+                          </div>
+                          <div className="text-sm text-gray-500">
+                            {resume.qualification}
+                          </div>
+                        </td>
+                        <td className="px-6 py-4 whitespace-nowrap">
+                          <ResumeStatusBadge status={resume.status} />
+                          
+                          {/* Show timestamp for the latest status change */}
+                          {resume.status === "HIRED" && resume.hiredAt && (
+                            <div className="text-xs text-gray-500 mt-1">
+                              <Clock className="inline-block h-3 w-3 mr-1" />
+                              {new Date(resume.hiredAt).toLocaleDateString()}
+                            </div>
+                          )}
+                          {resume.status === "INTERVIEWED" && resume.interviewedAt && (
+                            <div className="text-xs text-gray-500 mt-1">
+                              <Clock className="inline-block h-3 w-3 mr-1" />
+                              {new Date(resume.interviewedAt).toLocaleDateString()}
+                            </div>
+                          )}
+                          {resume.status === "REJECTED" && resume.rejectedAt && (
+                            <div className="text-xs text-gray-500 mt-1">
+                              <Clock className="inline-block h-3 w-3 mr-1" />
+                              {new Date(resume.rejectedAt).toLocaleDateString()}
+                            </div>
+                          )}
+                        </td>
+                        <td className="px-6 py-4 whitespace-nowrap">
+                          <div className="text-xs text-gray-700">
+                            <span className="bg-gray-100 px-2 py-1 rounded-md mr-1">
+                              Notice: {resume.noticePeriod || "N/A"}
+                            </span>
+                          </div>
+                          <div className="text-xs text-gray-700 mt-1">
+                            <span className="bg-blue-50 px-2 py-1 rounded-md mr-1">
+                              CTC: {resume.currentCTC || "N/A"}
+                            </span>
+                            <span className="bg-green-50 px-2 py-1 rounded-md">
+                              Exp: {resume.expectedCTC || "N/A"}
+                            </span>
+                          </div>
+                        </td>
+                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                          <div>Updated: {new Date(resume.updatedAt).toLocaleDateString()}</div>
+                          <div className="text-xs">Created: {new Date(resume.createdAt).toLocaleDateString()}</div>
+                        </td>
+                        <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                          <button
+                            onClick={() => handleViewResume(resume._id as string)}
+                            className="text-indigo-600 hover:text-indigo-900 bg-indigo-50 px-3 py-1 rounded-md"
+                          >
+                            View Details
+                          </button>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
               )}
             </div>
           </div>
+
+          {/* Resume View Modal */}
+          {selectedResumeId && (
+            <RecruiterResumeView
+              resumeId={selectedResumeId}
+              onClose={handleCloseModal}
+            />
+          )}
         </div>
       </DashboardLayout>
     </ProtectedLayout>
