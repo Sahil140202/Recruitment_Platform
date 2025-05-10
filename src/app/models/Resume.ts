@@ -12,6 +12,11 @@ export enum ResumeStatus {
 }
 
 export interface IResume extends Document {
+  rejectedAt: any;
+  hiredAt: any;
+  interviewedAt(interviewedAt: any): import("react").ReactNode;
+  reviewedAt: any;
+  submittedAt: string | number | Date;
   submitterName: string;
   jobId: mongoose.Types.ObjectId;
   submittedBy: mongoose.Types.ObjectId;
@@ -39,6 +44,7 @@ export interface IResume extends Document {
   }[];
   createdAt: Date;
   updatedAt: Date;
+  jobTitle: string;
 }
 
 const ResumeSchema = new Schema<IResume>(

@@ -35,6 +35,13 @@ async function hasAccessToJobResumes(userData: JwtPayload, job: { status: string
         return true;
       }
     }
+    
+    // Also check if this user is a team member of another company user
+    // who posted the job
+    const jobPoster = await User.findById(job.postedBy);
+    if (jobPoster && userData.userId === jobPoster.parentId?.toString()) {
+      return true;
+    }
   }
   
   // Recruiters have access to their own submissions for active jobs

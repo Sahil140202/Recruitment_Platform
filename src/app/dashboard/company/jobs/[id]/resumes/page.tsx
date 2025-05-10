@@ -19,11 +19,24 @@ export default function JobResumesPage() {
   const [selectedResumeId, setSelectedResumeId] = useState<string | null>(null);
 
   const {
-    data: resumes,
+    data: resumesData,
     isLoading,
     isError,
     error,
   } = useGetResumesByJobIdQuery(jobId);
+
+  // Explicitly type the resumesData to match the expected API response
+  type ResumesResponse = { resumes: Array<any>; jobPostedBy?: string } | Array<any>;
+  const typedResumesData = resumesData as ResumesResponse;
+
+  // Handle both data formats - array or object with resumes property
+  const resumes = Array.isArray(typedResumesData)
+    ? typedResumesData
+    : typedResumesData?.resumes;
+  const jobPostedBy = !Array.isArray(typedResumesData)
+    ? typedResumesData?.jobPostedBy
+    : null;
+  // const jobPostedBy = !Array.isArray(resumesData) ? resumesData?.jobPostedBy : null;
 
   const handleBack = () => {
     router.back();
@@ -37,9 +50,14 @@ export default function JobResumesPage() {
     setSelectedResumeId(null);
   };
 
-  // if (isLoading) {
-  //   return <LoadingSpinner />;
-  // }
+  if (isLoading) {
+    return (
+      <div className="flex items-center justify-center h-screen">
+        <Loader2 className="h-8 w-8 animate-spin text-indigo-600" />
+        <span className="ml-2">Loading resumes...</span>
+      </div>
+    );
+  }
 
   if (isError) {
     return (
@@ -53,13 +71,14 @@ export default function JobResumesPage() {
     return (
       <div className="p-6">
         <button
-                onClick={handleBack}
-                className="inline-flex items-center text-sm font-medium text-indigo-600 hover:text-indigo-900"
-              >
-                <ArrowLeft className="mr-2 h-4 w-4" />
-                Back to Jobs
-              </button>
+          onClick={handleBack}
+          className="inline-flex items-center text-sm font-medium text-indigo-600 hover:text-indigo-900"
+        >
+          <ArrowLeft className="mr-2 h-4 w-4" />
+          Back to Jobs
+        </button>
         <div className="text-center py-10">
+          <FileQuestion className="mx-auto h-12 w-12 text-gray-400" />
           <h2 className="text-2xl font-semibold mb-2">No Resumes Yet</h2>
           <p className="text-gray-600">
             No resumes have been submitted for this job posting yet.
@@ -73,12 +92,21 @@ export default function JobResumesPage() {
     <ProtectedLayout allowedRoles={["COMPANY"]}>
       <DashboardLayout>
         <div className="p-6">
-          <button
-            onClick={handleBack}
-            className="mb-6 px-4 py-2 bg-gray-200 rounded-md hover:bg-gray-300"
-          >
-            &larr; Back to Job
-          </button>
+          <div className="flex justify-between items-center mb-6">
+            <button
+              onClick={handleBack}
+              className="inline-flex items-center text-sm font-medium text-indigo-600 hover:text-indigo-900"
+            >
+              <ArrowLeft className="mr-2 h-4 w-4" />
+              Back to Job
+            </button>
+            
+            {jobPostedBy && (
+              <div className="text-sm text-gray-500">
+                Job posted by: <span className="font-medium">{jobPostedBy}</span>
+              </div>
+            )}
+          </div>
 
           <h1 className="text-2xl font-bold mb-6">
             Resumes ({resumes.length})
@@ -146,7 +174,6 @@ export default function JobResumesPage() {
                         {resume.noticePeriod}
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                        {/* Display the submitter name if it exists, otherwise display a fallback */}
                         {resume.submitterName || "Unknown Recruiter"}
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap">

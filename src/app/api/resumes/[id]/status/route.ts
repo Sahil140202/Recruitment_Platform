@@ -1,10 +1,10 @@
-//api/resumes/[id]/status/route.ts
+//src/app/api/resumes/[id]/status/route.ts
 import { NextRequest, NextResponse } from 'next/server';
 import connectDb from './../../../../lib/db';
 import Resume, { ResumeStatus } from './../../../../models/Resume';
 import Job from './../../../../models/Job';
+import User, { UserRole } from './../../../../models/User';
 import { authenticateRequest, authorizeRoles, unauthorized, forbidden } from './../../../../lib/auth';
-import { UserRole } from './../../../../models/User';
 
 export async function PUT(
   req: NextRequest,
@@ -38,15 +38,40 @@ export async function PUT(
       return NextResponse.json({ error: 'Resume not found' }, { status: 404 });
     }
 
-    // If company user, verify they own the job associated with this resume
+    // Fetch associated job
+    const job = await Job.findById(resume.jobId);
+    if (!job) {
+      return NextResponse.json({ error: 'Associated job not found' }, { status: 404 });
+    }
+
+    // Permission check for Company users
     if (userData.role === UserRole.COMPANY) {
-      const job = await Job.findById(resume.jobId);
-      if (!job || job.postedBy.toString() !== userData.userId) {
-        return forbidden();
+      const currentUser = await User.findById(userData.userId);
+
+      if (!currentUser) return forbidden();
+
+      if (currentUser.isPrimary) {
+        const members = await User.find({
+          $or: [
+            { _id: currentUser._id },
+            { parentId: currentUser._id },
+          ]
+        }).select('_id');
+
+        const memberIds = members.map(m => m._id.toString());
+
+        if (!memberIds.includes(job.postedBy.toString())) {
+          return forbidden();
+        }
+      } else {
+        // Non-primary company users can only update resumes for jobs they posted
+        if (job.postedBy.toString() !== userData.userId) {
+          return forbidden();
+        }
       }
     }
 
-    // Update the resume status
+    // Update status
     resume.status = status as ResumeStatus;
     await resume.save();
 

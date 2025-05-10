@@ -41,6 +41,16 @@ export default function Sidebar() {
         path: '/dashboard/recruiter/candidates',
         label: 'Candidates',
         icon: 'users'
+      },
+      {
+        path: '/dashboard/recruiter/jobs',
+        label: 'Jobs',
+        icon: 'briefcase'
+      },
+      {
+        path: '/dashboard/recruiter/submissions',
+        label: 'My Submissions',
+        icon: 'user-circle'
       }
     ],
     'ADMIN': [

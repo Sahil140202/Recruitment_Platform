@@ -23,20 +23,20 @@ Milestone 2: Public Pages & Company Dashboard (6 days, 4,000 INR)
 
 Days 6-7: Public home page implementation
 
-Create responsive hero section with banner
+Create responsive hero section with banner done
 Implement job search bar with filters
-Build public job listings section
+Build public job listings section done
 Develop static pages (About Us, How it Works, etc.)
 
 
 Days 8-11: Company dashboard development
 
-Create job posting functionality with all required fields
-Implement job management (edit/delete)
-Build screening questions system
-Develop commission settings interface
-Create resume viewing interface
-Implement team member management
+Create job posting functionality with all required fields done
+Implement job management (edit/delete) done
+Build screening questions system done
+Develop commission settings interface done
+Create resume viewing interface done
+Implement team member management done
 
 
 
