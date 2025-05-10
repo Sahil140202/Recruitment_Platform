@@ -58,9 +58,9 @@ export default function Home() {
             <div className="flex items-center">
               <div className="flex-shrink-0 flex items-center">
                 <div className="w-10 h-10 rounded-full bg-gradient-to-r from-indigo-600 to-blue-500 flex items-center justify-center">
-                  <span className="text-white font-bold text-lg">RH</span>
+                  <span className="text-white font-bold text-lg">SS</span>
                 </div>
-                <span className="ml-3 text-xl font-bold text-gray-800 dark:text-white">RecruitHub</span>
+                <span className="ml-3 text-xl font-bold text-gray-800 dark:text-white">SourcingScreen</span>
               </div>
             </div>
             <div className="hidden md:flex items-center space-x-8">
@@ -134,7 +134,7 @@ export default function Home() {
               <div className="relative w-full h-[400px] md:h-[450px] shadow-2xl rounded-lg overflow-hidden">
                 <Image
                   src="/api/placeholder/800/600"
-                  alt="RecruitHub Dashboard Preview"
+                  alt="SourcingScreen Dashboard Preview"
                   fill
                   className="object-cover"
                 />
@@ -200,7 +200,7 @@ export default function Home() {
             className="text-center mb-16"
           >
             <h2 className="text-3xl md:text-4xl font-bold text-gray-900 dark:text-white">
-              About RecruitHub
+              About SourcingScreen
             </h2>
             <p className="mt-4 text-xl text-gray-600 dark:text-gray-300 max-w-3xl mx-auto">
               We're on a mission to transform the recruitment industry through technology and transparency.
@@ -217,7 +217,7 @@ export default function Home() {
               <div className="relative w-full h-[400px] rounded-lg overflow-hidden shadow-lg">
                 <Image
                   src="/api/placeholder/800/600"
-                  alt="RecruitHub Team"
+                  alt="SourcingScreen Team"
                   fill
                   className="object-cover"
                 />
@@ -231,7 +231,7 @@ export default function Home() {
             >
               <h3 className="text-2xl font-bold text-gray-900 dark:text-white mb-4">Our Story</h3>
               <p className="text-gray-600 dark:text-gray-300 mb-6">
-                Founded in 2023, RecruitHub was born from the frustration experienced by both employers and recruiters in the traditional recruitment process. We identified key pain points including lack of transparency, delayed communications, and inefficient workflows.
+                Founded in 2023, SourcingScreen was born from the frustration experienced by both employers and recruiters in the traditional recruitment process. We identified key pain points including lack of transparency, delayed communications, and inefficient workflows.
               </p>
               <p className="text-gray-600 dark:text-gray-300 mb-6">
                 Our team of HR experts and software engineers collaborated to build a platform that bridges the gap between companies and recruitment agencies, creating a seamless ecosystem where both parties can thrive.
@@ -340,6 +340,7 @@ export default function Home() {
         </div>
       </section>
 
+      
       {/* How It Works Section */}
       <section id="how-it-works" className="py-16 bg-gray-50 dark:bg-gray-900">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -351,7 +352,7 @@ export default function Home() {
             className="text-center mb-16"
           >
             <h2 className="text-3xl md:text-4xl font-bold text-gray-900 dark:text-white">
-              How RecruitHub Works
+              How SourcingScreen Works
             </h2>
             <p className="mt-4 text-xl text-gray-600 dark:text-gray-300 max-w-3xl mx-auto">
               A simple, efficient process that connects employers with top recruiters and candidates.
@@ -455,6 +456,37 @@ export default function Home() {
               </motion.div>
             </div>
           </motion.div>
+          
+          {/* Know More Button */}
+          <motion.div 
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true }}
+            variants={fadeIn}
+            className="flex justify-center mt-12"
+          >
+            <a 
+              href="/howItWorks" 
+              className="flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white font-medium py-3 px-6 rounded-lg transition-all duration-300 shadow hover:shadow-lg"
+            >
+              <span>Know More</span>
+              <svg 
+                xmlns="http://www.w3.org/2000/svg" 
+                width="20" 
+                height="20" 
+                viewBox="0 0 24 24" 
+                fill="none" 
+                stroke="currentColor" 
+                strokeWidth="2" 
+                strokeLinecap="round" 
+                strokeLinejoin="round" 
+                className="transition-transform duration-300 group-hover:transform group-hover:translate-x-1"
+              >
+                <path d="M5 12h14"></path>
+                <path d="m12 5 7 7-7 7"></path>
+              </svg>
+            </a>
+          </motion.div>
         </div>
       </section>
 
@@ -469,7 +501,7 @@ export default function Home() {
       className="text-center mb-16"
     >
       <h2 className="text-3xl md:text-4xl font-bold text-gray-900 dark:text-white">
-        Why Choose RecruitHub
+        Why Choose SourcingScreen
       </h2>
       <p className="mt-4 text-xl text-gray-600 dark:text-gray-300 max-w-3xl mx-auto">
         See how we transform the traditional recruitment experience
@@ -487,7 +519,7 @@ export default function Home() {
       <motion.div variants={fadeIn} className="col-span-1 lg:col-span-3 mb-8">
         <div className="bg-gradient-to-r from-indigo-50 to-blue-50 dark:from-gray-700 dark:to-gray-800 p-6 rounded-xl shadow-lg">
           <h3 className="text-2xl font-bold text-center text-indigo-600 dark:text-indigo-400 mb-8">
-            RecruitHub vs. Traditional Recruitment
+          SourcingScreen vs. Traditional Recruitment
           </h3>
           
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -507,7 +539,7 @@ export default function Home() {
                 <div className="space-y-4">
                   <div className="flex items-center">
                     <div className="w-2 h-2 rounded-full bg-green-500 mr-2"></div>
-                    <p className="font-medium text-gray-900 dark:text-white">RecruitHub:</p>
+                    <p className="font-medium text-gray-900 dark:text-white">SourcingScreen:</p>
                     <p className="ml-auto text-green-600 dark:text-green-400 font-medium">2-3 weeks</p>
                   </div>
                   <div className="flex items-center">
@@ -541,7 +573,7 @@ export default function Home() {
                 <div className="space-y-4">
                   <div className="flex items-center">
                     <div className="w-2 h-2 rounded-full bg-green-500 mr-2"></div>
-                    <p className="font-medium text-gray-900 dark:text-white">RecruitHub:</p>
+                    <p className="font-medium text-gray-900 dark:text-white">SourcingScreen:</p>
                     <p className="ml-auto text-green-600 dark:text-green-400 font-medium">Full visibility</p>
                   </div>
                   <div className="flex items-center">
@@ -574,7 +606,7 @@ export default function Home() {
                 <div className="space-y-4">
                   <div className="flex items-center">
                     <div className="w-2 h-2 rounded-full bg-green-500 mr-2"></div>
-                    <p className="font-medium text-gray-900 dark:text-white">RecruitHub:</p>
+                    <p className="font-medium text-gray-900 dark:text-white">SourcingScreen:</p>
                     <p className="ml-auto text-green-600 dark:text-green-400 font-medium">Transparent fees</p>
                   </div>
                   <div className="flex items-center">
@@ -737,7 +769,7 @@ export default function Home() {
                 </div>
               </div>
               <p className="text-gray-600 dark:text-gray-300">
-                "RecruitHub has reduced our time-to-hire by 60%. The platform's transparency and ease of use have made managing recruiters a breeze."
+                "SourcingScreen has reduced our time-to-hire by 60%. The platform's transparency and ease of use have made managing recruiters a breeze."
               </p>
             </motion.div>
 
@@ -766,7 +798,7 @@ export default function Home() {
                 </div>
               </div>
               <p className="text-gray-600 dark:text-gray-300">
-                "As a recruiter, RecruitHub has opened doors to new clients I couldn't reach before. The automated updates and clear commission structures make my job easier."
+                "As a recruiter, SourcingScreen has opened doors to new clients I couldn't reach before. The automated updates and clear commission structures make my job easier."
               </p>
             </motion.div>
 
@@ -818,7 +850,7 @@ export default function Home() {
               Ready to Transform Your Recruitment Process?
             </h2>
             <p className="text-xl text-indigo-100 mb-8 max-w-3xl mx-auto">
-              Join thousands of companies and recruiters already using RecruitHub to streamline their hiring process.
+              Join thousands of companies and recruiters already using SourcingScreen to streamline their hiring process.
             </p>
             <div className="flex flex-col sm:flex-row justify-center space-y-4 sm:space-y-0 sm:space-x-4">
               <Link href="/signup" className="px-8 py-3 bg-white text-indigo-600 font-medium rounded-md shadow-lg hover:shadow-xl transition duration-300">
@@ -839,9 +871,9 @@ export default function Home() {
             <div>
               <div className="flex items-center mb-6">
                 <div className="w-10 h-10 rounded-full bg-gradient-to-r from-indigo-600 to-blue-500 flex items-center justify-center">
-                  <span className="text-white font-bold text-lg">RH</span>
+                  <span className="text-white font-bold text-lg">SS</span>
                 </div>
-                <span className="ml-3 text-xl font-bold">RecruitHub</span>
+                <span className="ml-3 text-xl font-bold">SourcingScreen</span>
               </div>
               <p className="text-gray-400 mb-6">
                 Transforming recruitment through technology and transparency.
@@ -889,15 +921,15 @@ export default function Home() {
             <div>
               <h3 className="text-lg font-semibold mb-4">Legal</h3>
               <ul className="space-y-2">
-                <li><Link href="#" className="text-gray-400 hover:text-white">Privacy Policy</Link></li>
-                <li><Link href="#" className="text-gray-400 hover:text-white">Terms of Service</Link></li>
+              <li><Link href="/privacyPolicy" className="text-gray-400 hover:text-white">Privacy Policy</Link></li>
+                <li><Link href="/termsAndConditions" className="text-gray-400 hover:text-white">Terms and Conditions</Link></li>
                 <li><Link href="#" className="text-gray-400 hover:text-white">Cookie Policy</Link></li>
                 <li><Link href="#" className="text-gray-400 hover:text-white">GDPR</Link></li>
               </ul>
             </div>
           </div>
           <div className="mt-12 pt-8 border-t border-gray-800 text-center text-gray-400">
-            <p>&copy; {new Date().getFullYear()} RecruitHub. All rights reserved.</p>
+            <p>&copy; {new Date().getFullYear()} SourcingScreen. All rights reserved.</p>
           </div>
         </div>
       </footer>
