@@ -1,7 +1,3 @@
 params.id issue in many routes, like updating job, posting job etc
-questions post request issue
-job not viewing due to questions issue
 reload to see changes issue
 hydration issue
- user profile with logout button
- viewing permissions for non primary company members
