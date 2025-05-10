@@ -117,7 +117,7 @@ export default function Home() {
                 A comprehensive platform to manage recruitment vendors, streamline hiring workflows, and find the best talent efficiently.
               </p>
               <div className="mt-8 flex flex-col sm:flex-row justify-center md:justify-start space-y-4 sm:space-y-0 sm:space-x-4">
-                <Link href="/signup" className="px-8 py-3 bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-700 hover:to-blue-700 text-white font-medium rounded-md shadow-lg hover:shadow-xl transition duration-300 text-center">
+                <Link href="/login" className="px-8 py-3 bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-700 hover:to-blue-700 text-white font-medium rounded-md shadow-lg hover:shadow-xl transition duration-300 text-center">
                   Get Started
                 </Link>
                 <Link href="#how-it-works" className="px-8 py-3 bg-white dark:bg-gray-800 text-indigo-600 dark:text-indigo-400 font-medium rounded-md shadow-md hover:shadow-lg transition duration-300 border border-gray-200 dark:border-gray-700 text-center">
@@ -133,7 +133,7 @@ export default function Home() {
             >
               <div className="relative w-full h-[400px] md:h-[450px] shadow-2xl rounded-lg overflow-hidden">
                 <Image
-                  src="/api/placeholder/800/600"
+                  src="/img1.png"
                   alt="SourcingScreen Dashboard Preview"
                   fill
                   className="object-cover"
@@ -216,7 +216,7 @@ export default function Home() {
             >
               <div className="relative w-full h-[400px] rounded-lg overflow-hidden shadow-lg">
                 <Image
-                  src="/api/placeholder/800/600"
+                  src="/aboutUs.jpg"
                   alt="SourcingScreen Team"
                   fill
                   className="object-cover"
@@ -327,7 +327,7 @@ export default function Home() {
                 <div className="bg-indigo-50 dark:bg-gray-700 p-6 flex items-center justify-center">
                   <div className="relative w-full h-64 md:h-full max-h-80">
                     <Image
-                      src="/api/placeholder/600/400"
+                      src="/recruiter-dashboard1.jpg"
                       alt={`${roles[activeFeature].title} Dashboard`}
                       fill
                       className="object-contain"
@@ -853,7 +853,7 @@ export default function Home() {
               Join thousands of companies and recruiters already using SourcingScreen to streamline their hiring process.
             </p>
             <div className="flex flex-col sm:flex-row justify-center space-y-4 sm:space-y-0 sm:space-x-4">
-              <Link href="/signup" className="px-8 py-3 bg-white text-indigo-600 font-medium rounded-md shadow-lg hover:shadow-xl transition duration-300">
+              <Link href="/login" className="px-8 py-3 bg-white text-indigo-600 font-medium rounded-md shadow-lg hover:shadow-xl transition duration-300">
                 Get Started for Free
               </Link>
               <Link href="/contact" className="px-8 py-3 bg-transparent text-white font-medium rounded-md border border-white hover:bg-white hover:bg-opacity-10 transition duration-300">
@@ -900,21 +900,12 @@ export default function Home() {
                 
               </div>
             </div>
-            <div>
-              <h3 className="text-lg font-semibold mb-4">Product</h3>
-              <ul className="space-y-2">
-                <li><Link href="#" className="text-gray-400 hover:text-white">Features</Link></li>
-                <li><Link href="#" className="text-gray-400 hover:text-white">Pricing</Link></li>
-                <li><Link href="#" className="text-gray-400 hover:text-white">Case Studies</Link></li>
-                <li><Link href="#" className="text-gray-400 hover:text-white">Documentation</Link></li>
-              </ul>
-            </div>
+            
             <div>
               <h3 className="text-lg font-semibold mb-4">Company</h3>
               <ul className="space-y-2">
-                <li><Link href="#" className="text-gray-400 hover:text-white">About</Link></li>
-                <li><Link href="#" className="text-gray-400 hover:text-white">Blog</Link></li>
-                <li><Link href="#" className="text-gray-400 hover:text-white">Careers</Link></li>
+                <li><Link href="#about" className="text-gray-400 hover:text-white">About</Link></li>
+                
                 <li><Link href="#" className="text-gray-400 hover:text-white">Contact</Link></li>
               </ul>
             </div>
@@ -923,8 +914,7 @@ export default function Home() {
               <ul className="space-y-2">
               <li><Link href="/privacyPolicy" className="text-gray-400 hover:text-white">Privacy Policy</Link></li>
                 <li><Link href="/termsAndConditions" className="text-gray-400 hover:text-white">Terms and Conditions</Link></li>
-                <li><Link href="#" className="text-gray-400 hover:text-white">Cookie Policy</Link></li>
-                <li><Link href="#" className="text-gray-400 hover:text-white">GDPR</Link></li>
+
               </ul>
             </div>
           </div>
