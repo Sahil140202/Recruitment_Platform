@@ -3,7 +3,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import connectDb from '../../../lib/db';
 import User, { UserRole } from '../../../models/User';
 import { authenticateRequest, unauthorized } from '../../../lib/auth';
-import Job from '../../../models/Job'; // Assuming you have a Job model
+import Job from '../../../models/Job'; 
 
 export async function GET(req: NextRequest) {
   try {
