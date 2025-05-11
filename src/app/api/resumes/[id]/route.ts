@@ -1,4 +1,3 @@
-// src/app/api/resumes/[id]/route.ts
 import { NextRequest, NextResponse } from 'next/server';
 import connectDb from './../../../lib/db';
 import Resume from './../../../models/Resume';
@@ -12,13 +11,10 @@ export async function GET(
 ) {
   try {
     const userData = authenticateRequest(req);
-    if (!userData) {
-      return unauthorized();
-    }
+    if (!userData) return unauthorized();
 
     await connectDb();
 
-    // Fetch the resume
     const resume = await Resume.findById(params.id).populate({
       path: 'screeningAnswers.questionId',
       model: 'ScreeningQuestion',
@@ -28,33 +24,22 @@ export async function GET(
       return NextResponse.json({ error: 'Resume not found' }, { status: 404 });
     }
 
-    // Fetch the associated job
     const job = await Job.findById(resume.jobId);
     if (!job) {
       return NextResponse.json({ error: 'Associated job not found' }, { status: 404 });
     }
 
-    // Admin and Internal users have access to all
+    // Admins/Internal can view all resumes
     if (userData.role === UserRole.ADMIN || userData.role === UserRole.INTERNAL) {
       return NextResponse.json(resume);
     }
 
-    // Recruiters can only see resumes they submitted
-    if (userData.role === UserRole.RECRUITER) {
-      if (resume.submittedBy.toString() !== userData.userId) {
-        return forbidden();
-      }
-      return NextResponse.json(resume);
-    }
-
-    // Company users
+    // Company logic stays as-is
     if (userData.role === UserRole.COMPANY) {
       const currentUser = await User.findById(userData.userId);
-
       if (!currentUser) return forbidden();
 
       if (currentUser.isPrimary) {
-        // Get all company member IDs (including primary)
         const members = await User.find({
           $or: [
             { _id: currentUser._id },
@@ -63,23 +48,42 @@ export async function GET(
         }).select('_id');
 
         const memberIds = members.map(m => m._id.toString());
-
-        if (!memberIds.includes(job.postedBy.toString())) {
-          return forbidden();
-        }
+        if (!memberIds.includes(job.postedBy.toString())) return forbidden();
 
         return NextResponse.json(resume);
       } else {
-        // Non-primary can only access jobs they posted
-        if (job.postedBy.toString() !== currentUser._id.toString()) {
-          return forbidden();
-        }
-
+        if (job.postedBy.toString() !== currentUser._id.toString()) return forbidden();
         return NextResponse.json(resume);
       }
     }
 
-    return forbidden(); // All other roles blocked
+    // ✅ Recruiter logic — including primary recruiter access
+    if (userData.role === UserRole.RECRUITER) {
+      const currentUser = await User.findById(userData.userId);
+      if (!currentUser) return forbidden();
+
+      // If the recruiter is the one who submitted the resume
+      if (resume.submittedBy.toString() === userData.userId) {
+        return NextResponse.json(resume);
+      }
+
+      // If recruiter is primary, check if submission was from their team
+      if (currentUser.isPrimary) {
+        const teamMember = await User.findOne({
+          _id: resume.submittedBy,
+          parentId: currentUser._id,
+        });
+
+        if (teamMember) {
+          return NextResponse.json(resume);
+        }
+      }
+
+      return forbidden();
+    }
+
+    // All other roles forbidden
+    return forbidden();
   } catch (error) {
     console.error('Get resume error:', error);
     return NextResponse.json({ error: 'Internal server error' }, { status: 500 });

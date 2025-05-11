@@ -1,3 +1,4 @@
+//src/app/dashboard/recruiter/submissions/page.tsx
 "use client";
 
 import { useState } from "react";
@@ -14,19 +15,27 @@ import {
   ThumbsUp,
   PauseCircle,
   User,
-  Award
+  Award,
+  FileQuestion
 } from "lucide-react";
 import ErrorAlert from "../../../../components/ui/ErrorAlert";
 import ProtectedLayout from "../../../../components/layout/ProtectedLayout";
 import DashboardLayout from "../../../../components/layout/DashboardLayout";
 import RecruiterResumeView from "../../../../components/recruiter/RecruiterResumeView";
 import { ResumeStatus } from "@/app/models/Resume";
+import { useSelector } from "react-redux";
+import { RootState } from "../../../store";
 
 export default function RecruiterSubmissionsPage() {
   const [selectedResumeId, setSelectedResumeId] = useState<string | null>(null);
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState<string>("");
   const [jobFilter, setJobFilter] = useState<string>("");
+  const [recruiterFilter, setRecruiterFilter] = useState<string>("");
+
+  // Get user data from auth state to check isPrimary status
+  const user = useSelector((state: RootState) => state.auth.user);
+  const isPrimary = user?.isPrimary;
 
   const {
     data: resumes,
@@ -47,6 +56,7 @@ export default function RecruiterSubmissionsPage() {
     setSearchTerm("");
     setStatusFilter("");
     setJobFilter("");
+    setRecruiterFilter("");
   };
 
   // Get unique job IDs and titles from resumes
@@ -61,7 +71,19 @@ export default function RecruiterSubmissionsPage() {
         })
     : [];
 
-  // Filter resumes based on search term, status filter, and job filter
+  // Get unique recruiters (only necessary for primary users)
+  const uniqueRecruiters = isPrimary && resumes
+    ? [...new Set(resumes.map((resume) => resume.submittedBy))]
+        .map(recruiterId => {
+          const resume = resumes.find(r => r.submittedBy === recruiterId);
+          return {
+            id: recruiterId ? recruiterId.toString() : '',
+            name: resume?.submittedBy || "Unknown Recruiter"
+          };
+        })
+    : [];
+
+  // Filter resumes based on search term, status filter, job filter, and recruiter filter
   const filteredResumes = resumes
     ? resumes.filter((resume) => {
         const matchesSearch =
@@ -76,8 +98,13 @@ export default function RecruiterSubmissionsPage() {
           
         const matchesJob =
           jobFilter === "" || resume.jobId.toString() === jobFilter;
+          
+        const matchesRecruiter =
+          !isPrimary || 
+          recruiterFilter === "" || 
+          resume.submittedBy?.toString() === recruiterFilter;
 
-        return matchesSearch && matchesStatus && matchesJob;
+        return matchesSearch && matchesStatus && matchesJob && matchesRecruiter;
       })
     : [];
 
@@ -131,7 +158,25 @@ export default function RecruiterSubmissionsPage() {
     <ProtectedLayout allowedRoles={["RECRUITER"]}>
       <DashboardLayout>
         <div className="p-6">
-          <h1 className="text-2xl font-bold mb-6">My Submissions</h1>
+          <h1 className="text-2xl font-bold mb-6">
+            {isPrimary ? "All Team Submissions" : "My Submissions"}
+          </h1>
+          
+          {/* Primary Account Info Banner */}
+          {isPrimary && (
+            <div className="bg-blue-50 p-4 border-b border-blue-100 mb-6 rounded-lg">
+              <div className="flex">
+                <div className="flex-shrink-0">
+                  <FileQuestion className="h-5 w-5 text-blue-400" />
+                </div>
+                <div className="ml-3">
+                  <p className="text-sm text-blue-700">
+                    As a primary account holder, you can see all submissions from your team members.
+                  </p>
+                </div>
+              </div>
+            </div>
+          )}
 
           {/* Stats Section */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-6">
@@ -140,9 +185,7 @@ export default function RecruiterSubmissionsPage() {
                 icon={<FileText className="h-6 w-6 text-indigo-600" />}
                 bgColor="bg-indigo-100"
                 title="Total Submissions"
-                count= {
-                  resumes?.length || 0
-                }
+                count={resumes?.length || 0}
               />
 
               {/* Submitted */}
@@ -150,9 +193,7 @@ export default function RecruiterSubmissionsPage() {
                 icon={<Send className="h-6 w-6 text-blue-600" />}
                 bgColor="bg-blue-100"
                 title="Submitted"
-                count={
-                  getStatusCount(ResumeStatus.SUBMITTED)
-                }
+                count={getStatusCount(ResumeStatus.SUBMITTED)}
               />
 
               {/* Reviewed */}
@@ -160,9 +201,7 @@ export default function RecruiterSubmissionsPage() {
                 icon={<Clock className="h-6 w-6 text-purple-600" />}
                 bgColor="bg-purple-100"
                 title="Reviewed"
-                count={
-                  getStatusCount(ResumeStatus.REVIEWED)
-                }
+                count={getStatusCount(ResumeStatus.REVIEWED)}
               />
 
               {/* Shortlisted */}
@@ -170,9 +209,7 @@ export default function RecruiterSubmissionsPage() {
                 icon={<ThumbsUp className="h-6 w-6 text-indigo-600" />}
                 bgColor="bg-indigo-100"
                 title="Shortlisted"
-                count={
-                  getStatusCount(ResumeStatus.SHORTLISTED)
-                }
+                count={getStatusCount(ResumeStatus.SHORTLISTED)}
               />
 
               {/* On Hold */}
@@ -180,9 +217,7 @@ export default function RecruiterSubmissionsPage() {
                 icon={<PauseCircle className="h-6 w-6 text-orange-600" />}
                 bgColor="bg-orange-100"
                 title="On Hold"
-                count={
-                  getStatusCount(ResumeStatus.ONHOLD)
-                }
+                count={getStatusCount(ResumeStatus.ONHOLD)}
               />
 
               {/* Interviewed */}
@@ -190,9 +225,7 @@ export default function RecruiterSubmissionsPage() {
                 icon={<User className="h-6 w-6 text-yellow-600" />}
                 bgColor="bg-yellow-100"
                 title="Interviewed"
-                count={
-                  getStatusCount(ResumeStatus.INTERVIEWED)
-                }
+                count={getStatusCount(ResumeStatus.INTERVIEWED)}
               />
 
               {/* Hired */}
@@ -200,9 +233,7 @@ export default function RecruiterSubmissionsPage() {
                 icon={<Award className="h-6 w-6 text-green-600" />}
                 bgColor="bg-green-100"
                 title="Hired"
-                count={
-                  getStatusCount(ResumeStatus.HIRED)
-                }
+                count={getStatusCount(ResumeStatus.HIRED)}
               />
 
               {/* Rejected */}
@@ -210,15 +241,13 @@ export default function RecruiterSubmissionsPage() {
                 icon={<User className="h-6 w-6 text-red-600" />}
                 bgColor="bg-red-100"
                 title="Rejected"
-                count={
-                  getStatusCount(ResumeStatus.REJECTED)
-                }
+                count={getStatusCount(ResumeStatus.REJECTED)}
               />
             </div>
 
           {/* Search and Filter Controls */}
           <div className="bg-white p-4 rounded-lg shadow mb-6">
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+            <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-4">
               <div className="col-span-1">
                 <label className="block text-sm font-medium text-gray-700 mb-1">
                   Search
@@ -231,7 +260,7 @@ export default function RecruiterSubmissionsPage() {
                     type="text"
                     value={searchTerm}
                     onChange={(e) => setSearchTerm(e.target.value)}
-                    placeholder="Search by name, job title, qualification or email"
+                    placeholder="Search by name, job, qualification or email"
                     className="pl-10 focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md"
                   />
                 </div>
@@ -284,6 +313,32 @@ export default function RecruiterSubmissionsPage() {
                   </select>
                 </div>
               </div>
+
+              {/* Recruiter filter (only for primary users) */}
+              {isPrimary && (
+                <div className="col-span-1">
+                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                    Filter by Recruiter
+                  </label>
+                  <div className="relative">
+                    <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                      <Filter className="h-5 w-5 text-gray-400" />
+                    </div>
+                    <select
+                      value={recruiterFilter}
+                      onChange={(e) => setRecruiterFilter(e.target.value)}
+                      className="pl-10 focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md"
+                    >
+                      <option value="">All Recruiters</option>
+                      {uniqueRecruiters.map((recruiter) => (
+                        <option key={recruiter.id} value={recruiter.id}>
+                          {recruiter.id?.toString() === user?._id?.toString() ? "You" : recruiter.name?.toString()}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+              )}
             </div>
             
             {/* Clear filters button */}
@@ -308,7 +363,7 @@ export default function RecruiterSubmissionsPage() {
                   <p className="text-gray-500 mt-1">
                     {resumes && resumes.length > 0
                       ? "Try adjusting your search filters"
-                      : "You haven't submitted any resumes yet"}
+                      : "No resumes have been submitted yet"}
                   </p>
                 </div>
               ) : (
@@ -321,6 +376,11 @@ export default function RecruiterSubmissionsPage() {
                       <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                         Job Title
                       </th>
+                      {isPrimary && (
+                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                          Submitted By
+                        </th>
+                      )}
                       <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                         Status
                       </th>
@@ -354,6 +414,14 @@ export default function RecruiterSubmissionsPage() {
                             {resume.qualification}
                           </div>
                         </td>
+                        {/* Submitted By column only for primary users */}
+                        {isPrimary && (
+                          <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                            {resume.submittedBy?.toString() === user?._id?.toString() 
+                              ? 'You' 
+                              : resume.submittedByName || 'Team Member'}
+                          </td>
+                        )}
                         <td className="px-6 py-4 whitespace-nowrap">
                           <ResumeStatusBadge status={resume.status} />
                           

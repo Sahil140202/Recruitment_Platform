@@ -38,11 +38,6 @@ export default function Sidebar() {
         icon: 'dashboard'
       },
       {
-        path: '/dashboard/recruiter/candidates',
-        label: 'Candidates',
-        icon: 'users'
-      },
-      {
         path: '/dashboard/recruiter/jobs',
         label: 'Jobs',
         icon: 'briefcase'
