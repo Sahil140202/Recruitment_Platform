@@ -13,12 +13,12 @@ interface DashboardLayoutProps {
 
 export default function DashboardLayout({ children }: DashboardLayoutProps) {
   const { user } = useSelector((state: RootState) => state.auth);
-  
+    
   return (
     <div className="flex h-screen bg-gray-100">
       {/* Sidebar */}
       <Sidebar />
-      
+            
       {/* Main Content */}
       <div className="flex flex-col flex-1 overflow-hidden">
         {/* Top Navigation */}
@@ -26,7 +26,7 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex justify-between items-center">
             <div>
               <Link href="/" className="text-gray-900 font-bold text-lg">
-                Your App Name
+                SourcingScreen
               </Link>
             </div>
             <div className="flex items-center space-x-4">
@@ -35,7 +35,7 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
                   <Link href={`/dashboard/profile`} className="text-gray-700 hover:text-gray-900">
                     <div className="flex items-center space-x-1">
                       <span className="w-5 h-5 inline-block">👤</span>
-                      <span>Profile</span>
+                      <span>{user.name || user.email || 'Account'}</span>
                     </div>
                   </Link>
                   <LogoutButton />
@@ -44,7 +44,7 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
             </div>
           </div>
         </header>
-        
+                
         {/* Main Content Area */}
         <main className="flex-1 overflow-auto">
           {children}
