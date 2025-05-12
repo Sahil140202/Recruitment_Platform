@@ -2,10 +2,9 @@
 import { NextRequest, NextResponse } from 'next/server';
 import connectDb from '../../../../lib/db';
 import Job from '../../../../models/Job';
-import User from '../../../../models/User';
 import ScreeningQuestion from '../../../../models/ScreeningQuestion';
 import { authenticateRequest, unauthorized, forbidden, JwtPayload } from '../../../../lib/auth';
-import { UserRole } from '../../../../models/User';
+import User, { UserRole } from '../../../../models/User';
 import mongoose from 'mongoose';
 
 // Helper function to check if user has access to modify job questions
@@ -252,7 +251,7 @@ export async function PUT(
     if (question) updateData.question = question;
     if (questionType) {
       // Validate question type
-      if (!['NUMERIC', 'TEXT LINE', 'YES_NO'].includes(questionType)) {
+      if (!['NUMERIC', 'TEXT', 'YES_NO'].includes(questionType)) {
         return NextResponse.json(
           { error: 'Invalid question type. Must be "Numeric", "Text Line", or "Yes/No"' },
           { status: 400 }

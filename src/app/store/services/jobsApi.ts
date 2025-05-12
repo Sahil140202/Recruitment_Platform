@@ -1,4 +1,4 @@
-//src/app/store/services/jobsApi.ts
+// src/app/store/services/jobsApi.ts
 import { createApi, fetchBaseQuery } from '@reduxjs/toolkit/query/react';
 import { RootState } from './../index';
 import { IJob, JobStatus } from '../../models/Job';
@@ -59,6 +59,24 @@ export const jobsApi = createApi({
       }),
       invalidatesTags: (_result, _error, { jobId }) => [{ type: 'Job', id: jobId }],
     }),
+    updateScreeningQuestion: builder.mutation<
+      { success: boolean },
+      { questionId: string; question: string; questionType: string; required: boolean }
+    >({
+      query: ({ questionId, ...rest }) => ({
+        url: `/questions/${questionId}`,
+        method: 'PUT',
+        body: rest,
+      }),
+      invalidatesTags: ['Job'],
+    }),
+    deleteScreeningQuestion: builder.mutation<{ success: boolean }, string>({
+      query: (questionId) => ({
+        url: `/questions/${questionId}`,
+        method: 'DELETE',
+      }),
+      invalidatesTags: ['Job'],
+    }),
     updateJobStatus: builder.mutation<IJob, { id: string; status: JobStatus }>({
       query: ({ id, status }) => ({
         url: `/${id}/status`,
@@ -77,5 +95,7 @@ export const {
   useUpdateJobMutation,
   useDeleteJobMutation,
   useAddScreeningQuestionMutation,
+  useUpdateScreeningQuestionMutation,
+  useDeleteScreeningQuestionMutation,
   useUpdateJobStatusMutation,
 } = jobsApi;
