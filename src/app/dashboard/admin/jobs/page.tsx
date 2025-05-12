@@ -1,0 +1,300 @@
+//src/dashboard/admin/jobs/page.tsx
+'use client';
+
+import { useState, useEffect } from 'react';
+import { useSelector } from 'react-redux';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import ProtectedLayout from '../../../../components/layout/ProtectedLayout';
+import DashboardLayout from '../../../../components/layout/DashboardLayout';
+import { RootState } from '../../../store/index';
+import { useGetJobsQuery, useUpdateJobStatusMutation } from '../../../store/services/jobsApi';
+import LoadingSpinner from '../../../../components/ui/LoadingSpinner';
+import { UserRole } from '../../../../constants/userRoles';
+import { JobType } from '../../../../constants/jobType';
+import { JobStatus } from '../../../../constants/jobStatus'
+import { IJob } from '@/app/models/Job';
+
+export default function AdminJobsPage() {
+  const { user } = useSelector((state: RootState) => state.auth);
+  const router = useRouter();
+  
+  const { data: jobs, isLoading, error, refetch } = useGetJobsQuery();
+  const [updateJobStatus] = useUpdateJobStatusMutation();
+
+  // Search and filter states
+  const [searchTerm, setSearchTerm] = useState('');
+  const [statusFilter, setStatusFilter] = useState('');
+  const [jobTypeFilter, setJobTypeFilter] = useState('');
+  const [companyFilter, setCompanyFilter] = useState('');
+
+  // Redirect to appropriate dashboard based on role
+  useEffect(() => {
+    if (user && user.role !== UserRole.ADMIN && user.role !== UserRole.INTERNAL) {
+      router.push(`/dashboard/${user.role.toLowerCase()}`);
+    }
+  }, [user, router]);
+
+  // Handle job status change
+  const handleStatusChange = async (jobId: string, newStatus: JobStatus) => {
+    try {
+      await updateJobStatus({ id: jobId, status: newStatus }).unwrap();
+      refetch(); // Refresh the jobs list
+    } catch (error) {
+      console.error('Failed to update job status:', error);
+      // Show error notification
+    }
+  };
+
+  // Filter jobs based on search term and filters
+  const filteredJobs = jobs?.filter(job => {
+    const matchesSearch = searchTerm === '' || 
+      job.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      job.jobCode.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      job.location.toLowerCase().includes(searchTerm.toLowerCase());
+    
+    const matchesStatus = statusFilter === '' || job.status === statusFilter;
+    const matchesType = jobTypeFilter === '' || job.jobType === jobTypeFilter;
+    
+    // Note: We would need to add company name to the job object when fetching from API
+    const matchesCompany = companyFilter === '' || 
+      (job as any).companyName?.toLowerCase().includes(companyFilter.toLowerCase());
+    
+    return matchesSearch && matchesStatus && matchesType && matchesCompany;
+  });
+
+  // Function to format salary range
+  const formatSalary = (job: IJob) => {
+    return `${job.salary.currency} ${job.salary.min.toLocaleString()} - ${job.salary.max.toLocaleString()}`;
+  };
+
+  // Function to format experience range
+  const formatExperience = (job: IJob) => {
+    return `${job.experienceLevel.min} - ${job.experienceLevel.max} years`;
+  };
+
+  if (isLoading) {
+    return (
+      <ProtectedLayout allowedRoles={['ADMIN', 'INTERNAL']}>
+        <DashboardLayout>
+          <div className="flex items-center justify-center h-80">
+            <LoadingSpinner />
+          </div>
+        </DashboardLayout>
+      </ProtectedLayout>
+    );
+  }
+
+  return (
+    <ProtectedLayout allowedRoles={['ADMIN', 'INTERNAL']}>
+      <DashboardLayout>
+        <div className="py-6">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="flex justify-between items-center">
+              <h1 className="text-2xl font-semibold text-gray-900">Jobs Management</h1>
+              {user?.role === UserRole.ADMIN && (
+                <Link 
+                  href="/dashboard/admin/jobs/new" 
+                  className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                >
+                  Create New Job
+                </Link>
+              )}
+            </div>
+          </div>
+          
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-6">
+            {/* Search and Filters */}
+            <div className="bg-white shadow rounded-lg p-4 mb-6">
+              <div className="grid grid-cols-1 gap-4 md:grid-cols-4">
+                <div>
+                  <label htmlFor="search" className="block text-sm font-medium text-gray-700">Search</label>
+                  <input
+                    type="text"
+                    id="search"
+                    className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
+                    placeholder="Job title, code, location..."
+                    value={searchTerm}
+                    onChange={(e) => setSearchTerm(e.target.value)}
+                  />
+                </div>
+                
+                <div>
+                  <label htmlFor="status" className="block text-sm font-medium text-gray-700">Status</label>
+                  <select
+                    id="status"
+                    className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
+                    value={statusFilter}
+                    onChange={(e) => setStatusFilter(e.target.value)}
+                  >
+                    <option value="">All Statuses</option>
+                    {Object.values(JobStatus).map((status) => (
+                      <option key={status} value={status}>{status}</option>
+                    ))}
+                  </select>
+                </div>
+                
+                <div>
+                  <label htmlFor="jobType" className="block text-sm font-medium text-gray-700">Job Type</label>
+                  <select
+                    id="jobType"
+                    className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
+                    value={jobTypeFilter}
+                    onChange={(e) => setJobTypeFilter(e.target.value)}
+                  >
+                    <option value="">All Types</option>
+                    {Object.values(JobType).map((type) => (
+                      <option key={type} value={type}>{type.replace('_', ' ')}</option>
+                    ))}
+                  </select>
+                </div>
+                
+                <div>
+                  <label htmlFor="company" className="block text-sm font-medium text-gray-700">Company</label>
+                  <input
+                    type="text"
+                    id="company"
+                    className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
+                    placeholder="Company name"
+                    value={companyFilter}
+                    onChange={(e) => setCompanyFilter(e.target.value)}
+                  />
+                </div>
+              </div>
+            </div>
+
+            {/* Jobs Table */}
+            <div className="bg-white shadow overflow-hidden sm:rounded-lg">
+              <div className="px-4 py-5 border-b border-gray-200 sm:px-6 flex justify-between items-center">
+                <div>
+                  <h3 className="text-lg leading-6 font-medium text-gray-900">
+                    All Jobs
+                  </h3>
+                  <p className="mt-1 text-sm text-gray-500">
+                    {filteredJobs?.length || 0} jobs found
+                  </p>
+                </div>
+                <button
+                  onClick={() => refetch()}
+                  className="text-sm font-medium text-indigo-600 hover:text-indigo-500"
+                >
+                  Refresh
+                </button>
+              </div>
+              <div className="overflow-x-auto">
+                <table className="min-w-full divide-y divide-gray-200">
+                  <thead className="bg-gray-50">
+                    <tr>
+                      <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                        Job Info
+                      </th>
+                      <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                        Company
+                      </th>
+                      <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                        Location
+                      </th>
+                      <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                        Salary & Experience
+                      </th>
+                      <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                        Status
+                      </th>
+                      <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                        Actions
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody className="bg-white divide-y divide-gray-200">
+                    {filteredJobs && filteredJobs.length > 0 ? (
+                      filteredJobs.map((job: IJob) => (
+                        <tr key={job._id as string}>
+                          <td className="px-6 py-4 whitespace-nowrap">
+                            <div className="flex items-center">
+                              <div>
+                                <div className="text-sm font-medium text-gray-900">{job.title}</div>
+                                <div className="text-sm text-gray-500">Code: {job.jobCode}</div>
+                                <div className="text-sm text-gray-500">
+                                  Posted: {new Date(job.postedDate).toLocaleDateString()}
+                                </div>
+                              </div>
+                            </div>
+                          </td>
+                          <td className="px-6 py-4 whitespace-nowrap">
+                            <div className="text-sm text-gray-900">{(job as any).postedByName || 'Unknown'}</div>
+                            <div className="text-sm text-gray-500">Positions: {job.positions}</div>
+                          </td>
+                          <td className="px-6 py-4 whitespace-nowrap">
+                            <div className="text-sm text-gray-900">{job.country}</div>
+                            <div className="text-sm text-gray-500">{job.location}</div>
+                            <div className="text-sm text-gray-500">
+                              {job.jobType.replace('_', ' ')}
+                            </div>
+                          </td>
+                          <td className="px-6 py-4 whitespace-nowrap">
+                            <div className="text-sm text-gray-900">{formatSalary(job)}</div>
+                            <div className="text-sm text-gray-500">Exp: {formatExperience(job)}</div>
+                            <div className="text-sm text-gray-500">
+                              Commission: {job.commissionPercentage}% ({job.salary.currency} {job.commissionAmount.toLocaleString()})
+                            </div>
+                          </td>
+                          <td className="px-6 py-4 whitespace-nowrap">
+                            <select
+                              value={job.status}
+                              onChange={(e) => handleStatusChange(job._id as string, e.target.value as JobStatus)}
+                              className={`p-1 text-xs font-medium rounded ${
+                                job.status === JobStatus.ACTIVE 
+                                  ? 'bg-green-100 text-green-800' 
+                                  : job.status === JobStatus.PAUSED
+                                  ? 'bg-yellow-100 text-yellow-800'
+                                  : job.status === JobStatus.CLOSED
+                                  ? 'bg-red-100 text-red-800'
+                                  : 'bg-gray-100 text-gray-800'
+                              }`}
+                            >
+                              {Object.values(JobStatus).map((status) => (
+                                <option key={status} value={status}>
+                                  {status}
+                                </option>
+                              ))}
+                            </select>
+                          </td>
+                          <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                            <Link 
+                              href={`/dashboard/admin/jobs/${job._id}`} 
+                              className="text-indigo-600 hover:text-indigo-900 mr-3"
+                            >
+                              View
+                            </Link>
+                            <Link 
+                              href={`/dashboard/admin/jobs/${job._id}/edit`} 
+                              className="text-indigo-600 hover:text-indigo-900 mr-3"
+                            >
+                              Edit
+                            </Link>
+                            <Link 
+                              href={`/dashboard/admin/jobs/${job._id}/questions`} 
+                              className="text-indigo-600 hover:text-indigo-900"
+                            >
+                              Questions
+                            </Link>
+                          </td>
+                        </tr>
+                      ))
+                    ) : (
+                      <tr>
+                        <td colSpan={6} className="px-6 py-4 text-center text-sm text-gray-500">
+                          No jobs found
+                        </td>
+                      </tr>
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </DashboardLayout>
+    </ProtectedLayout>
+  );
+}

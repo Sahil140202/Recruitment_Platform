@@ -60,6 +60,11 @@ export default function Sidebar() {
         icon: 'users'
       },
       {
+        path: '/dashboard/admin/jobs',
+        label: 'Jobs',
+        icon: 'briefcase'
+      },
+      {
         path: '/dashboard/admin/settings',
         label: 'Settings',
         icon: 'cog'
