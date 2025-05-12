@@ -45,18 +45,18 @@ Milestone 3: Recruiter Dashboard & Admin Panel (6 days, 4,000 INR)
 
 Days 12-14: Recruiter/Vendor dashboard
 
-Implement job browsing with filters
-Create resume upload functionality with required fields
-Build submission status tracking system
-Develop team member management for recruiters
+Implement job browsing with filters done
+Create resume upload functionality with required fields done
+Build submission status tracking system done
+Develop team member management for recruiters done
 
 
 Days 15-17: Admin/Website Manager panel
 
-Create user management interface
-Implement job post management
-Build commission settings controls
-Develop resume management system
+Create user management interface done
+Implement job post management done
+Build commission settings controls done
+Develop resume management system 
 Create reporting dashboard
 
 
@@ -132,6 +132,7 @@ o Screening Questions options (Numeric, Text Line, Yes/No types)
 • Set Commission Terms
 • View Resumes Received (per job)
 • View Recruiter Submissions & Resume Status
+. Total resumes viewing option
 • Primary Member can add team members using Name, Email, and Phone Number
 • Team Members cannot add new members. All other functionalities are the same as the
 Company Dashboard

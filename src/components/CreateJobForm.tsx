@@ -477,6 +477,18 @@ export default function CreateJobForm() {
               <input
                 type="radio"
                 name="status"
+                value="ACTIVE"
+                checked={formData.status === 'ACTIVE'}
+                onChange={handleChange}
+                className="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300"
+              />
+              <span className="ml-2 text-sm text-gray-700">Active (Publish immediately)</span>
+            </label>
+            
+            <label className="inline-flex items-center">
+              <input
+                type="radio"
+                name="status"
                 value="DRAFT"
                 checked={formData.status === 'DRAFT'}
                 onChange={handleChange}
@@ -485,17 +497,6 @@ export default function CreateJobForm() {
               <span className="ml-2 text-sm text-gray-700">Draft</span>
             </label>
             
-            <label className="inline-flex items-center">
-              <input
-                type="radio"
-                name="status"
-                value="ACTIVE"
-                checked={formData.status === 'ACTIVE'}
-                onChange={handleChange}
-                className="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300"
-              />
-              <span className="ml-2 text-sm text-gray-700">Active (Publish immediately)</span>
-            </label>
           </div>
         </div>
         
