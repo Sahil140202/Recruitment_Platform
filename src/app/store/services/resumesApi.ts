@@ -80,6 +80,15 @@ export const resumesApi = createApi({
         { type: 'Resume', id: 'RECRUITER_SUBMISSIONS' }
       ],
     }),
+    getAllSubmissions: builder.query<IResume[], void>({
+      query: () => '/all-submissions',
+      providesTags: (result) => result 
+        ? [
+            ...result.map(({ _id }) => ({ type: 'Resume' as const, id: _id as string })),
+            { type: 'Resume', id: 'ALL_SUBMISSIONS' },
+          ]
+        : [{ type: 'Resume', id: 'ALL_SUBMISSIONS' }],
+    }),
     addResumeNote: builder.mutation<
       IResume,
       { id: string; note: string }
@@ -101,4 +110,5 @@ export const {
   useUploadResumeMutation,
   useUpdateResumeStatusMutation,
   useAddResumeNoteMutation,
+  useGetAllSubmissionsQuery
 } = resumesApi;
