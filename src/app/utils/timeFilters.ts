@@ -169,7 +169,7 @@ export const getFilteredStatCards = (statsData: any, jobs: any[], resumes: any[]
       value: hiringRate,
       bgColor: 'bg-indigo-500',
       icon: 'Calendar',
-      link: '/dashboard/admin/reports'
+      link: '/dashboard/admin'
     }
   ];
 };

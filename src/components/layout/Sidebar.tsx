@@ -69,11 +69,6 @@ export default function Sidebar() {
         label: 'Submissions',
         icon: 'user-circle'
       },
-      {
-        path: '/dashboard/admin/settings',
-        label: 'Settings',
-        icon: 'cog'
-      }
     ],
     'INTERNAL': [
       {

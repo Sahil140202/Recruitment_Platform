@@ -71,7 +71,6 @@ Create resume management system
 Build status change functionality
 Develop job posting on behalf of companies
 Implement job activation controls
-Create candidate/job notes system
 Build screening question management
 
 
