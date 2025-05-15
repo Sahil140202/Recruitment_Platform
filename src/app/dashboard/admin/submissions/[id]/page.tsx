@@ -310,31 +310,6 @@ export default function AdminResumeView({ params }: { params: { id: string } }) 
                               </dt>
                               <dd className="text-sm text-gray-900">{resume.location}, {resume.country}</dd>
                             </div>
-                            {/* <div className="bg-white px-4 py-4 sm:px-6">
-                              <dt className="text-sm font-medium text-gray-500 flex items-center mb-1">
-                                <DollarSign className="h-4 w-4 mr-1" />
-                                Salary Range
-                              </dt>
-                              <dd className="text-sm text-gray-900">
-                                {resume.currentCTC.currency} {resume.salary.min.toLocaleString()} - {resume.salary.max.toLocaleString()}
-                              </dd>
-                            </div>
-                            <div className="bg-gray-50 px-4 py-4 sm:px-6">
-                              <dt className="text-sm font-medium text-gray-500 flex items-center mb-1">
-                                <Award className="h-4 w-4 mr-1" />
-                                Commission
-                              </dt>
-                              <dd className="text-sm text-gray-900">{resume.commissionPercentage}%</dd>
-                            </div>
-                            <div className="bg-white px-4 py-4 sm:px-6">
-                              <dt className="text-sm font-medium text-gray-500 flex items-center mb-1">
-                                <Clock className="h-4 w-4 mr-1" />
-                                Experience
-                              </dt>
-                              <dd className="text-sm text-gray-900">
-                                {resume.experienceLevel.min} - {resume.experienceLevel.max} Years
-                              </dd>
-                            </div> */}
                             <div className="bg-gray-50 px-4 py-4 sm:px-6">
                               <button
                                 onClick={() => router.push(`/dashboard/admin/jobs/${resume.jobId}`)}
@@ -348,125 +323,190 @@ export default function AdminResumeView({ params }: { params: { id: string } }) 
                       </div>
                     </div>
                     {/* Submission Timeline */}
-                    <div className="bg-white shadow overflow-hidden sm:rounded-lg mt-6">
-                      <div className="px-4 py-5 sm:px-6">
-                        <h3 className="text-lg leading-6 font-medium text-gray-900">Submission Timeline</h3>
-                      </div>
-                      <div className="border-t border-gray-200">
-                        <div className="flow-root px-4 py-5 sm:px-6">
-                          <ul role="list" className="-mb-8">
-                            <li>
-                              <div className="relative pb-8">
-                                <span className="absolute top-4 left-4 -ml-px h-full w-0.5 bg-gray-200" aria-hidden="true"></span>
-                                <div className="relative flex space-x-3">
-                                  <div>
-                                    <span className="h-8 w-8 rounded-full bg-blue-500 flex items-center justify-center ring-8 ring-white">
-                                      <FileText className="h-5 w-5 text-white" />
-                                    </span>
-                                  </div>
-                                  <div className="min-w-0 flex-1 pt-1.5 flex justify-between space-x-4">
-                                    <div>
-                                      <p className="text-sm text-gray-500">Resume <span className="font-medium text-gray-900">Submitted</span></p>
-                                    </div>
-                                    <div className="text-right text-sm whitespace-nowrap text-gray-500">
-                                      {formatDate(resume.submittedAt)}
-                                    </div>
-                                  </div>
-                                </div>
-                              </div>
-                            </li>
-                            {resume.status !== 'SUBMITTED' && (
-                              <li>
-                                <div className="relative pb-8">
-                                  {resume.status !== 'REVIEWED' && (
-                                    <span className="absolute top-4 left-4 -ml-px h-full w-0.5 bg-gray-200" aria-hidden="true"></span>
-                                  )}
-                                  <div className="relative flex space-x-3">
-                                    <div>
-                                      <span className="h-8 w-8 rounded-full bg-purple-500 flex items-center justify-center ring-8 ring-white">
-                                        <Clock className="h-5 w-5 text-white" />
-                                      </span>
-                                    </div>
-                                    <div className="min-w-0 flex-1 pt-1.5 flex justify-between space-x-4">
-                                      <div>
-                                        <p className="text-sm text-gray-500">Resume <span className="font-medium text-gray-900">Reviewed</span></p>
-                                      </div>
-                                      <div className="text-right text-sm whitespace-nowrap text-gray-500">
-                                        {resume.reviewedAt ? formatDate(resume.reviewedAt) : 'Date not recorded'}
-                                      </div>
-                                    </div>
-                                  </div>
-                                </div>
-                              </li>
-                            )}
-                            {resume.status === 'INTERVIEWED' && (
-                              <li>
-                                <div className="relative pb-8">
-                                  <span className="absolute top-4 left-4 -ml-px h-full w-0.5 bg-gray-200" aria-hidden="true"></span>
-                                  <div className="relative flex space-x-3">
-                                    <div>
-                                      <span className="h-8 w-8 rounded-full bg-yellow-500 flex items-center justify-center ring-8 ring-white">
-                                        <User className="h-5 w-5 text-white" />
-                                      </span>
-                                    </div>
-                                    <div className="min-w-0 flex-1 pt-1.5 flex justify-between space-x-4">
-                                      <div>
-                                        <p className="text-sm text-gray-500">Candidate <span className="font-medium text-gray-900">Interviewed</span></p>
-                                      </div>
-                                      <div className="text-right text-sm whitespace-nowrap text-gray-500">
-                                        {resume.interviewedAt ? formatDate(resume.interviewedAt) : 'Date not recorded'}
-                                      </div>
-                                    </div>
-                                  </div>
-                                </div>
-                              </li>
-                            )}
-                            {resume.status === 'HIRED' && (
-                              <li>
-                                <div className="relative">
-                                  <div className="relative flex space-x-3">
-                                    <div>
-                                      <span className="h-8 w-8 rounded-full bg-green-500 flex items-center justify-center ring-8 ring-white">
-                                        <CheckCircle className="h-5 w-5 text-white" />
-                                      </span>
-                                    </div>
-                                    <div className="min-w-0 flex-1 pt-1.5 flex justify-between space-x-4">
-                                      <div>
-                                        <p className="text-sm text-gray-500">Candidate <span className="font-medium text-gray-900">Hired</span></p>
-                                      </div>
-                                      <div className="text-right text-sm whitespace-nowrap text-gray-500">
-                                        {resume.hiredAt ? formatDate(resume.hiredAt) : 'Date not recorded'}
-                                      </div>
-                                    </div>
-                                  </div>
-                                </div>
-                              </li>
-                            )}
-                            {resume.status === 'REJECTED' && (
-                              <li>
-                                <div className="relative">
-                                  <div className="relative flex space-x-3">
-                                    <div>
-                                      <span className="h-8 w-8 rounded-full bg-red-500 flex items-center justify-center ring-8 ring-white">
-                                        <XCircle className="h-5 w-5 text-white" />
-                                      </span>
-                                    </div>
-                                    <div className="min-w-0 flex-1 pt-1.5 flex justify-between space-x-4">
-                                      <div>
-                                        <p className="text-sm text-gray-500">Application <span className="font-medium text-gray-900">Rejected</span></p>
-                                      </div>
-                                      <div className="text-right text-sm whitespace-nowrap text-gray-500">
-                                        {resume.rejectedAt ? formatDate(resume.rejectedAt) : 'Date not recorded'}
-                                      </div>
-                                    </div>
-                                  </div>
-                                </div>
-                              </li>
-                            )}
-                          </ul>
-                        </div>
-                      </div>
-                    </div>
+<div className="bg-white shadow overflow-hidden sm:rounded-lg mt-6">
+  <div className="px-4 py-5 sm:px-6">
+    <h3 className="text-lg leading-6 font-medium text-gray-900">Submission Timeline</h3>
+  </div>
+  <div className="border-t border-gray-200">
+    <div className="flow-root px-4 py-5 sm:px-6">
+      <ul role="list" className="-mb-8">
+        {/* Submitted Status - Always shown */}
+        <li>
+          <div className="relative pb-8">
+            <span className="absolute top-4 left-4 -ml-px h-full w-0.5 bg-gray-200" aria-hidden="true"></span>
+            <div className="relative flex space-x-3">
+              <div>
+                <span className="h-8 w-8 rounded-full bg-blue-500 flex items-center justify-center ring-8 ring-white">
+                  <FileText className="h-5 w-5 text-white" />
+                </span>
+              </div>
+              <div className="min-w-0 flex-1 pt-1.5 flex justify-between space-x-4">
+                <div>
+                  <p className="text-sm text-gray-500">Resume <span className="font-medium text-gray-900">Submitted</span></p>
+                </div>
+                <div className="text-right text-sm whitespace-nowrap text-gray-500">
+                  {formatDate(resume.submittedAt)}
+                </div>
+              </div>
+            </div>
+          </div>
+        </li>
+        
+        {/* Reviewed Status */}
+        <li>
+          <div className="relative pb-8">
+            <span className="absolute top-4 left-4 -ml-px h-full w-0.5 bg-gray-200" aria-hidden="true"></span>
+            <div className="relative flex space-x-3">
+              <div>
+                <span className={`h-8 w-8 rounded-full ${resume.status === 'SUBMITTED' ? 'bg-gray-300' : 'bg-purple-500'} flex items-center justify-center ring-8 ring-white`}>
+                  <Clock className={`h-5 w-5 ${resume.status === 'SUBMITTED' ? 'text-gray-500' : 'text-white'}`} />
+                </span>
+              </div>
+              <div className="min-w-0 flex-1 pt-1.5 flex justify-between space-x-4">
+                <div>
+                  <p className={`text-sm ${resume.status === 'SUBMITTED' ? 'text-gray-400' : 'text-gray-500'}`}>
+                    Resume <span className={`font-medium ${resume.status === 'SUBMITTED' ? 'text-gray-400' : 'text-gray-900'}`}>Reviewed</span>
+                  </p>
+                </div>
+                <div className="text-right text-sm whitespace-nowrap text-gray-500">
+                  {resume.status !== 'SUBMITTED' ? 
+                    (resume.reviewedAt ? formatDate(resume.reviewedAt) : 'Date not recorded')
+                    : 'Pending'
+                  }
+                </div>
+              </div>
+            </div>
+          </div>
+        </li>
+        
+        {/* On Hold Status */}
+        <li>
+          <div className="relative pb-8">
+            <span className="absolute top-4 left-4 -ml-px h-full w-0.5 bg-gray-200" aria-hidden="true"></span>
+            <div className="relative flex space-x-3">
+              <div>
+                <span className={`h-8 w-8 rounded-full ${resume.status === ResumeStatus.ONHOLD ? 'bg-orange-500' : 'bg-gray-300'} flex items-center justify-center ring-8 ring-white`}>
+                  <Clock className={`h-5 w-5 ${resume.status === 'ONHOLD' ? 'text-white' : 'text-gray-500'}`} />
+                </span>
+              </div>
+              <div className="min-w-0 flex-1 pt-1.5 flex justify-between space-x-4">
+                <div>
+                  <p className={`text-sm ${resume.status === 'ONHOLD' ? 'text-gray-500' : 'text-gray-400'}`}>
+                    Application <span className={`font-medium ${resume.status === 'ONHOLD' ? 'text-gray-900' : 'text-gray-400'}`}>On Hold</span>
+                  </p>
+                </div>
+                <div className="text-right text-sm whitespace-nowrap text-gray-500">
+                  {resume.status === 'ONHOLD' ? 
+                    (resume.onholdAt ? formatDate(resume.onholdAt) : 'Date not recorded')
+                    : 'N/A'
+                  }
+                </div>
+              </div>
+            </div>
+          </div>
+        </li>
+        
+        {/* Shortlisted Status */}
+        <li>
+          <div className="relative pb-8">
+            <span className="absolute top-4 left-4 -ml-px h-full w-0.5 bg-gray-200" aria-hidden="true"></span>
+            <div className="relative flex space-x-3">
+              <div>
+                <span className={`h-8 w-8 rounded-full ${['SUBMITTED', 'REVIEWED', 'ON_HOLD'].includes(resume.status) ? 'bg-gray-300' : 'bg-indigo-500'} flex items-center justify-center ring-8 ring-white`}>
+                  <Award className={`h-5 w-5 ${['SUBMITTED', 'REVIEWED', 'ON_HOLD'].includes(resume.status) ? 'text-gray-500' : 'text-white'}`} />
+                </span>
+              </div>
+              <div className="min-w-0 flex-1 pt-1.5 flex justify-between space-x-4">
+                <div>
+                  <p className={`text-sm ${['SUBMITTED', 'REVIEWED', 'ON_HOLD'].includes(resume.status) ? 'text-gray-400' : 'text-gray-500'}`}>
+                    Candidate <span className={`font-medium ${['SUBMITTED', 'REVIEWED', 'ON_HOLD'].includes(resume.status) ? 'text-gray-400' : 'text-gray-900'}`}>Shortlisted</span>
+                  </p>
+                </div>
+                <div className="text-right text-sm whitespace-nowrap text-gray-500">
+                  {!['SUBMITTED', 'REVIEWED', 'ON_HOLD'].includes(resume.status) ? 
+                    (resume.shortlistedAt ? formatDate(resume.shortlistedAt) : 'Date not recorded')
+                    : 'Pending'
+                  }
+                </div>
+              </div>
+            </div>
+          </div>
+        </li>
+        
+        {/* Interviewed Status */}
+        <li>
+          <div className="relative pb-8">
+            <span className="absolute top-4 left-4 -ml-px h-full w-0.5 bg-gray-200" aria-hidden="true"></span>
+            <div className="relative flex space-x-3">
+              <div>
+                <span className={`h-8 w-8 rounded-full ${['SUBMITTED', 'REVIEWED', 'ON_HOLD', 'SHORTLISTED'].includes(resume.status) ? 'bg-gray-300' : 'bg-yellow-500'} flex items-center justify-center ring-8 ring-white`}>
+                  <User className={`h-5 w-5 ${['SUBMITTED', 'REVIEWED', 'ON_HOLD', 'SHORTLISTED'].includes(resume.status) ? 'text-gray-500' : 'text-white'}`} />
+                </span>
+              </div>
+              <div className="min-w-0 flex-1 pt-1.5 flex justify-between space-x-4">
+                <div>
+                  <p className={`text-sm ${['SUBMITTED', 'REVIEWED', 'ON_HOLD', 'SHORTLISTED'].includes(resume.status) ? 'text-gray-400' : 'text-gray-500'}`}>
+                    Candidate <span className={`font-medium ${['SUBMITTED', 'REVIEWED', 'ON_HOLD', 'SHORTLISTED'].includes(resume.status) ? 'text-gray-400' : 'text-gray-900'}`}>Interviewed</span>
+                  </p>
+                </div>
+                <div className="text-right text-sm whitespace-nowrap text-gray-500">
+                  {!['SUBMITTED', 'REVIEWED', 'ON_HOLD', 'SHORTLISTED'].includes(resume.status) ? 
+                    (resume.interviewedAt ? formatDate(resume.interviewedAt) : 'Date not recorded')
+                    : 'Pending'
+                  }
+                </div>
+              </div>
+            </div>
+          </div>
+        </li>
+        
+        {/* Final Status - Hired or Rejected */}
+        <li>
+          <div className="relative">
+            <div className="relative flex space-x-3">
+              <div>
+                <span className={`h-8 w-8 rounded-full ${
+                  resume.status === 'HIRED' ? 'bg-green-500' : 
+                  resume.status === 'REJECTED' ? 'bg-red-500' : 
+                  'bg-gray-300'
+                } flex items-center justify-center ring-8 ring-white`}>
+                  {resume.status === 'HIRED' ? (
+                    <CheckCircle className="h-5 w-5 text-white" />
+                  ) : resume.status === 'REJECTED' ? (
+                    <XCircle className="h-5 w-5 text-white" />
+                  ) : (
+                    <AlertCircle className="h-5 w-5 text-gray-500" />
+                  )}
+                </span>
+              </div>
+              <div className="min-w-0 flex-1 pt-1.5 flex justify-between space-x-4">
+                <div>
+                  <p className={`text-sm ${['SUBMITTED', 'REVIEWED', 'ON_HOLD', 'SHORTLISTED', 'INTERVIEWED'].includes(resume.status) ? 'text-gray-400' : 'text-gray-500'}`}>
+                    {resume.status === 'HIRED' ? (
+                      <>Candidate <span className="font-medium text-gray-900">Hired</span></>
+                    ) : resume.status === 'REJECTED' ? (
+                      <>Application <span className="font-medium text-gray-900">Rejected</span></>
+                    ) : (
+                      <>Final <span className="font-medium text-gray-400">Decision</span></>
+                    )}
+                  </p>
+                </div>
+                <div className="text-right text-sm whitespace-nowrap text-gray-500">
+                  {resume.status === 'HIRED' 
+                    ? (resume.hiredAt ? formatDate(resume.hiredAt) : 'Date not recorded')
+                    : resume.status === 'REJECTED'
+                    ? (resume.rejectedAt ? formatDate(resume.rejectedAt) : 'Date not recorded')
+                    : 'Pending'
+                  }
+                </div>
+              </div>
+            </div>
+          </div>
+        </li>
+      </ul>
+    </div>
+  </div>
+</div>
                   </div>
                 </div>
               </div>

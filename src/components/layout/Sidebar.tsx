@@ -65,6 +65,11 @@ export default function Sidebar() {
         icon: 'briefcase'
       },
       {
+        path: '/dashboard/admin/submissions',
+        label: 'Submissions',
+        icon: 'user-circle'
+      },
+      {
         path: '/dashboard/admin/settings',
         label: 'Settings',
         icon: 'cog'
