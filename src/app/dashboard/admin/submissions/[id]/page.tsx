@@ -76,7 +76,7 @@ export default function AdminResumeView({ params }: { params: { id: string } }) 
 
   if (error) {
     return (
-      <ProtectedLayout allowedRoles={["ADMIN"]}>
+      <ProtectedLayout allowedRoles={["ADMIN" , "INTERNAL"]}>
         <DashboardLayout>
           <div className="py-10">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -106,7 +106,7 @@ export default function AdminResumeView({ params }: { params: { id: string } }) 
   }
 
   return (
-    <ProtectedLayout allowedRoles={["ADMIN"]}>
+    <ProtectedLayout allowedRoles={["ADMIN", "INTERNAL"]}>
       <DashboardLayout>
         <div className="py-6">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">

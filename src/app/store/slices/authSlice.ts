@@ -15,6 +15,7 @@ interface AuthState {
   user: User | null;
   token: string | null;
   isAuthenticated: boolean;
+  loading: boolean;
 }
 
 // Try to load initial state from localStorage if available
@@ -22,6 +23,7 @@ let initialState: AuthState = {
   user: null,
   token: null,
   isAuthenticated: false,
+  loading: false,
 };
 
 // Only run on client side
