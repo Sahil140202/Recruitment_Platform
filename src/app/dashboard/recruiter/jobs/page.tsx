@@ -1,80 +1,112 @@
-'use client';
+"use client";
 
-import { useState, useEffect } from 'react';
-import { useRouter } from 'next/navigation';
-import { useGetJobsQuery } from '../../../store/services/jobsApi';
-import ProtectedLayout from '../../../../components/layout/ProtectedLayout';
-import DashboardLayout from '../../../../components/layout/DashboardLayout';
-import { Briefcase, Search, Clock, MapPin, Building, Filter, Loader2 } from 'lucide-react';
-import { format } from 'date-fns';
-import { IJob } from '@/app/models/Job';
+import { useState, useEffect } from "react";
+import { useRouter } from "next/navigation";
+import { useGetJobsQuery } from "../../../store/services/jobsApi";
+import ProtectedLayout from "../../../../components/layout/ProtectedLayout";
+import DashboardLayout from "../../../../components/layout/DashboardLayout";
+import {
+  Briefcase,
+  Search,
+  Clock,
+  MapPin,
+  Building,
+  Filter,
+  Loader2,
+} from "lucide-react";
+import { format } from "date-fns";
+import { IJob } from "@/app/models/Job";
 
 export default function RecruiterJobs() {
   const router = useRouter();
   const { data: jobs, isLoading, refetch } = useGetJobsQuery();
-  
+
   // Filter states
-  const [searchTerm, setSearchTerm] = useState('');
-  const [locationFilter, setLocationFilter] = useState('');
-  const [countryFilter, setCountryFilter] = useState('');
-  const [clientFilter, setClientFilter] = useState('');
-  const [industryFilter, setIndustryFilter] = useState('');
-  
+  const [searchTerm, setSearchTerm] = useState("");
+  const [locationFilter, setLocationFilter] = useState("");
+  const [countryFilter, setCountryFilter] = useState("");
+  const [clientFilter, setClientFilter] = useState("");
+  const [industryFilter, setIndustryFilter] = useState("");
+
   // Derived data for filter dropdowns
   const [locations, setLocations] = useState<string[]>([]);
   const [countries, setCountries] = useState<string[]>([]);
   const [clients, setClients] = useState<string[]>([]);
-  
+
   // Filter jobs based on current filter settings
-  const filteredJobs = jobs?.filter(job => {
+  const filteredJobs = jobs?.filter((job) => {
     // Only show ACTIVE jobs for recruiters
-    if (job.status !== 'ACTIVE') return false;
-    
+    if (job.status !== "ACTIVE") return false;
+
     // Apply search filter
-    if (searchTerm && !job.title.toLowerCase().includes(searchTerm.toLowerCase()) && 
-        !job.jobCode.toLowerCase().includes(searchTerm.toLowerCase())) {
+    if (
+      searchTerm &&
+      !job.title.toLowerCase().includes(searchTerm.toLowerCase()) &&
+      !job.jobCode.toLowerCase().includes(searchTerm.toLowerCase())
+    ) {
       return false;
     }
-    
+
     // Apply dropdown filters
     if (locationFilter && job.location !== locationFilter) return false;
     if (countryFilter && job.country !== countryFilter) return false;
     if (clientFilter && job.postedByName !== clientFilter) return false;
-    
+
     return true;
   });
-  
+
   // Extract unique values for filters
   useEffect(() => {
     if (jobs) {
-      const activeJobs = jobs.filter(job => job.status === 'ACTIVE');
-      setLocations([...new Set(activeJobs.map(job => job.location))].sort());
-      setCountries([...new Set(activeJobs.map(job => job.country))].sort());
-      setClients([...new Set(activeJobs.map(job => job.postedByName).filter((name): name is string => !!name))].sort());
+      const activeJobs = jobs.filter((job) => job.status === "ACTIVE");
+      setLocations([...new Set(activeJobs.map((job) => job.location))].sort());
+      setCountries([...new Set(activeJobs.map((job) => job.country))].sort());
+      setClients(
+        [
+          ...new Set(
+            activeJobs
+              .map((job) => job.postedByName)
+              .filter((name): name is string => !!name)
+          ),
+        ].sort()
+      );
     }
   }, [jobs]);
-  
+
   // Clear all filters
   const clearFilters = () => {
-    setSearchTerm('');
-    setLocationFilter('');
-    setCountryFilter('');
-    setClientFilter('');
-    setIndustryFilter('');
+    setSearchTerm("");
+    setLocationFilter("");
+    setCountryFilter("");
+    setClientFilter("");
+    setIndustryFilter("");
   };
-  
+
   // Format salary for display
   const formatSalary = (job: IJob) => {
-    return `${job.salary.currency} ${job.salary.min.toLocaleString()} - ${job.salary.max.toLocaleString()}`;
+    return `${
+      job.salary.currency
+    } ${job.salary.min.toLocaleString()} - ${job.salary.max.toLocaleString()}`;
+  };
+
+  // Calculate actual commission value based on salary midpoint
+  const calculateCommission = (job: IJob) => {
+    const midSalary = (job.salary.min + job.salary.max) / 2;
+    const commissionValue = midSalary * (job.commissionPercentage / 100);
+    return `${job.salary.currency} ${commissionValue.toLocaleString(undefined, {
+      maximumFractionDigits: 0,
+    })}`;
   };
 
   return (
-    <ProtectedLayout allowedRoles={['RECRUITER']}>
+    <ProtectedLayout allowedRoles={["RECRUITER"]}>
       <DashboardLayout>
         <div className="py-6">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <h1 className="text-2xl font-semibold text-gray-900 mb-6">Active Jobs</h1>
-            
+            <h1 className="text-2xl font-semibold text-gray-900 mb-6">
+              Active Jobs
+            </h1>
+
             {/* Search and filter section */}
             <div className="bg-white p-4 rounded-lg shadow mb-6">
               <div className="grid grid-cols-1 gap-4 md:grid-cols-5">
@@ -91,7 +123,7 @@ export default function RecruiterJobs() {
                     onChange={(e) => setSearchTerm(e.target.value)}
                   />
                 </div>
-                
+
                 {/* Location dropdown */}
                 <div>
                   <select
@@ -100,12 +132,14 @@ export default function RecruiterJobs() {
                     onChange={(e) => setLocationFilter(e.target.value)}
                   >
                     <option value="">All Locations</option>
-                    {locations.map(location => (
-                      <option key={location} value={location}>{location}</option>
+                    {locations.map((location) => (
+                      <option key={location} value={location}>
+                        {location}
+                      </option>
                     ))}
                   </select>
                 </div>
-                
+
                 {/* Country dropdown */}
                 <div>
                   <select
@@ -114,12 +148,14 @@ export default function RecruiterJobs() {
                     onChange={(e) => setCountryFilter(e.target.value)}
                   >
                     <option value="">All Countries</option>
-                    {countries.map(country => (
-                      <option key={country} value={country}>{country}</option>
+                    {countries.map((country) => (
+                      <option key={country} value={country}>
+                        {country}
+                      </option>
                     ))}
                   </select>
                 </div>
-                
+
                 {/* Client dropdown */}
                 <div>
                   <select
@@ -128,13 +164,15 @@ export default function RecruiterJobs() {
                     onChange={(e) => setClientFilter(e.target.value)}
                   >
                     <option value="">All Clients</option>
-                    {clients.map(client => (
-                      <option key={client} value={client}>{client}</option>
+                    {clients.map((client) => (
+                      <option key={client} value={client}>
+                        {client}
+                      </option>
                     ))}
                   </select>
                 </div>
               </div>
-              
+
               {/* Filter actions */}
               <div className="flex justify-end mt-4">
                 <button
@@ -146,7 +184,7 @@ export default function RecruiterJobs() {
                 </button>
               </div>
             </div>
-            
+
             {/* Jobs listing */}
             <div className="bg-white shadow overflow-hidden sm:rounded-md">
               {isLoading ? (
@@ -175,7 +213,11 @@ export default function RecruiterJobs() {
                             </div>
                             <div>
                               <button
-                                onClick={() => router.push(`/dashboard/recruiter/jobs/${job._id}`)}
+                                onClick={() =>
+                                  router.push(
+                                    `/dashboard/recruiter/jobs/${job._id}`
+                                  )
+                                }
                                 className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
                               >
                                 View Details
@@ -186,7 +228,7 @@ export default function RecruiterJobs() {
                             <div className="flex flex-wrap gap-y-1">
                               <div className="flex items-center text-sm text-gray-500 mr-4">
                                 <Building className="flex-shrink-0 mr-1.5 h-4 w-4 text-gray-400" />
-                                {job.postedByName || 'Company'}
+                                {job.postedByName || "Company"}
                               </div>
                               <div className="flex items-center text-sm text-gray-500 mr-4">
                                 <MapPin className="flex-shrink-0 mr-1.5 h-4 w-4 text-gray-400" />
@@ -194,23 +236,28 @@ export default function RecruiterJobs() {
                               </div>
                               <div className="flex items-center text-sm text-gray-500 mr-4">
                                 <Clock className="flex-shrink-0 mr-1.5 h-4 w-4 text-gray-400" />
-                                Posted {format(new Date(job.postedDate), 'MMM dd, yyyy')}
+                                Posted{" "}
+                                {format(
+                                  new Date(job.postedDate),
+                                  "MMM dd, yyyy"
+                                )}
                               </div>
                               <div className="flex items-center text-sm font-medium text-gray-800">
                                 {formatSalary(job)}
                               </div>
                             </div>
-                            
+
                             {/* Tags and info */}
                             <div className="flex flex-wrap gap-2 mt-2">
                               <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
-                                {job.jobType.replace('_', ' ')}
+                                {job.jobType.replace("_", " ")}
                               </span>
                               <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
-                                {job.experienceLevel.min}-{job.experienceLevel.max} Years
+                                {job.experienceLevel.min}-
+                                {job.experienceLevel.max} Years
                               </span>
                               <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-purple-100 text-purple-800">
-                                Commission: {job.commissionPercentage}%
+                                Commission: {calculateCommission(job)}
                               </span>
                             </div>
                           </div>
@@ -235,7 +282,9 @@ export default function RecruiterJobs() {
                       d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
                     />
                   </svg>
-                  <h3 className="mt-2 text-sm font-medium text-gray-900">No jobs found</h3>
+                  <h3 className="mt-2 text-sm font-medium text-gray-900">
+                    No jobs found
+                  </h3>
                   <p className="mt-1 text-sm text-gray-500">
                     {jobs && jobs.length > 0
                       ? "No jobs match your current filters. Try adjusting your search criteria."

@@ -1,132 +1,184 @@
-'use client';
+"use client";
 
-import { useState, useRef, FormEvent } from 'react';
-import { useRouter } from 'next/navigation';
+import { useState, useRef, FormEvent } from "react";
+import { useRouter } from "next/navigation";
+import { useGetJobByIdQuery } from "../../../../store/services/jobsApi";
+import { useUploadResumeMutation } from "../../../../store/services/resumesApi";
+import ProtectedLayout from "../../../../../components/layout/ProtectedLayout";
+import DashboardLayout from "../../../../../components/layout/DashboardLayout";
 import {
-  useGetJobByIdQuery,
-} from '../../../../store/services/jobsApi';
-import { useUploadResumeMutation } from '../../../../store/services/resumesApi';
-import ProtectedLayout from '../../../../../components/layout/ProtectedLayout';
-import DashboardLayout from '../../../../../components/layout/DashboardLayout';
-import { 
-  Loader2, ArrowLeft, Building, MapPin, Calendar, 
-  Users, DollarSign, Clock, FileUp, Check, AlertCircle 
-} from 'lucide-react';
-import { format } from 'date-fns';
-import { toast } from 'react-hot-toast';
+  Loader2,
+  ArrowLeft,
+  Building,
+  MapPin,
+  Calendar,
+  Users,
+  DollarSign,
+  Clock,
+  FileUp,
+  Check,
+  AlertCircle,
+  FileQuestion,
+} from "lucide-react";
+import { format } from "date-fns";
+import { toast } from "react-hot-toast";
 
-export default function RecruiterJobDetailsPage({ params }: { params: { id: string } }) {
+export default function RecruiterJobDetailsPage({
+  params,
+}: {
+  params: { id: string };
+}) {
   const router = useRouter();
   const { data: job, isLoading } = useGetJobByIdQuery(params.id);
   const [uploadResume, { isLoading: isUploading }] = useUploadResumeMutation();
-  
+
   // Form states
-  const [candidateName, setCandidateName] = useState('');
-  const [email, setEmail] = useState('');
-  const [phone, setPhone] = useState('');
-  const [alternativePhone, setAlternativePhone] = useState('');
-  const [country, setCountry] = useState('');
-  const [location, setLocation] = useState('');
-  const [currentCTC, setCurrentCTC] = useState('');
-  const [expectedCTC, setExpectedCTC] = useState('');
-  const [noticePeriod, setNoticePeriod] = useState('');
-  const [qualification, setQualification] = useState('');
-  const [remarks, setRemarks] = useState('');
+  const [candidateName, setCandidateName] = useState("");
+  const [email, setEmail] = useState("");
+  const [phone, setPhone] = useState("");
+  const [alternativePhone, setAlternativePhone] = useState("");
+  const [country, setCountry] = useState("");
+  const [location, setLocation] = useState("");
+  const [currentCTC, setCurrentCTC] = useState("");
+  const [expectedCTC, setExpectedCTC] = useState("");
+  const [noticePeriod, setNoticePeriod] = useState("");
+  const [qualification, setQualification] = useState("");
+  const [remarks, setRemarks] = useState("");
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
-  const [screeningAnswers, setScreeningAnswers] = useState<{[key: string]: string}>({});
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [submitSuccess, setSubmitSuccess] = useState(false);
-  
+
   // Format job type for display
   const formatJobType = (jobType: string) => {
-    return jobType.replace('_', ' ');
+    return jobType.replace("_", " ");
   };
-  
+
   // Handle file selection
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files[0]) {
       setSelectedFile(e.target.files[0]);
     }
   };
-  
-  // Handle screening question answer change
-  const handleScreeningAnswerChange = (questionId: string, value: string) => {
-    setScreeningAnswers(prev => ({
-      ...prev,
-      [questionId]: value
-    }));
+
+  // Handle navigation to screening questions
+  const handleGoToScreeningQuestions = () => {
+    // Store current form data in session storage to persist between page navigations
+    sessionStorage.setItem(
+      "candidateFormData",
+      JSON.stringify({
+        candidateName,
+        email,
+        phone,
+        alternativePhone,
+        country,
+        location,
+        currentCTC,
+        expectedCTC,
+        noticePeriod,
+        qualification,
+        remarks,
+      })
+    );
+
+    // Navigate to screening questions page
+    router.push(`/dashboard/recruiter/jobs/${params.id}/screening-questions`);
   };
-  
+
   // Handle form submission
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     if (!selectedFile) {
-      toast.error('Please select a resume file to upload');
+      toast.error("Please select a resume file to upload");
       return;
     }
-    
+
     try {
       const formData = new FormData();
-      formData.append('jobId', params.id);
-      formData.append('candidateName', candidateName);
-      formData.append('email', email);
-      formData.append('phone', phone);
-      formData.append('alternativePhone', alternativePhone);
-      formData.append('country', country);
-      formData.append('location', location);
-      formData.append('currentCTC', currentCTC);
-      formData.append('expectedCTC', expectedCTC);
-      formData.append('noticePeriod', noticePeriod);
-      formData.append('qualification', qualification);
-      formData.append('remarks', remarks);
-      formData.append('resumeFile', selectedFile);
-      
-      // Add screening answers to form data
-      Object.entries(screeningAnswers).forEach(([questionId, answer]) => {
-        formData.append(`screeningAnswer_${questionId}`, answer);
-      });
-      
-      await uploadResume(formData).unwrap();
-      toast.success('Resume uploaded successfully');
-      setSubmitSuccess(true);
-      
-      // Reset form
-      setCandidateName('');
-      setEmail('');
-      setPhone('');
-      setAlternativePhone('');
-      setCountry('');
-      setLocation('');
-      setCurrentCTC('');
-      setExpectedCTC('');
-      setNoticePeriod('');
-      setQualification('');
-      setRemarks('');
-      setSelectedFile(null);
-      setScreeningAnswers({});
-      if (fileInputRef.current) {
-        fileInputRef.current.value = '';
+      formData.append("jobId", params.id);
+      formData.append("candidateName", candidateName);
+      formData.append("email", email);
+      formData.append("phone", phone);
+      formData.append("alternativePhone", alternativePhone);
+      formData.append("country", country);
+      formData.append("location", location);
+      formData.append("currentCTC", currentCTC);
+      formData.append("expectedCTC", expectedCTC);
+      formData.append("noticePeriod", noticePeriod);
+      formData.append("qualification", qualification);
+      formData.append("remarks", remarks);
+      formData.append("resumeFile", selectedFile);
+
+      // Get screening answers from sessionStorage if they exist
+      const screeningAnswers = sessionStorage.getItem("screeningAnswers");
+      if (screeningAnswers) {
+        const parsedAnswers = JSON.parse(screeningAnswers);
+        Object.entries(parsedAnswers).forEach(([questionId, answer]) => {
+          formData.append(`screeningAnswer_${questionId}`, answer as string);
+        });
       }
-      
+
+      await uploadResume(formData).unwrap();
+      toast.success("Resume uploaded successfully");
+      setSubmitSuccess(true);
+
+      // Reset form
+      setCandidateName("");
+      setEmail("");
+      setPhone("");
+      setAlternativePhone("");
+      setCountry("");
+      setLocation("");
+      setCurrentCTC("");
+      setExpectedCTC("");
+      setNoticePeriod("");
+      setQualification("");
+      setRemarks("");
+      setSelectedFile(null);
+      if (fileInputRef.current) {
+        fileInputRef.current.value = "";
+      }
+
+      // Clear stored screening answers
+      sessionStorage.removeItem("screeningAnswers");
+      sessionStorage.removeItem("candidateFormData");
+
       // After 3 seconds, hide the success message
       setTimeout(() => {
         setSubmitSuccess(false);
       }, 3000);
-      
     } catch (error) {
-      console.error('Resume upload error:', error);
-      toast.error('Failed to upload resume. Please try again.');
+      console.error("Resume upload error:", error);
+      toast.error("Failed to upload resume. Please try again.");
     }
   };
 
+  // Load saved form data if it exists
+  useState(() => {
+    const savedFormData = sessionStorage.getItem("candidateFormData");
+    if (savedFormData) {
+      const formData = JSON.parse(savedFormData);
+      setCandidateName(formData.candidateName || "");
+      setEmail(formData.email || "");
+      setPhone(formData.phone || "");
+      setAlternativePhone(formData.alternativePhone || "");
+      setCountry(formData.country || "");
+      setLocation(formData.location || "");
+      setCurrentCTC(formData.currentCTC || "");
+      setExpectedCTC(formData.expectedCTC || "");
+      setNoticePeriod(formData.noticePeriod || "");
+      setQualification(formData.qualification || "");
+      setRemarks(formData.remarks || "");
+    }
+  }, []);
+
   return (
-    <ProtectedLayout allowedRoles={['RECRUITER']}>
+    <ProtectedLayout allowedRoles={["RECRUITER"]}>
       <DashboardLayout>
         <div className="py-6">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="mb-6">
               <button
-                onClick={() => router.push('/dashboard/recruiter/jobs')}
+                onClick={() => router.push("/dashboard/recruiter/jobs")}
                 className="inline-flex items-center text-sm font-medium text-indigo-600 hover:text-indigo-900"
               >
                 <ArrowLeft className="mr-2 h-4 w-4" />
@@ -166,7 +218,7 @@ export default function RecruiterJobDetailsPage({ params }: { params: { id: stri
                             Company
                           </dt>
                           <dd className="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">
-                            {job.postedByName || 'Company'}
+                            {job.postedByName || "Company"}
                           </dd>
                         </div>
                         <div className="bg-white px-4 py-4 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
@@ -184,7 +236,7 @@ export default function RecruiterJobDetailsPage({ params }: { params: { id: stri
                             Posted Date
                           </dt>
                           <dd className="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">
-                            {format(new Date(job.postedDate), 'MMMM dd, yyyy')}
+                            {format(new Date(job.postedDate), "MMMM dd, yyyy")}
                           </dd>
                         </div>
                         <div className="bg-white px-4 py-4 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
@@ -202,7 +254,9 @@ export default function RecruiterJobDetailsPage({ params }: { params: { id: stri
                             Salary Range
                           </dt>
                           <dd className="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">
-                            {job.salary.currency} {job.salary.min.toLocaleString()} - {job.salary.max.toLocaleString()}
+                            {job.salary.currency}{" "}
+                            {job.salary.min.toLocaleString()} -{" "}
+                            {job.salary.max.toLocaleString()}
                           </dd>
                         </div>
                         <div className="bg-white px-4 py-4 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
@@ -219,23 +273,17 @@ export default function RecruiterJobDetailsPage({ params }: { params: { id: stri
                             Experience Level
                           </dt>
                           <dd className="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">
-                            {job.experienceLevel.min} - {job.experienceLevel.max} years
+                            {job.experienceLevel.min} -{" "}
+                            {job.experienceLevel.max} years
                           </dd>
                         </div>
-                        <div className="bg-white px-4 py-4 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
-                          <dt className="text-sm font-medium text-gray-500">
-                            Commission
-                          </dt>
-                          <dd className="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">
-                            {job.commissionPercentage}% ({job.salary.currency} {job.commissionAmount.toLocaleString()})
-                          </dd>
-                        </div>
+
                         <div className="bg-gray-50 px-4 py-4 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
                           <dt className="text-sm font-medium text-gray-500">
                             Payment Terms
                           </dt>
                           <dd className="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">
-                            {job.paymentTerms || 'Not specified'}
+                            {job.paymentTerms || "Not specified"}
                           </dd>
                         </div>
                         <div className="bg-white px-4 py-4 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
@@ -243,7 +291,7 @@ export default function RecruiterJobDetailsPage({ params }: { params: { id: stri
                             Replacement Terms
                           </dt>
                           <dd className="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">
-                            {job.replacementTerms || 'Not specified'}
+                            {job.replacementTerms || "Not specified"}
                           </dd>
                         </div>
                         <div className="bg-gray-50 px-4 py-4 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
@@ -253,8 +301,19 @@ export default function RecruiterJobDetailsPage({ params }: { params: { id: stri
                           <dd className="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">
                             <div
                               className="prose max-w-none"
-                              dangerouslySetInnerHTML={{ __html: job.description }}
+                              dangerouslySetInnerHTML={{
+                                __html: job.description,
+                              }}
                             />
+                          </dd>
+                        </div>
+                        <div className="bg-white px-4 py-4 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
+                          <dt className="text-sm font-medium text-gray-500">
+                            Commission
+                          </dt>
+                          <dd className="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">
+                            {job.salary.currency}{" "}
+                            {job.commissionAmount.toLocaleString()}
                           </dd>
                         </div>
                         {job.sourcingGuidelines && (
@@ -276,7 +335,7 @@ export default function RecruiterJobDetailsPage({ params }: { params: { id: stri
                     </div>
                   </div>
                 </div>
-                
+
                 {/* Resume Upload Form */}
                 <div className="lg:col-span-1">
                   <div className="bg-white shadow overflow-hidden sm:rounded-lg">
@@ -296,20 +355,29 @@ export default function RecruiterJobDetailsPage({ params }: { params: { id: stri
                               <Check className="h-5 w-5 text-green-400" />
                             </div>
                             <div className="ml-3">
-                              <h3 className="text-sm font-medium text-green-800">Resume submitted successfully</h3>
+                              <h3 className="text-sm font-medium text-green-800">
+                                Resume submitted successfully
+                              </h3>
                               <div className="mt-2 text-sm text-green-700">
-                                <p>Your candidate resume has been submitted for this job position.</p>
+                                <p>
+                                  Your candidate resume has been submitted for
+                                  this job position.
+                                </p>
                               </div>
                             </div>
                           </div>
                         </div>
                       ) : null}
-                      
+
                       <form onSubmit={handleSubmit} className="space-y-4">
                         {/* Candidate Name */}
                         <div>
-                          <label htmlFor="candidateName" className="block text-sm font-medium text-gray-700">
-                            Candidate Name <span className="text-red-500">*</span>
+                          <label
+                            htmlFor="candidateName"
+                            className="block text-sm font-medium text-gray-700"
+                          >
+                            Candidate Name{" "}
+                            <span className="text-red-500">*</span>
                           </label>
                           <input
                             type="text"
@@ -320,10 +388,13 @@ export default function RecruiterJobDetailsPage({ params }: { params: { id: stri
                             onChange={(e) => setCandidateName(e.target.value)}
                           />
                         </div>
-                        
+
                         {/* Email */}
                         <div>
-                          <label htmlFor="email" className="block text-sm font-medium text-gray-700">
+                          <label
+                            htmlFor="email"
+                            className="block text-sm font-medium text-gray-700"
+                          >
                             Email <span className="text-red-500">*</span>
                           </label>
                           <input
@@ -333,12 +404,15 @@ export default function RecruiterJobDetailsPage({ params }: { params: { id: stri
                             required
                             value={email}
                             onChange={(e) => setEmail(e.target.value)}
-                            />
+                          />
                         </div>
-                        
+
                         {/* Phone */}
                         <div>
-                          <label htmlFor="phone" className="block text-sm font-medium text-gray-700">
+                          <label
+                            htmlFor="phone"
+                            className="block text-sm font-medium text-gray-700"
+                          >
                             Phone <span className="text-red-500">*</span>
                           </label>
                           <input
@@ -350,10 +424,13 @@ export default function RecruiterJobDetailsPage({ params }: { params: { id: stri
                             onChange={(e) => setPhone(e.target.value)}
                           />
                         </div>
-                        
+
                         {/* Alternative Phone */}
                         <div>
-                          <label htmlFor="alternativePhone" className="block text-sm font-medium text-gray-700">
+                          <label
+                            htmlFor="alternativePhone"
+                            className="block text-sm font-medium text-gray-700"
+                          >
                             Alternative Phone
                           </label>
                           <input
@@ -361,13 +438,18 @@ export default function RecruiterJobDetailsPage({ params }: { params: { id: stri
                             id="alternativePhone"
                             className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                             value={alternativePhone}
-                            onChange={(e) => setAlternativePhone(e.target.value)}
+                            onChange={(e) =>
+                              setAlternativePhone(e.target.value)
+                            }
                           />
                         </div>
-                        
+
                         {/* Country */}
                         <div>
-                          <label htmlFor="country" className="block text-sm font-medium text-gray-700">
+                          <label
+                            htmlFor="country"
+                            className="block text-sm font-medium text-gray-700"
+                          >
                             Country <span className="text-red-500">*</span>
                           </label>
                           <input
@@ -379,10 +461,13 @@ export default function RecruiterJobDetailsPage({ params }: { params: { id: stri
                             onChange={(e) => setCountry(e.target.value)}
                           />
                         </div>
-                        
+
                         {/* Location */}
                         <div>
-                          <label htmlFor="location" className="block text-sm font-medium text-gray-700">
+                          <label
+                            htmlFor="location"
+                            className="block text-sm font-medium text-gray-700"
+                          >
                             Location <span className="text-red-500">*</span>
                           </label>
                           <input
@@ -394,41 +479,56 @@ export default function RecruiterJobDetailsPage({ params }: { params: { id: stri
                             onChange={(e) => setLocation(e.target.value)}
                           />
                         </div>
-                        
-                        {/* Current CTC */}
-                        <div>
-                          <label htmlFor="currentCTC" className="block text-sm font-medium text-gray-700">
-                            Current CTC <span className="text-red-500">*</span>
-                          </label>
-                          <input
-                            type="text"
-                            id="currentCTC"
-                            className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
-                            required
-                            value={currentCTC}
-                            onChange={(e) => setCurrentCTC(e.target.value)}
-                          />
+
+                        {/* Current and Expected CTC */}
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                          {/* Current CTC */}
+                          <div>
+                            <label
+                              htmlFor="currentCTC"
+                              className="block text-sm font-medium text-gray-700"
+                            >
+                              Current CTC{" "}
+                              <span className="text-red-500">*</span>
+                            </label>
+                            <input
+                              type="text"
+                              id="currentCTC"
+                              className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                              required
+                              value={currentCTC}
+                              onChange={(e) => setCurrentCTC(e.target.value)}
+                            />
+                          </div>
+
+                          {/* Expected CTC */}
+                          <div>
+                            <label
+                              htmlFor="expectedCTC"
+                              className="block text-sm font-medium text-gray-700"
+                            >
+                              Expected CTC{" "}
+                              <span className="text-red-500">*</span>
+                            </label>
+                            <input
+                              type="text"
+                              id="expectedCTC"
+                              className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                              required
+                              value={expectedCTC}
+                              onChange={(e) => setExpectedCTC(e.target.value)}
+                            />
+                          </div>
                         </div>
-                        
-                        {/* Expected CTC */}
-                        <div>
-                          <label htmlFor="expectedCTC" className="block text-sm font-medium text-gray-700">
-                            Expected CTC <span className="text-red-500">*</span>
-                          </label>
-                          <input
-                            type="text"
-                            id="expectedCTC"
-                            className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
-                            required
-                            value={expectedCTC}
-                            onChange={(e) => setExpectedCTC(e.target.value)}
-                          />
-                        </div>
-                        
+
                         {/* Notice Period */}
                         <div>
-                          <label htmlFor="noticePeriod" className="block text-sm font-medium text-gray-700">
-                            Notice Period <span className="text-red-500">*</span>
+                          <label
+                            htmlFor="noticePeriod"
+                            className="block text-sm font-medium text-gray-700"
+                          >
+                            Notice Period{" "}
+                            <span className="text-red-500">*</span>
                           </label>
                           <input
                             type="text"
@@ -439,11 +539,15 @@ export default function RecruiterJobDetailsPage({ params }: { params: { id: stri
                             onChange={(e) => setNoticePeriod(e.target.value)}
                           />
                         </div>
-                        
+
                         {/* Qualification */}
                         <div>
-                          <label htmlFor="qualification" className="block text-sm font-medium text-gray-700">
-                            Qualification <span className="text-red-500">*</span>
+                          <label
+                            htmlFor="qualification"
+                            className="block text-sm font-medium text-gray-700"
+                          >
+                            Qualification{" "}
+                            <span className="text-red-500">*</span>
                           </label>
                           <input
                             type="text"
@@ -454,10 +558,13 @@ export default function RecruiterJobDetailsPage({ params }: { params: { id: stri
                             onChange={(e) => setQualification(e.target.value)}
                           />
                         </div>
-                        
+
                         {/* Remarks */}
                         <div>
-                          <label htmlFor="remarks" className="block text-sm font-medium text-gray-700">
+                          <label
+                            htmlFor="remarks"
+                            className="block text-sm font-medium text-gray-700"
+                          >
                             Remarks
                           </label>
                           <textarea
@@ -468,11 +575,15 @@ export default function RecruiterJobDetailsPage({ params }: { params: { id: stri
                             onChange={(e) => setRemarks(e.target.value)}
                           />
                         </div>
-                        
+
                         {/* Resume Upload */}
                         <div>
-                          <label htmlFor="resume" className="block text-sm font-medium text-gray-700">
-                            Upload Resume <span className="text-red-500">*</span>
+                          <label
+                            htmlFor="resume"
+                            className="block text-sm font-medium text-gray-700"
+                          >
+                            Upload Resume{" "}
+                            <span className="text-red-500">*</span>
                           </label>
                           <input
                             type="file"
@@ -489,34 +600,29 @@ export default function RecruiterJobDetailsPage({ params }: { params: { id: stri
                             </p>
                           )}
                         </div>
-                        
-                        {/* Screening Questions */}
-                        {job.screeningQuestions && job.screeningQuestions.length > 0 && (
-                          <div>
-                            <h4 className="mt-6 text-sm font-medium text-gray-700">
-                              Screening Questions
-                            </h4>
-                            {(job.screeningQuestions as unknown as { _id: string; question: string }[]).map((question) => (
-                              <div key={String(question._id)} className="mt-2">
-                                <label className="block text-sm font-medium text-gray-700">
-                                  {question.question}
-                                </label>
-                                <input
-                                  type="text"
-                                  className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
-                                  value={screeningAnswers[question._id] || ''}
-                                  onChange={(e) => handleScreeningAnswerChange(question._id, e.target.value)}
-                                />
-                              </div>
-                            ))}
-                          </div>
-                        )}
-                        
+
+                        {/* Go to Screening Questions Button */}
+                        {job.screeningQuestions &&
+                          job.screeningQuestions.length > 0 && (
+                            <div className="mt-6">
+                              <button
+                                type="button"
+                                onClick={handleGoToScreeningQuestions}
+                                className="inline-flex items-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
+                              >
+                                <FileQuestion className="mr-2 h-4 w-4" />
+                                Go to Screening Questions
+                              </button>
+                            </div>
+                          )}
+
                         {/* Submit Button */}
                         <div className="mt-6">
                           <button
                             type="submit"
-                            className={`inline-flex items-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 ${isUploading ? 'opacity-50 cursor-not-allowed' : ''}`}
+                            className={`inline-flex items-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 ${
+                              isUploading ? "opacity-50 cursor-not-allowed" : ""
+                            }`}
                             disabled={isUploading}
                           >
                             {isUploading ? (

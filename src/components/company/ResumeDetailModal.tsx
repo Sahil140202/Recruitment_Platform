@@ -1,12 +1,16 @@
 // components/company/ResumeDetailModal.tsx
-import React, { useState, useEffect } from 'react';
-import { X, Paperclip, Download, Loader2 } from 'lucide-react';
-import { useGetResumeByIdQuery, useUpdateResumeStatusMutation, useAddResumeNoteMutation } from '../../app/store/services/resumesApi';
-import ResumeStatusBadge from './ResumeStatusBadge';
-import ResumeStatusHistory from './ResumeStatusHistory';
-import { ResumeStatus } from '../../app/models/Resume';
-import { useSelector } from 'react-redux';
-import { RootState } from '../../app/store';
+import React, { useState, useEffect } from "react";
+import { X, Paperclip, Download, Loader2 } from "lucide-react";
+import {
+  useGetResumeByIdQuery,
+  useUpdateResumeStatusMutation,
+  useAddResumeNoteMutation,
+} from "../../app/store/services/resumesApi";
+import ResumeStatusBadge from "./ResumeStatusBadge";
+import ResumeStatusHistory from "./ResumeStatusHistory";
+import { ResumeStatus } from "../../app/models/Resume";
+import { useSelector } from "react-redux";
+import { RootState } from "../../app/store";
 
 interface ResumeDetailModalProps {
   resumeId: string;
@@ -24,21 +28,22 @@ const ResumeDetailModal: React.FC<ResumeDetailModalProps> = ({
     error,
   } = useGetResumeByIdQuery(resumeId);
 
-  const [updateStatus, { isLoading: isUpdating }] = useUpdateResumeStatusMutation();
+  const [updateStatus, { isLoading: isUpdating }] =
+    useUpdateResumeStatusMutation();
   const [addNote, { isLoading: isAddingNote }] = useAddResumeNoteMutation();
-  const [newNote, setNewNote] = useState('');
+  const [newNote, setNewNote] = useState("");
   const userRole = useSelector((state: RootState) => state.auth.user?.role);
 
   // Close modal on escape key press
   useEffect(() => {
     const handleEsc = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
+      if (event.key === "Escape") {
         onClose();
       }
     };
-    window.addEventListener('keydown', handleEsc);
+    window.addEventListener("keydown", handleEsc);
     return () => {
-      window.removeEventListener('keydown', handleEsc);
+      window.removeEventListener("keydown", handleEsc);
     };
   }, [onClose]);
 
@@ -61,12 +66,15 @@ const ResumeDetailModal: React.FC<ResumeDetailModalProps> = ({
         <div className="bg-white p-6 rounded-lg shadow-xl max-w-4xl w-full max-h-[90vh] overflow-auto">
           <div className="flex justify-between items-center mb-4">
             <h2 className="text-2xl font-bold text-red-600">Error</h2>
-            <button onClick={onClose} className="text-gray-500 hover:text-gray-700">
+            <button
+              onClick={onClose}
+              className="text-gray-500 hover:text-gray-700"
+            >
               <X className="h-6 w-6" />
             </button>
           </div>
           <p className="text-red-500">
-            {(error as any)?.data?.error || 'Failed to load resume details'}
+            {(error as any)?.data?.error || "Failed to load resume details"}
           </p>
         </div>
       </div>
@@ -79,32 +87,34 @@ const ResumeDetailModal: React.FC<ResumeDetailModalProps> = ({
 
     try {
       await addNote({ id: resumeId, note: newNote }).unwrap();
-      setNewNote('');
+      setNewNote("");
     } catch (err) {
-      console.error('Failed to add note:', err);
+      console.error("Failed to add note:", err);
     }
   };
 
-  const handleStatusChange = async (e: React.ChangeEvent<HTMLSelectElement>) => {
+  const handleStatusChange = async (
+    e: React.ChangeEvent<HTMLSelectElement>
+  ) => {
     const status = e.target.value as ResumeStatus;
     if (!status) return;
 
     try {
       await updateStatus({ id: resumeId, status }).unwrap();
     } catch (err) {
-      console.error('Failed to update status:', err);
+      console.error("Failed to update status:", err);
     }
   };
 
   // Function to determine if user can change status
   const canChangeStatus = () => {
-    return ['COMPANY', 'ADMIN', 'INTERNAL'].includes(userRole || '');
+    return ["COMPANY", "ADMIN", "INTERNAL"].includes(userRole || "");
   };
 
   // Function to extract question text from questionId
   const getQuestionText = (questionId: any) => {
-    if (typeof questionId === 'object' && questionId !== null) {
-      if ('question' in questionId) {
+    if (typeof questionId === "object" && questionId !== null) {
+      if ("question" in questionId) {
         return questionId.question;
       }
     }
@@ -113,7 +123,7 @@ const ResumeDetailModal: React.FC<ResumeDetailModalProps> = ({
 
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-      <div className="bg-white p-6 rounded-lg shadow-xl max-w-4xl w-full max-h-[90vh] overflow-auto">
+      <div className="bg-white p-6 rounded-lg shadow-xl max-w-5xl w-full max-h-[90vh] overflow-auto">
         <div className="flex justify-between items-center mb-4">
           <h2 className="text-2xl font-bold">{resume.candidateName}</h2>
           <button
@@ -124,92 +134,152 @@ const ResumeDetailModal: React.FC<ResumeDetailModalProps> = ({
           </button>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
-          <div>
-            <h3 className="text-lg font-medium text-gray-900 mb-2">
-              Basic Information
-            </h3>
-            <dl className="grid grid-cols-1 gap-x-4 gap-y-2 sm:grid-cols-2">
-              <div className="sm:col-span-1">
-                <dt className="text-sm font-medium text-gray-500">Email</dt>
-                <dd className="mt-1 text-sm text-gray-900">{resume.email}</dd>
-              </div>
-              <div className="sm:col-span-1">
-                <dt className="text-sm font-medium text-gray-500">Phone</dt>
-                <dd className="mt-1 text-sm text-gray-900">{resume.phone}</dd>
-              </div>
-              {resume.alternativePhone && (
+        {/* New Layout: Two columns for info sections and status history */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+          {/* Left section: Basic and Career Info (spans 2 columns) */}
+          <div className="md:col-span-2 space-y-6">
+            {/* Basic Information */}
+            <div className="bg-gray-50 p-4 rounded-lg border border-gray-200">
+              <h3 className="text-lg font-medium text-gray-900 mb-2">
+                Basic Information
+              </h3>
+              <dl className="grid grid-cols-1 gap-x-4 gap-y-2 sm:grid-cols-2">
                 <div className="sm:col-span-1">
-                  <dt className="text-sm font-medium text-gray-500">
-                    Alternative Phone
-                  </dt>
+                  <dt className="text-sm font-medium text-gray-500">Email</dt>
+                  <dd className="mt-1 text-sm text-gray-900">{resume.email}</dd>
+                </div>
+                <div className="sm:col-span-1">
+                  <dt className="text-sm font-medium text-gray-500">Phone</dt>
+                  <dd className="mt-1 text-sm text-gray-900">{resume.phone}</dd>
+                </div>
+                {resume.alternativePhone && (
+                  <div className="sm:col-span-1">
+                    <dt className="text-sm font-medium text-gray-500">
+                      Alternative Phone
+                    </dt>
+                    <dd className="mt-1 text-sm text-gray-900">
+                      {resume.alternativePhone}
+                    </dd>
+                  </div>
+                )}
+                <div className="sm:col-span-1">
+                  <dt className="text-sm font-medium text-gray-500">Country</dt>
                   <dd className="mt-1 text-sm text-gray-900">
-                    {resume.alternativePhone}
+                    {resume.country}
                   </dd>
                 </div>
-              )}
-              <div className="sm:col-span-1">
-                <dt className="text-sm font-medium text-gray-500">Country</dt>
-                <dd className="mt-1 text-sm text-gray-900">{resume.country}</dd>
+                <div className="sm:col-span-1">
+                  <dt className="text-sm font-medium text-gray-500">
+                    Location
+                  </dt>
+                  <dd className="mt-1 text-sm text-gray-900">
+                    {resume.location}
+                  </dd>
+                </div>
+                <div className="sm:col-span-1">
+                  <dt className="text-sm font-medium text-gray-500">
+                    Qualification
+                  </dt>
+                  <dd className="mt-1 text-sm text-gray-900">
+                    {resume.qualification}
+                  </dd>
+                </div>
+              </dl>
+            </div>
+
+            {/* Career Information */}
+            <div className="bg-gray-50 p-4 rounded-lg border border-gray-200">
+              <h3 className="text-lg font-medium text-gray-900 mb-2">
+                Career Information
+              </h3>
+              <dl className="grid grid-cols-1 gap-x-4 gap-y-2 sm:grid-cols-2">
+                <div className="sm:col-span-1">
+                  <dt className="text-sm font-medium text-gray-500">
+                    Current CTC
+                  </dt>
+                  <dd className="mt-1 text-sm text-gray-900">
+                    {resume.currentCTC}
+                  </dd>
+                </div>
+                <div className="sm:col-span-1">
+                  <dt className="text-sm font-medium text-gray-500">
+                    Expected CTC
+                  </dt>
+                  <dd className="mt-1 text-sm text-gray-900">
+                    {resume.expectedCTC}
+                  </dd>
+                </div>
+                <div className="sm:col-span-1">
+                  <dt className="text-sm font-medium text-gray-500">
+                    Notice Period
+                  </dt>
+                  <dd className="mt-1 text-sm text-gray-900">
+                    {resume.noticePeriod}
+                  </dd>
+                </div>
+                <div className="sm:col-span-1">
+                  <dt className="text-sm font-medium text-gray-500">Status</dt>
+                  <dd className="mt-1">
+                    <ResumeStatusBadge status={resume.status} />
+                  </dd>
+                </div>
+              </dl>
+            </div>
+
+            {/* Screening Answers */}
+            {resume.screeningAnswers && resume.screeningAnswers.length > 0 && (
+              <div className="bg-gray-50 p-4 rounded-lg border border-gray-200">
+                <h3 className="text-lg font-medium text-gray-900 mb-2">
+                  Screening Questions
+                </h3>
+                <div>
+                  {resume.screeningAnswers.map((item, index) => (
+                    <div key={index} className="mb-4 last:mb-0">
+                      <p className="font-medium text-gray-900">
+                        {getQuestionText(item.questionId)}
+                      </p>
+                      <p className="mt-1 text-gray-700">{item.answer}</p>
+                    </div>
+                  ))}
+                </div>
               </div>
-              <div className="sm:col-span-1">
-                <dt className="text-sm font-medium text-gray-500">Location</dt>
-                <dd className="mt-1 text-sm text-gray-900">{resume.location}</dd>
+            )}
+
+            {/* Remarks Section */}
+            {resume.remarks && (
+              <div className="bg-gray-50 p-4 rounded-lg border border-gray-200">
+                <h3 className="text-lg font-medium text-gray-900 mb-2">
+                  Remarks
+                </h3>
+                <p className="text-sm text-gray-600">{resume.remarks}</p>
               </div>
-              <div className="sm:col-span-1">
-                <dt className="text-sm font-medium text-gray-500">
-                  Qualification
-                </dt>
-                <dd className="mt-1 text-sm text-gray-900">
-                  {resume.qualification}
-                </dd>
-              </div>
-            </dl>
+            )}
           </div>
 
-          <div>
-            <h3 className="text-lg font-medium text-gray-900 mb-2">
-              Career Information
-            </h3>
-            <dl className="grid grid-cols-1 gap-x-4 gap-y-2 sm:grid-cols-2">
-              <div className="sm:col-span-1">
-                <dt className="text-sm font-medium text-gray-500">
-                  Current CTC
-                </dt>
-                <dd className="mt-1 text-sm text-gray-900">
-                  {resume.currentCTC}
-                </dd>
-              </div>
-              <div className="sm:col-span-1">
-                <dt className="text-sm font-medium text-gray-500">
-                  Expected CTC
-                </dt>
-                <dd className="mt-1 text-sm text-gray-900">
-                  {resume.expectedCTC}
-                </dd>
-              </div>
-              <div className="sm:col-span-1">
-                <dt className="text-sm font-medium text-gray-500">
-                  Notice Period
-                </dt>
-                <dd className="mt-1 text-sm text-gray-900">
-                  {resume.noticePeriod}
-                </dd>
-              </div>
-              <div className="sm:col-span-1">
-                <dt className="text-sm font-medium text-gray-500">Status</dt>
-                <dd className="mt-1">
-                  <ResumeStatusBadge status={resume.status} />
-                </dd>
-              </div>
-            </dl>
+          {/* Right section: Status History (spans 1 column) */}
+          <div className="md:col-span-1">
+            <div className="bg-gray-50 p-4 rounded-lg border border-gray-200 h-full">
+              <h3 className="text-lg font-medium text-gray-900 mb-2">
+                Status History
+              </h3>
+              <ResumeStatusHistory resume={resume} />
+            </div>
           </div>
         </div>
 
-        {/* Resume Status History */}
-        <ResumeStatusHistory resume={resume} />
+        {/* Resume Viewer */}
+        <div className="mb-4">
+          <h3 className="text-lg font-medium text-gray-900 mb-2">
+            Resume Preview
+          </h3>
+          <iframe
+            src={resume.resumeFile}
+            className="w-full h-96 border border-gray-300 rounded-lg"
+            title={`Resume for ${resume.candidateName}`}
+          ></iframe>
+        </div>
 
-        {/* Resume Download Section */}
+        {/* Resume Download Section - Now below preview */}
         <div className="bg-gray-50 p-4 rounded-lg border border-gray-200 mb-6">
           <div className="flex items-center mb-2">
             <Paperclip className="mr-2 h-5 w-5 text-gray-500" />
@@ -217,7 +287,7 @@ const ResumeDetailModal: React.FC<ResumeDetailModalProps> = ({
           </div>
           <div className="flex items-center">
             <span className="text-sm text-gray-500 truncate flex-grow">
-              {resume.resumeFile.split('/').pop()}
+              {resume.resumeFile.split("/").pop()}
             </span>
             <a
               href={resume.resumeFile}
@@ -232,39 +302,11 @@ const ResumeDetailModal: React.FC<ResumeDetailModalProps> = ({
           </div>
         </div>
 
-        {/* Screening Answers with fixed display */}
-        {resume.screeningAnswers && resume.screeningAnswers.length > 0 && (
-          <div className="mb-6">
-            <h3 className="text-lg font-medium text-gray-900 mb-2">
-              Screening Questions
-            </h3>
-            <div className="bg-gray-50 p-4 rounded-lg border border-gray-200">
-              {resume.screeningAnswers.map((item, index) => (
-                <div key={index} className="mb-4 last:mb-0">
-                  <p className="font-medium text-gray-900">
-                    {getQuestionText(item.questionId)}
-                  </p>
-                  <p className="mt-1 text-gray-700">{item.answer}</p>
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {/* Remarks Section */}
-        {resume.remarks && (
-          <div className="mb-6">
-            <h3 className="text-lg font-medium text-gray-900 mb-2">Remarks</h3>
-            <div className="bg-gray-50 p-4 rounded-lg border border-gray-200">
-              <p className="text-sm text-gray-600">{resume.remarks}</p>
-            </div>
-          </div>
-        )}
-
-        <div className="flex flex-col md:flex-row gap-6 mb-6">
+        {/* Status Update and Notes Section */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
           {/* Status Update Section - Only visible to COMPANY, ADMIN, INTERNAL */}
           {canChangeStatus() && (
-            <div className="flex-1">
+            <div>
               <h3 className="text-lg font-medium text-gray-900 mb-2">
                 Update Status
               </h3>
@@ -274,7 +316,9 @@ const ResumeDetailModal: React.FC<ResumeDetailModalProps> = ({
                   defaultValue=""
                   className="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md"
                 >
-                  <option value="" disabled>Select a new status</option>
+                  <option value="" disabled>
+                    Select a new status
+                  </option>
                   {Object.values(ResumeStatus).map((status) => (
                     <option key={status} value={status}>
                       {status.charAt(0) + status.slice(1).toLowerCase()}
@@ -286,7 +330,7 @@ const ResumeDetailModal: React.FC<ResumeDetailModalProps> = ({
           )}
 
           {/* Notes Section */}
-          <div className="flex-1">
+          <div>
             <h3 className="text-lg font-medium text-gray-900 mb-2">
               Add a Note
             </h3>
@@ -328,7 +372,7 @@ const ResumeDetailModal: React.FC<ResumeDetailModalProps> = ({
                   <li key={index} className="px-4 py-4 sm:px-6">
                     <div className="flex justify-between">
                       <span className="text-sm font-medium text-gray-900">
-                        {note.userId ? `User: ${note.userId}` : 'User'}
+                        {note.userId ? `User: ${note.userId}` : "User"}
                       </span>
                       <span className="text-sm text-gray-500">
                         {new Date(note.createdAt).toLocaleString()}
@@ -343,16 +387,6 @@ const ResumeDetailModal: React.FC<ResumeDetailModalProps> = ({
             </div>
           </div>
         )}
-
-        {/* Resume Viewer */}
-        <div className="mb-6">
-          <h3 className="text-lg font-medium text-gray-900 mb-2">Resume Preview</h3>
-          <iframe
-            src={resume.resumeFile}
-            className="w-full h-96 border border-gray-300 rounded-lg"
-            title={`Resume for ${resume.candidateName}`}
-          ></iframe>
-        </div>
       </div>
     </div>
   );
