@@ -50,7 +50,7 @@ export const jobsApi = createApi({
     }),
     addScreeningQuestion: builder.mutation<
       { success: boolean },
-      { jobId: string; question: string; questionType: string; isRequired: boolean }
+      { jobId: string; question: string; questionType: string; required: boolean }
     >({
       query: ({ jobId, ...rest }) => ({
         url: `/${jobId}/questions`,
@@ -61,21 +61,25 @@ export const jobsApi = createApi({
     }),
     updateScreeningQuestion: builder.mutation<
       { success: boolean },
-      { questionId: string; question: string; questionType: string; required: boolean }
+      { jobId: string; questionId: string; question: string; questionType: string; required: boolean }
     >({
-      query: ({ questionId, ...rest }) => ({
-        url: `/questions/${questionId}`,
+      query: ({ jobId, questionId, ...rest }) => ({
+        url: `/${jobId}/questions`,
         method: 'PUT',
-        body: rest,
+        body: { questionId, ...rest },
       }),
-      invalidatesTags: ['Job'],
+      invalidatesTags: (_result, _error, { jobId }) => [{ type: 'Job', id: jobId }],
     }),
-    deleteScreeningQuestion: builder.mutation<{ success: boolean }, string>({
-      query: (questionId) => ({
-        url: `/questions/${questionId}`,
+    deleteScreeningQuestion: builder.mutation<
+      { success: boolean }, 
+      { jobId: string; questionId: string }
+    >({
+      query: ({ jobId, questionId }) => ({
+        url: `/${jobId}/questions`,
         method: 'DELETE',
+        params: { questionId },
       }),
-      invalidatesTags: ['Job'],
+      invalidatesTags: (_result, _error, { jobId }) => [{ type: 'Job', id: jobId }],
     }),
     updateJobStatus: builder.mutation<IJob, { id: string; status: JobStatus }>({
       query: ({ id, status }) => ({

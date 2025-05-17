@@ -8,6 +8,7 @@ import DashboardLayout from '../../../../../../components/layout/DashboardLayout
 import { Loader2, ArrowLeft, Plus, AlertCircle } from 'lucide-react';
 import { toast } from 'react-hot-toast';
 import { QuestionType } from './../../../../../types/ScreeningQuestionTypes';
+import { ObjectId } from 'mongoose';
 
 export default function JobQuestionsPage({ params }: { params: { id: string } }) {
   const router = useRouter();
@@ -49,7 +50,8 @@ export default function JobQuestionsPage({ params }: { params: { id: string } })
     try {
       await addQuestion({
         jobId: params.id,
-        ...formData
+        ...formData,
+        required: false
       }).unwrap();
       
       toast.success('Question added successfully');
@@ -191,7 +193,7 @@ export default function JobQuestionsPage({ params }: { params: { id: string } })
                   {job.screeningQuestions && job.screeningQuestions.length > 0 ? (
                     <div className="border-t border-gray-200">
                       <ul className="divide-y divide-gray-200">
-                        {job.screeningQuestions.map((question, index) => (
+                        {(job.screeningQuestions as unknown as { _id: ObjectId; question: string; questionType: string; required: boolean }[]).map((question, index) => (
                           <li key={question._id?.toString() || index} className="px-4 py-4">
                             <div className="flex items-start">
                               <span className="flex-shrink-0 h-6 w-6 flex items-center justify-center bg-indigo-100 text-indigo-800 rounded-full text-sm font-medium">

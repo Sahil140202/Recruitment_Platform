@@ -65,16 +65,26 @@ export default function Sidebar() {
         icon: 'briefcase'
       },
       {
-        path: '/dashboard/admin/settings',
-        label: 'Settings',
-        icon: 'cog'
-      }
+        path: '/dashboard/admin/submissions',
+        label: 'Submissions',
+        icon: 'user-circle'
+      },
     ],
     'INTERNAL': [
       {
         path: '/dashboard/internal',
         label: 'Dashboard',
         icon: 'dashboard'
+      },
+      {
+        path: '/dashboard/internal/jobs',
+        label: 'Jobs',
+        icon: 'briefcase'
+      },
+      {
+        path: '/dashboard/internal/submissions',
+        label: 'Submissions',
+        icon: 'user-circle'
       },
       {
         path: '/dashboard/internal/reports',

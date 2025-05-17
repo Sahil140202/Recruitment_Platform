@@ -13,7 +13,7 @@ export async function GET(req: NextRequest) {
     }
 
     // Only admins should access this endpoint
-    if (userData.role !== UserRole.ADMIN) {
+    if (userData.role !== UserRole.ADMIN && userData.role !== UserRole.INTERNAL) {
       return forbidden();
     }
 
