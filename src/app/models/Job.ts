@@ -19,6 +19,7 @@ export enum JobType {
 }
 
 export interface IJob extends Document {
+  applicantCount: number;
   title: string;
   jobCode: string;
   postedBy: mongoose.Types.ObjectId;
