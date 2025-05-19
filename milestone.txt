@@ -189,7 +189,7 @@ and total amount
 
 FIXES (add-ons):- 
 deactivate/active Users - For admin page
-new statuses - For all page
+new statuses(offered, offer declined, selected in final interview, interview in process) - For all page
 commission terms update for recruiter - For Recruiters page
 open the submission for in next page, screening question in the same page (upload resume button) - Recruiters page
 current company, current designation, total experience, relevant experience in resume submission - Recruiters page
