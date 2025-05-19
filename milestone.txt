@@ -59,6 +59,8 @@ Build commission settings controls done
 Develop resume management system 
 Create reporting dashboard
 
+show 40 % less commision to recruiters
+
 
 
 Deliverables: Complete recruiter dashboard and admin panel with all specified functionality
@@ -152,7 +154,7 @@ o Notice Period
 o Qualification
 o Remark Section
 o Responses to screening questions added by the job poster
-• Track Submission Status (Submitted, Reviewed, Interviewed, Hired, Rejected)
+• Track Submission Status (Submitted, Reviewed, Interviewed, Hired, Rejected) + offered, offer declined, selected in final interview, interview in process
 • Primary Member can add team members using Name, Email, and Phone Number
 • Team Members cannot add new members. All other functionalities are the same
 � C. Admin / Website Manager Panel
@@ -179,3 +181,19 @@ and total amount
 • Resume Upload with File Preview
 • Screening Question Page (custom per job post)
 • Terms & Conditions / Privacy Policy
+
+
+
+
+
+
+FIXES (add-ons):- 
+deactivate/active Users - For admin page
+new statuses - For all page
+commission terms update for recruiter - For Recruiters page
+open the submission for in next page, screening question in the same page (upload resume button) - Recruiters page
+current company, current designation, total experience, relevant experience in resume submission - Recruiters page
+Number of resumes submitted on a single job - Internal Dashboard
+view resume in admin
+View resume button in front of job like in details page - in company dashboard
+jobs to submissions with filters applied - in recruiters page
