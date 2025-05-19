@@ -190,10 +190,10 @@ and total amount
 FIXES (add-ons):- 
 deactivate/active Users - For admin page
 new statuses(offered, offer declined, selected in final interview, interview in process) - For all page
-commission terms update for recruiter - For Recruiters page
-open the submission for in next page, screening question in the same page (upload resume button) - Recruiters page
+commission terms update for recruiter (show 40 % less commision to recruiters) - For Recruiters page
+open the submission form in next page, screening question in the same page (upload resume button) - Recruiters page
 current company, current designation, total experience, relevant experience in resume submission - Recruiters page
 Number of resumes submitted on a single job - Internal Dashboard
 view resume in admin
 View resume button in front of job like in details page - in company dashboard
-jobs to submissions with filters applied - in recruiters page
+jobs to submissions with filters applied (view submissions button in front of every job) - in recruiters page
