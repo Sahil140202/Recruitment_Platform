@@ -1,22 +1,23 @@
 //src/app/dashboard/recruiter/submissions/page.tsx
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { useSearchParams } from "next/navigation";
 import { useGetRecruiterSubmissionsQuery } from "../../../store/services/resumesApi";
 import ResumeStatusBadge from "../../../../components/company/ResumeStatusBadge";
-import { 
-  Loader2, 
-  Filter, 
-  Search, 
-  Clock, 
-  CalendarClock, 
+import {
+  Loader2,
+  Filter,
+  Search,
+  Clock,
+  CalendarClock,
   FileText,
   Send,
   ThumbsUp,
   PauseCircle,
   User,
   Award,
-  FileQuestion
+  FileQuestion,
 } from "lucide-react";
 import ErrorAlert from "../../../../components/ui/ErrorAlert";
 import ProtectedLayout from "../../../../components/layout/ProtectedLayout";
@@ -27,10 +28,14 @@ import { useSelector } from "react-redux";
 import { RootState } from "../../../store";
 
 export default function RecruiterSubmissionsPage() {
+  // Get URL parameters
+  const searchParams = useSearchParams();
+  const jobIdFromUrl = searchParams.get("jobId");
+
   const [selectedResumeId, setSelectedResumeId] = useState<string | null>(null);
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState<string>("");
-  const [jobFilter, setJobFilter] = useState<string>("");
+  const [jobFilter, setJobFilter] = useState<string>(jobIdFromUrl || "");
   const [recruiterFilter, setRecruiterFilter] = useState<string>("");
 
   // Get user data from auth state to check isPrimary status
@@ -43,6 +48,13 @@ export default function RecruiterSubmissionsPage() {
     isError,
     error,
   } = useGetRecruiterSubmissionsQuery();
+
+  // Effect to handle URL parameters (job filter from URL)
+  useEffect(() => {
+    if (jobIdFromUrl) {
+      setJobFilter(jobIdFromUrl);
+    }
+  }, [jobIdFromUrl]);
 
   const handleViewResume = (resumeId: string) => {
     setSelectedResumeId(resumeId);
@@ -61,47 +73,52 @@ export default function RecruiterSubmissionsPage() {
 
   // Get unique job IDs and titles from resumes
   const uniqueJobs = resumes
-    ? [...new Set(resumes.map((resume) => resume.jobId))]
-        .map(jobId => {
-          const resume = resumes.find(r => r.jobId === jobId);
-          return {
-            id: jobId.toString(),
-            title: resume?.jobTitle || "Unknown Job"
-          };
-        })
+    ? [...new Set(resumes.map((resume) => resume.jobId))].map((jobId) => {
+        const resume = resumes.find((r) => r.jobId === jobId);
+        return {
+          id: jobId.toString(),
+          title: resume?.jobTitle || "Unknown Job",
+        };
+      })
     : [];
 
   // Get unique recruiters (only necessary for primary users)
-  const uniqueRecruiters = isPrimary && resumes
-    ? [...new Set(resumes.map((resume) => resume.submittedBy))]
-        .map(recruiterId => {
-          const resume = resumes.find(r => r.submittedBy === recruiterId);
-          return {
-            id: recruiterId ? recruiterId.toString() : '',
-            name: resume?.submittedBy || "Unknown Recruiter"
-          };
-        })
-    : [];
+  const uniqueRecruiters =
+    isPrimary && resumes
+      ? [...new Set(resumes.map((resume) => resume.submittedBy))].map(
+          (recruiterId) => {
+            const resume = resumes.find((r) => r.submittedBy === recruiterId);
+            return {
+              id: recruiterId ? recruiterId.toString() : "",
+              name: resume?.submittedBy || "Unknown Recruiter",
+            };
+          }
+        )
+      : [];
 
   // Filter resumes based on search term, status filter, job filter, and recruiter filter
   const filteredResumes = resumes
     ? resumes.filter((resume) => {
         const matchesSearch =
           searchTerm === "" ||
-          resume.candidateName.toLowerCase().includes(searchTerm.toLowerCase()) ||
+          resume.candidateName
+            .toLowerCase()
+            .includes(searchTerm.toLowerCase()) ||
           resume.jobTitle?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-          resume.qualification.toLowerCase().includes(searchTerm.toLowerCase()) ||
+          resume.qualification
+            .toLowerCase()
+            .includes(searchTerm.toLowerCase()) ||
           resume.email?.toLowerCase().includes(searchTerm.toLowerCase());
 
         const matchesStatus =
           statusFilter === "" || resume.status === statusFilter;
-          
+
         const matchesJob =
           jobFilter === "" || resume.jobId.toString() === jobFilter;
-          
+
         const matchesRecruiter =
-          !isPrimary || 
-          recruiterFilter === "" || 
+          !isPrimary ||
+          recruiterFilter === "" ||
           resume.submittedBy?.toString() === recruiterFilter;
 
         return matchesSearch && matchesStatus && matchesJob && matchesRecruiter;
@@ -110,7 +127,9 @@ export default function RecruiterSubmissionsPage() {
 
   // Stats calculation
   const getStatusCount = (status: ResumeStatus) => {
-    return resumes ? resumes.filter(resume => resume.status === status).length : 0;
+    return resumes
+      ? resumes.filter((resume) => resume.status === status).length
+      : 0;
   };
 
   const StatCard = ({
@@ -126,9 +145,7 @@ export default function RecruiterSubmissionsPage() {
   }) => (
     <div className="bg-white shadow rounded-lg p-4">
       <div className="flex items-center">
-        <div className={`flex-shrink-0 ${bgColor} rounded-md p-2`}>
-          {icon}
-        </div>
+        <div className={`flex-shrink-0 ${bgColor} rounded-md p-2`}>{icon}</div>
         <div className="ml-4">
           <p className="text-sm font-medium text-gray-500">{title}</p>
           <p className="text-lg font-semibold text-gray-900">{count}</p>
@@ -161,7 +178,7 @@ export default function RecruiterSubmissionsPage() {
           <h1 className="text-2xl font-bold mb-6">
             {isPrimary ? "All Team Submissions" : "My Submissions"}
           </h1>
-          
+
           {/* Primary Account Info Banner */}
           {isPrimary && (
             <div className="bg-blue-50 p-4 border-b border-blue-100 mb-6 rounded-lg">
@@ -171,7 +188,8 @@ export default function RecruiterSubmissionsPage() {
                 </div>
                 <div className="ml-3">
                   <p className="text-sm text-blue-700">
-                    As a primary account holder, you can see all submissions from your team members.
+                    As a primary account holder, you can see all submissions
+                    from your team members.
                   </p>
                 </div>
               </div>
@@ -180,70 +198,70 @@ export default function RecruiterSubmissionsPage() {
 
           {/* Stats Section */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-6">
-              {/* Total submissions */}
-              <StatCard
-                icon={<FileText className="h-6 w-6 text-indigo-600" />}
-                bgColor="bg-indigo-100"
-                title="Total Submissions"
-                count={resumes?.length || 0}
-              />
+            {/* Total submissions */}
+            <StatCard
+              icon={<FileText className="h-6 w-6 text-indigo-600" />}
+              bgColor="bg-indigo-100"
+              title="Total Submissions"
+              count={resumes?.length || 0}
+            />
 
-              {/* Submitted */}
-              <StatCard
-                icon={<Send className="h-6 w-6 text-blue-600" />}
-                bgColor="bg-blue-100"
-                title="Submitted"
-                count={getStatusCount(ResumeStatus.SUBMITTED)}
-              />
+            {/* Submitted */}
+            <StatCard
+              icon={<Send className="h-6 w-6 text-blue-600" />}
+              bgColor="bg-blue-100"
+              title="Submitted"
+              count={getStatusCount(ResumeStatus.SUBMITTED)}
+            />
 
-              {/* Reviewed */}
-              <StatCard
-                icon={<Clock className="h-6 w-6 text-purple-600" />}
-                bgColor="bg-purple-100"
-                title="Reviewed"
-                count={getStatusCount(ResumeStatus.REVIEWED)}
-              />
+            {/* Reviewed */}
+            <StatCard
+              icon={<Clock className="h-6 w-6 text-purple-600" />}
+              bgColor="bg-purple-100"
+              title="Reviewed"
+              count={getStatusCount(ResumeStatus.REVIEWED)}
+            />
 
-              {/* Shortlisted */}
-              <StatCard
-                icon={<ThumbsUp className="h-6 w-6 text-indigo-600" />}
-                bgColor="bg-indigo-100"
-                title="Shortlisted"
-                count={getStatusCount(ResumeStatus.SHORTLISTED)}
-              />
+            {/* Shortlisted */}
+            <StatCard
+              icon={<ThumbsUp className="h-6 w-6 text-indigo-600" />}
+              bgColor="bg-indigo-100"
+              title="Shortlisted"
+              count={getStatusCount(ResumeStatus.SHORTLISTED)}
+            />
 
-              {/* On Hold */}
-              <StatCard
-                icon={<PauseCircle className="h-6 w-6 text-orange-600" />}
-                bgColor="bg-orange-100"
-                title="On Hold"
-                count={getStatusCount(ResumeStatus.ONHOLD)}
-              />
+            {/* On Hold */}
+            <StatCard
+              icon={<PauseCircle className="h-6 w-6 text-orange-600" />}
+              bgColor="bg-orange-100"
+              title="On Hold"
+              count={getStatusCount(ResumeStatus.ONHOLD)}
+            />
 
-              {/* Interviewed */}
-              <StatCard
-                icon={<User className="h-6 w-6 text-yellow-600" />}
-                bgColor="bg-yellow-100"
-                title="Interviewed"
-                count={getStatusCount(ResumeStatus.INTERVIEWED)}
-              />
+            {/* Interviewed */}
+            <StatCard
+              icon={<User className="h-6 w-6 text-yellow-600" />}
+              bgColor="bg-yellow-100"
+              title="Interviewed"
+              count={getStatusCount(ResumeStatus.INTERVIEWED)}
+            />
 
-              {/* Hired */}
-              <StatCard
-                icon={<Award className="h-6 w-6 text-green-600" />}
-                bgColor="bg-green-100"
-                title="Hired"
-                count={getStatusCount(ResumeStatus.HIRED)}
-              />
+            {/* Hired */}
+            <StatCard
+              icon={<Award className="h-6 w-6 text-green-600" />}
+              bgColor="bg-green-100"
+              title="Hired"
+              count={getStatusCount(ResumeStatus.HIRED)}
+            />
 
-              {/* Rejected */}
-              <StatCard
-                icon={<User className="h-6 w-6 text-red-600" />}
-                bgColor="bg-red-100"
-                title="Rejected"
-                count={getStatusCount(ResumeStatus.REJECTED)}
-              />
-            </div>
+            {/* Rejected */}
+            <StatCard
+              icon={<User className="h-6 w-6 text-red-600" />}
+              bgColor="bg-red-100"
+              title="Rejected"
+              count={getStatusCount(ResumeStatus.REJECTED)}
+            />
+          </div>
 
           {/* Search and Filter Controls */}
           <div className="bg-white p-4 rounded-lg shadow mb-6">
@@ -332,7 +350,9 @@ export default function RecruiterSubmissionsPage() {
                       <option value="">All Recruiters</option>
                       {uniqueRecruiters.map((recruiter) => (
                         <option key={recruiter.id} value={recruiter.id}>
-                          {recruiter.id?.toString() === user?._id?.toString() ? "You" : recruiter.name?.toString()}
+                          {recruiter.id?.toString() === user?._id?.toString()
+                            ? "You"
+                            : recruiter.name?.toString()}
                         </option>
                       ))}
                     </select>
@@ -340,7 +360,7 @@ export default function RecruiterSubmissionsPage() {
                 </div>
               )}
             </div>
-            
+
             {/* Clear filters button */}
             <div className="flex justify-end">
               <button
@@ -359,7 +379,9 @@ export default function RecruiterSubmissionsPage() {
               {filteredResumes.length === 0 ? (
                 <div className="text-center py-10">
                   <CalendarClock className="mx-auto h-12 w-12 text-gray-400" />
-                  <h2 className="text-xl font-semibold mt-2">No submissions found</h2>
+                  <h2 className="text-xl font-semibold mt-2">
+                    No submissions found
+                  </h2>
                   <p className="text-gray-500 mt-1">
                     {resumes && resumes.length > 0
                       ? "Try adjusting your search filters"
@@ -397,7 +419,10 @@ export default function RecruiterSubmissionsPage() {
                   </thead>
                   <tbody className="bg-white divide-y divide-gray-200">
                     {filteredResumes.map((resume) => (
-                      <tr key={resume._id as string} className="hover:bg-gray-50">
+                      <tr
+                        key={resume._id as string}
+                        className="hover:bg-gray-50"
+                      >
                         <td className="px-6 py-4 whitespace-nowrap">
                           <div className="text-sm font-medium text-gray-900">
                             {resume.candidateName}
@@ -417,14 +442,15 @@ export default function RecruiterSubmissionsPage() {
                         {/* Submitted By column only for primary users */}
                         {isPrimary && (
                           <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                            {resume.submittedBy?.toString() === user?._id?.toString() 
-                              ? 'You' 
-                              : resume.submittedByName || 'Team Member'}
+                            {resume.submittedBy?.toString() ===
+                            user?._id?.toString()
+                              ? "You"
+                              : resume.submittedByName || "Team Member"}
                           </td>
                         )}
                         <td className="px-6 py-4 whitespace-nowrap">
                           <ResumeStatusBadge status={resume.status} />
-                          
+
                           {/* Show timestamp for the latest status change */}
                           {resume.status === "HIRED" && resume.hiredAt && (
                             <div className="text-xs text-gray-500 mt-1">
@@ -432,18 +458,24 @@ export default function RecruiterSubmissionsPage() {
                               {new Date(resume.hiredAt).toLocaleDateString()}
                             </div>
                           )}
-                          {resume.status === "INTERVIEWED" && resume.interviewedAt && (
-                            <div className="text-xs text-gray-500 mt-1">
-                              <Clock className="inline-block h-3 w-3 mr-1" />
-                              {new Date(resume.interviewedAt).toLocaleDateString()}
-                            </div>
-                          )}
-                          {resume.status === "REJECTED" && resume.rejectedAt && (
-                            <div className="text-xs text-gray-500 mt-1">
-                              <Clock className="inline-block h-3 w-3 mr-1" />
-                              {new Date(resume.rejectedAt).toLocaleDateString()}
-                            </div>
-                          )}
+                          {resume.status === "INTERVIEWED" &&
+                            resume.interviewedAt && (
+                              <div className="text-xs text-gray-500 mt-1">
+                                <Clock className="inline-block h-3 w-3 mr-1" />
+                                {new Date(
+                                  resume.interviewedAt
+                                ).toLocaleDateString()}
+                              </div>
+                            )}
+                          {resume.status === "REJECTED" &&
+                            resume.rejectedAt && (
+                              <div className="text-xs text-gray-500 mt-1">
+                                <Clock className="inline-block h-3 w-3 mr-1" />
+                                {new Date(
+                                  resume.rejectedAt
+                                ).toLocaleDateString()}
+                              </div>
+                            )}
                         </td>
                         <td className="px-6 py-4 whitespace-nowrap">
                           <div className="text-xs text-gray-700">
@@ -461,12 +493,20 @@ export default function RecruiterSubmissionsPage() {
                           </div>
                         </td>
                         <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                          <div>Updated: {new Date(resume.updatedAt).toLocaleDateString()}</div>
-                          <div className="text-xs">Created: {new Date(resume.createdAt).toLocaleDateString()}</div>
+                          <div>
+                            Updated:{" "}
+                            {new Date(resume.updatedAt).toLocaleDateString()}
+                          </div>
+                          <div className="text-xs">
+                            Created:{" "}
+                            {new Date(resume.createdAt).toLocaleDateString()}
+                          </div>
                         </td>
                         <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
                           <button
-                            onClick={() => handleViewResume(resume._id as string)}
+                            onClick={() =>
+                              handleViewResume(resume._id as string)
+                            }
                             className="text-indigo-600 hover:text-indigo-900 bg-indigo-50 px-3 py-1 rounded-md"
                           >
                             View Details
