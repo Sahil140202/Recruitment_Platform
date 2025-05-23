@@ -28,7 +28,7 @@ export const resumesApi = createApi({
       providesTags: (result) => {
         // Check if result is an array or an object with resumes property
         const resumes = Array.isArray(result) ? result : result?.resumes || [];
-        
+                
         return [
           ...resumes.map(({ _id }) => ({ type: 'Resume' as const, id: _id as string })),
           { type: 'Resume', id: 'LIST' },
@@ -77,6 +77,7 @@ export const resumesApi = createApi({
       }),
       invalidatesTags: (_result, _error, { id }) => [
         { type: 'Resume', id },
+        { type: 'Resume', id: 'LIST' },
         { type: 'Resume', id: 'RECRUITER_SUBMISSIONS' }
       ],
     }),

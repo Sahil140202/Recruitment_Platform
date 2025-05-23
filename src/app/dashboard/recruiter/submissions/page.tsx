@@ -18,6 +18,10 @@ import {
   User,
   Award,
   FileQuestion,
+  MessageCircle,
+  UserCheck,
+  HandHeart,
+  XCircle,
 } from "lucide-react";
 import ErrorAlert from "../../../../components/ui/ErrorAlert";
 import ProtectedLayout from "../../../../components/layout/ProtectedLayout";
@@ -197,7 +201,7 @@ export default function RecruiterSubmissionsPage() {
           )}
 
           {/* Stats Section */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-6 gap-4 mb-6">
             {/* Total submissions */}
             <StatCard
               icon={<FileText className="h-6 w-6 text-indigo-600" />}
@@ -224,8 +228,8 @@ export default function RecruiterSubmissionsPage() {
 
             {/* Shortlisted */}
             <StatCard
-              icon={<ThumbsUp className="h-6 w-6 text-indigo-600" />}
-              bgColor="bg-indigo-100"
+              icon={<ThumbsUp className="h-6 w-6 text-green-600" />}
+              bgColor="bg-green-100"
               title="Shortlisted"
               count={getStatusCount(ResumeStatus.SHORTLISTED)}
             />
@@ -238,12 +242,44 @@ export default function RecruiterSubmissionsPage() {
               count={getStatusCount(ResumeStatus.ONHOLD)}
             />
 
+            {/* Interview in Process */}
+            <StatCard
+              icon={<MessageCircle className="h-6 w-6 text-yellow-600" />}
+              bgColor="bg-yellow-100"
+              title="Interview in Process"
+              count={getStatusCount(ResumeStatus.INTERVIEW_IN_PROCESS)}
+            />
+
             {/* Interviewed */}
             <StatCard
-              icon={<User className="h-6 w-6 text-yellow-600" />}
-              bgColor="bg-yellow-100"
+              icon={<User className="h-6 w-6 text-purple-600" />}
+              bgColor="bg-purple-100"
               title="Interviewed"
               count={getStatusCount(ResumeStatus.INTERVIEWED)}
+            />
+
+            {/* Selected in Final Interview */}
+            <StatCard
+              icon={<UserCheck className="h-6 w-6 text-teal-600" />}
+              bgColor="bg-teal-100"
+              title="Selected in Final"
+              count={getStatusCount(ResumeStatus.SELECTED_IN_FINAL_INTERVIEW)}
+            />
+
+            {/* Offered */}
+            <StatCard
+              icon={<HandHeart className="h-6 w-6 text-cyan-600" />}
+              bgColor="bg-cyan-100"
+              title="Offered"
+              count={getStatusCount(ResumeStatus.OFFERED)}
+            />
+
+            {/* Offer Declined */}
+            <StatCard
+              icon={<XCircle className="h-6 w-6 text-rose-600" />}
+              bgColor="bg-rose-100"
+              title="Offer Declined"
+              count={getStatusCount(ResumeStatus.OFFER_DECLINED)}
             />
 
             {/* Hired */}
@@ -256,7 +292,7 @@ export default function RecruiterSubmissionsPage() {
 
             {/* Rejected */}
             <StatCard
-              icon={<User className="h-6 w-6 text-red-600" />}
+              icon={<XCircle className="h-6 w-6 text-red-600" />}
               bgColor="bg-red-100"
               title="Rejected"
               count={getStatusCount(ResumeStatus.REJECTED)}
@@ -302,7 +338,15 @@ export default function RecruiterSubmissionsPage() {
                     <option value="REVIEWED">Reviewed</option>
                     <option value="SHORTLISTED">Shortlisted</option>
                     <option value="ONHOLD">On Hold</option>
+                    <option value="INTERVIEW_IN_PROCESS">
+                      Interview in Process
+                    </option>
                     <option value="INTERVIEWED">Interviewed</option>
+                    <option value="SELECTED_IN_FINAL_INTERVIEW">
+                      Selected in Final Interview
+                    </option>
+                    <option value="OFFERED">Offered</option>
+                    <option value="OFFER_DECLINED">Offer Declined</option>
                     <option value="HIRED">Hired</option>
                     <option value="REJECTED">Rejected</option>
                   </select>
@@ -473,6 +517,39 @@ export default function RecruiterSubmissionsPage() {
                                 <Clock className="inline-block h-3 w-3 mr-1" />
                                 {new Date(
                                   resume.rejectedAt
+                                ).toLocaleDateString()}
+                              </div>
+                            )}
+                          {resume.status === "OFFERED" && resume.offeredAt && (
+                            <div className="text-xs text-gray-500 mt-1">
+                              <Clock className="inline-block h-3 w-3 mr-1" />
+                              {new Date(resume.offeredAt).toLocaleDateString()}
+                            </div>
+                          )}
+                          {resume.status === "OFFER_DECLINED" &&
+                            resume.offerDeclinedAt && (
+                              <div className="text-xs text-gray-500 mt-1">
+                                <Clock className="inline-block h-3 w-3 mr-1" />
+                                {new Date(
+                                  resume.offerDeclinedAt
+                                ).toLocaleDateString()}
+                              </div>
+                            )}
+                          {resume.status === "SELECTED_IN_FINAL_INTERVIEW" &&
+                            resume.selectedInFinalInterviewAt && (
+                              <div className="text-xs text-gray-500 mt-1">
+                                <Clock className="inline-block h-3 w-3 mr-1" />
+                                {new Date(
+                                  resume.selectedInFinalInterviewAt
+                                ).toLocaleDateString()}
+                              </div>
+                            )}
+                          {resume.status === "INTERVIEW_IN_PROCESS" &&
+                            resume.interviewInProcessAt && (
+                              <div className="text-xs text-gray-500 mt-1">
+                                <Clock className="inline-block h-3 w-3 mr-1" />
+                                {new Date(
+                                  resume.interviewInProcessAt
                                 ).toLocaleDateString()}
                               </div>
                             )}

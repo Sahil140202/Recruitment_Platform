@@ -1,4 +1,3 @@
-//dashboard/company/jobs/[id]/page.tsx
 "use client";
 
 import { useState } from "react";
@@ -34,16 +33,65 @@ export default function ViewJobPage({ params }: { params: { id: string } }) {
     return status.charAt(0) + status.slice(1).toLowerCase();
   };
 
-  // Handle job status update
+  // Handle job status update with improved error handling
   const handleStatusChange = async (status: JobStatus) => {
     try {
-      await updateJobStatus({ id: params.id, status }).unwrap();
+      console.log("Attempting to update job status:", {
+        id: params.id,
+        status,
+      });
+
+      const result = await updateJobStatus({
+        id: params.id,
+        status,
+      }).unwrap();
+
+      console.log("Update successful:", result);
       toast.success(`Job status updated to ${formatStatus(status)}`);
       setIsStatusMenuOpen(false);
       refetch();
-    } catch (error) {
-      toast.error("Failed to update job status");
-      console.error("Error updating job status:", error);
+    } catch (error: any) {
+      console.error("Full error object:", error);
+      console.error("Error details:", {
+        message: error?.message,
+        status: error?.status,
+        data: error?.data,
+        originalStatus: error?.originalStatus,
+      });
+
+      // More specific error handling
+      let errorMessage = "Failed to update job status";
+
+      if (error?.data?.message) {
+        errorMessage = error.data.message;
+      } else if (error?.message) {
+        errorMessage = error.message;
+      } else if (error?.status) {
+        switch (error.status) {
+          case 400:
+            errorMessage = "Invalid request - please check the job status";
+            break;
+          case 401:
+            errorMessage = "Unauthorized - please log in again";
+            break;
+          case 403:
+            errorMessage = "You don't have permission to update this job";
+            break;
+          case 404:
+            errorMessage = "Job not found";
+            break;
+          case 422:
+            errorMessage = "Invalid status value provided";
+            break;
+          case 500:
+            errorMessage = "Server error - please try again later";
+            break;
+          default:
+            errorMessage = `Request failed with status ${error.status}`;
+        }
+      }
+
+      toast.error(errorMessage);
     }
   };
 
@@ -82,7 +130,9 @@ export default function ViewJobPage({ params }: { params: { id: string } }) {
                       <button
                         onClick={() => setIsStatusMenuOpen(!isStatusMenuOpen)}
                         className={`inline-flex items-center px-3 py-1.5 rounded-full text-sm font-medium ${
-                          statusColors[job.status]
+                          statusColors[
+                            job.status as keyof typeof statusColors
+                          ] || statusColors.DRAFT
                         }`}
                         disabled={isUpdating}
                       >
@@ -120,8 +170,13 @@ export default function ViewJobPage({ params }: { params: { id: string } }) {
                                 onClick={() =>
                                   handleStatusChange(status as JobStatus)
                                 }
-                                className="block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
+                                className={`block w-full text-left px-4 py-2 text-sm hover:bg-gray-100 ${
+                                  job.status === status
+                                    ? "text-indigo-600 bg-indigo-50"
+                                    : "text-gray-700"
+                                }`}
                                 role="menuitem"
+                                disabled={isUpdating}
                               >
                                 {formatStatus(status)}
                               </button>
@@ -151,9 +206,7 @@ export default function ViewJobPage({ params }: { params: { id: string } }) {
                       Screening Questions
                     </button>
                     <button
-                      onClick={() =>
-                        router.push(`${params.id}/resumes`)
-                      }
+                      onClick={() => router.push(`${params.id}/resumes`)}
                       className="px-4 py-2 bg-green-600 text-white rounded-md hover:bg-green-700"
                     >
                       View Resumes

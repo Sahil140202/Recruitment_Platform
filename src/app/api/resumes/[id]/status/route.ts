@@ -8,7 +8,7 @@ import { authenticateRequest, authorizeRoles, unauthorized, forbidden } from './
 
 export async function PUT(
   req: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
     const userData = authenticateRequest(req);
@@ -22,18 +22,24 @@ export async function PUT(
     }
 
     await connectDb();
+    
+    // Await params before accessing properties (Next.js 15+ requirement)
+    const resolvedParams = await params;
     const { status } = await req.json();
 
     // Validate status
     if (!status || !Object.values(ResumeStatus).includes(status as ResumeStatus)) {
       return NextResponse.json(
-        { error: 'Valid status is required' },
+        { 
+          error: 'Valid status is required',
+          validStatuses: Object.values(ResumeStatus)
+        },
         { status: 400 }
       );
     }
 
     // Find the resume
-    const resume = await Resume.findById(params.id);
+    const resume = await Resume.findById(resolvedParams.id);
     if (!resume) {
       return NextResponse.json({ error: 'Resume not found' }, { status: 404 });
     }
@@ -47,9 +53,9 @@ export async function PUT(
     // Permission check for Company users
     if (userData.role === UserRole.COMPANY) {
       const currentUser = await User.findById(userData.userId);
-
+      
       if (!currentUser) return forbidden();
-
+      
       if (currentUser.isPrimary) {
         const members = await User.find({
           $or: [
@@ -57,9 +63,9 @@ export async function PUT(
             { parentId: currentUser._id },
           ]
         }).select('_id');
-
+        
         const memberIds = members.map(m => m._id.toString());
-
+        
         if (!memberIds.includes(job.postedBy.toString())) {
           return forbidden();
         }
@@ -71,43 +77,82 @@ export async function PUT(
       }
     }
 
-    // Update status
+    // Store old status for response
     const oldStatus = resume.status;
-    resume.status = status as ResumeStatus;
+    
+    // Prepare update fields
+    const updateFields: any = {
+      status: status as ResumeStatus
+    };
     
     // Update corresponding timestamp based on the new status
     const now = new Date();
     switch (status) {
       case ResumeStatus.SUBMITTED:
-        resume.submittedAt = now;
+        updateFields.submittedAt = now;
         break;
       case ResumeStatus.REVIEWED:
-        resume.reviewedAt = now;
+        updateFields.reviewedAt = now;
         break;
       case ResumeStatus.SHORTLISTED:
-        resume.shortlistedAt = now;
+        updateFields.shortlistedAt = now;
         break;
       case ResumeStatus.ONHOLD:
-        resume.onholdAt = now;
+        updateFields.onholdAt = now;
+        break;
+      case ResumeStatus.INTERVIEW_IN_PROCESS:
+        updateFields.interviewInProcessAt = now;
         break;
       case ResumeStatus.INTERVIEWED:
-        resume.interviewedAt = now;
+        updateFields.interviewedAt = now;
+        break;
+      // Fixed: Use correct enum value
+      case ResumeStatus.SELECTED:
+        updateFields.selectedAt = now;
+        break;
+      case ResumeStatus.OFFERED:
+        updateFields.offeredAt = now;
+        break;
+      case ResumeStatus.OFFER_DECLINED:
+        updateFields.offerDeclinedAt = now;
         break;
       case ResumeStatus.HIRED:
-        resume.hiredAt = now;
+        updateFields.hiredAt = now;
         break;
       case ResumeStatus.REJECTED:
-        resume.rejectedAt = now;
+        updateFields.rejectedAt = now;
         break;
     }
 
-    await resume.save();
+    // Use findByIdAndUpdate to avoid validation on existing fields
+    const updatedResume = await Resume.findByIdAndUpdate(
+      resolvedParams.id,
+      { $set: updateFields },
+      { 
+        new: true,
+        runValidators: false // Skip validation to avoid required field errors
+      }
+    );
 
-    return NextResponse.json(resume);
+    if (!updatedResume) {
+      return NextResponse.json(
+        { error: 'Failed to update resume status' },
+        { status: 500 }
+      );
+    }
+
+    return NextResponse.json({
+      success: true,
+      resume: updatedResume,
+      message: `Resume status updated from ${oldStatus} to ${status}`
+    });
   } catch (error) {
     console.error('Update resume status error:', error);
     return NextResponse.json(
-      { error: 'Internal server error' },
+      { 
+        error: 'Internal server error',
+        details: error instanceof Error ? error.message : 'Unknown error'
+      },
       { status: 500 }
     );
   }

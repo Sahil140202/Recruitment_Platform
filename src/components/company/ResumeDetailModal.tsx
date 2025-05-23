@@ -121,6 +121,30 @@ const ResumeDetailModal: React.FC<ResumeDetailModalProps> = ({
     return `Question`;
   };
 
+  // Format status options for dropdown
+  const getStatusOptions = () => {
+    const options = [
+      { value: ResumeStatus.SUBMITTED, label: "Submitted" },
+      { value: ResumeStatus.REVIEWED, label: "Reviewed" },
+      { value: ResumeStatus.SHORTLISTED, label: "Shortlisted" },
+      { value: ResumeStatus.ONHOLD, label: "On Hold" },
+      {
+        value: ResumeStatus.INTERVIEW_IN_PROCESS,
+        label: "Interview in Process",
+      },
+      { value: ResumeStatus.INTERVIEWED, label: "Interviewed" },
+      {
+        value: ResumeStatus.SELECTED_IN_FINAL_INTERVIEW,
+        label: "Selected in Final Interview",
+      },
+      { value: ResumeStatus.OFFERED, label: "Offered" },
+      { value: ResumeStatus.OFFER_DECLINED, label: "Offer Declined" },
+      { value: ResumeStatus.HIRED, label: "Hired" },
+      { value: ResumeStatus.REJECTED, label: "Rejected" },
+    ];
+    return options;
+  };
+
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
       <div className="bg-white p-6 rounded-lg shadow-xl max-w-5xl w-full max-h-[90vh] overflow-auto">
@@ -193,6 +217,38 @@ const ResumeDetailModal: React.FC<ResumeDetailModalProps> = ({
                 Career Information
               </h3>
               <dl className="grid grid-cols-1 gap-x-4 gap-y-2 sm:grid-cols-2">
+                <div className="sm:col-span-1">
+                  <dt className="text-sm font-medium text-gray-500">
+                    Current Company
+                  </dt>
+                  <dd className="mt-1 text-sm text-gray-900">
+                    {resume.currentCompany}
+                  </dd>
+                </div>
+                <div className="sm:col-span-1">
+                  <dt className="text-sm font-medium text-gray-500">
+                    Current Designation
+                  </dt>
+                  <dd className="mt-1 text-sm text-gray-900">
+                    {resume.currentDesignation}
+                  </dd>
+                </div>
+                <div className="sm:col-span-1">
+                  <dt className="text-sm font-medium text-gray-500">
+                    Total Experience
+                  </dt>
+                  <dd className="mt-1 text-sm text-gray-900">
+                    {resume.totalExperience}
+                  </dd>
+                </div>
+                <div className="sm:col-span-1">
+                  <dt className="text-sm font-medium text-gray-500">
+                    Relevant Experience
+                  </dt>
+                  <dd className="mt-1 text-sm text-gray-900">
+                    {resume.relevantExperience}
+                  </dd>
+                </div>
                 <div className="sm:col-span-1">
                   <dt className="text-sm font-medium text-gray-500">
                     Current CTC
@@ -314,14 +370,15 @@ const ResumeDetailModal: React.FC<ResumeDetailModalProps> = ({
                 <select
                   onChange={handleStatusChange}
                   defaultValue=""
-                  className="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md"
+                  disabled={isUpdating}
+                  className="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md disabled:bg-gray-100 disabled:cursor-not-allowed"
                 >
                   <option value="" disabled>
-                    Select a new status
+                    {isUpdating ? "Updating..." : "Select a new status"}
                   </option>
-                  {Object.values(ResumeStatus).map((status) => (
-                    <option key={status} value={status}>
-                      {status.charAt(0) + status.slice(1).toLowerCase()}
+                  {getStatusOptions().map((option) => (
+                    <option key={option.value} value={option.value}>
+                      {option.label}
                     </option>
                   ))}
                 </select>

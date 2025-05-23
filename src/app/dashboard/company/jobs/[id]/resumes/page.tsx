@@ -3,11 +3,20 @@
 
 import { useState } from "react";
 import { useRouter, useParams } from "next/navigation";
-import { useGetResumesByJobIdQuery } from "../../../../../store/services/resumesApi";
+import {
+  useGetResumesByJobIdQuery,
+  useUpdateResumeStatusMutation,
+} from "../../../../../store/services/resumesApi";
 import { ResumeStatus } from "../../../../../../constants/resumeStatus";
 import ResumeStatusBadge from "../../../../../../components/company/ResumeStatusBadge";
 import ResumeDetailModal from "../../../../../../components/company/ResumeDetailModal";
-import { Loader2, ArrowLeft, Edit, FileQuestion } from "lucide-react";
+import {
+  Loader2,
+  ArrowLeft,
+  Edit,
+  FileQuestion,
+  ChevronDown,
+} from "lucide-react";
 import ErrorAlert from "../../../../../../components/ui/ErrorAlert";
 import ProtectedLayout from "../../../../../../components/layout/ProtectedLayout";
 import DashboardLayout from "../../../../../../components/layout/DashboardLayout";
@@ -15,8 +24,11 @@ import DashboardLayout from "../../../../../../components/layout/DashboardLayout
 export default function JobResumesPage() {
   const router = useRouter();
   const params = useParams();
-  const jobId = params.id as string; // Make sure this matches your URL parameter
+  const jobId = params.id as string;
   const [selectedResumeId, setSelectedResumeId] = useState<string | null>(null);
+  const [statusDropdownOpen, setStatusDropdownOpen] = useState<string | null>(
+    null
+  );
 
   const {
     data: resumesData,
@@ -24,6 +36,9 @@ export default function JobResumesPage() {
     isError,
     error,
   } = useGetResumesByJobIdQuery(jobId);
+
+  const [updateResumeStatus, { isLoading: isUpdatingStatus }] =
+    useUpdateResumeStatusMutation();
 
   // Explicitly type the resumesData to match the expected API response
   type ResumesResponse =
@@ -50,6 +65,66 @@ export default function JobResumesPage() {
   const handleCloseModal = () => {
     setSelectedResumeId(null);
   };
+
+  const handleStatusUpdate = async (
+    resumeId: string,
+    newStatus: ResumeStatus
+  ) => {
+    try {
+      await updateResumeStatus({ id: resumeId, status: newStatus }).unwrap();
+      setStatusDropdownOpen(null);
+    } catch (error) {
+      console.error("Failed to update status:", error);
+      // You might want to show a toast notification here
+    }
+  };
+
+  const toggleStatusDropdown = (resumeId: string) => {
+    setStatusDropdownOpen(statusDropdownOpen === resumeId ? null : resumeId);
+  };
+
+  // Status options for dropdown
+  const statusOptions = [
+    {
+      value: ResumeStatus.SUBMITTED,
+      label: "Submitted",
+      color: "text-blue-600",
+    },
+    {
+      value: ResumeStatus.REVIEWED,
+      label: "Reviewed",
+      color: "text-indigo-600",
+    },
+    {
+      value: ResumeStatus.SHORTLISTED,
+      label: "Shortlisted",
+      color: "text-green-600",
+    },
+    { value: ResumeStatus.ONHOLD, label: "On Hold", color: "text-yellow-600" },
+    {
+      value: ResumeStatus.INTERVIEW_IN_PROCESS,
+      label: "Interview in Process",
+      color: "text-orange-600",
+    },
+    {
+      value: ResumeStatus.INTERVIEWED,
+      label: "Interviewed",
+      color: "text-purple-600",
+    },
+    {
+      value: ResumeStatus.SELECTED_IN_FINAL_INTERVIEW,
+      label: "Selected in Final Interview",
+      color: "text-teal-600",
+    },
+    { value: ResumeStatus.OFFERED, label: "Offered", color: "text-cyan-600" },
+    {
+      value: ResumeStatus.OFFER_DECLINED,
+      label: "Offer Declined",
+      color: "text-rose-600",
+    },
+    { value: ResumeStatus.HIRED, label: "Hired", color: "text-emerald-600" },
+    { value: ResumeStatus.REJECTED, label: "Rejected", color: "text-red-600" },
+  ];
 
   if (isLoading) {
     return (
@@ -202,9 +277,51 @@ export default function JobResumesPage() {
                         {resume.submitterName || "Unknown Recruiter"}
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap">
-                        <ResumeStatusBadge
-                          status={resume.status as ResumeStatus}
-                        />
+                        <div className="relative">
+                          <button
+                            onClick={() =>
+                              toggleStatusDropdown(resume._id as string)
+                            }
+                            className="inline-flex items-center space-x-1 hover:bg-gray-100 rounded-md p-1"
+                            disabled={isUpdatingStatus}
+                          >
+                            <ResumeStatusBadge
+                              status={resume.status as ResumeStatus}
+                            />
+                            <ChevronDown className="h-3 w-3 text-gray-400" />
+                          </button>
+
+                          {statusDropdownOpen === resume._id && (
+                            <div className="absolute top-full left-0 z-10 mt-1 w-48 bg-white border border-gray-200 rounded-md shadow-lg">
+                              <div className="py-1 max-h-64 overflow-y-auto">
+                                {statusOptions.map((option) => (
+                                  <button
+                                    key={option.value}
+                                    onClick={() =>
+                                      handleStatusUpdate(
+                                        resume._id as string,
+                                        option.value
+                                      )
+                                    }
+                                    className={`w-full text-left px-4 py-2 text-sm hover:bg-gray-100 ${
+                                      resume.status === option.value
+                                        ? "bg-gray-50 font-medium"
+                                        : ""
+                                    } ${option.color}`}
+                                    disabled={isUpdatingStatus}
+                                  >
+                                    {option.label}
+                                    {resume.status === option.value && (
+                                      <span className="ml-2 text-gray-400">
+                                        ✓
+                                      </span>
+                                    )}
+                                  </button>
+                                ))}
+                              </div>
+                            </div>
+                          )}
+                        </div>
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                         {new Date(resume.createdAt).toLocaleDateString()}

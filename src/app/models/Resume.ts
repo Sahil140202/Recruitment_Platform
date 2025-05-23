@@ -6,7 +6,11 @@ export enum ResumeStatus {
   REVIEWED = 'REVIEWED',
   SHORTLISTED = 'SHORTLISTED',
   ONHOLD = 'ONHOLD',
+  INTERVIEW_IN_PROCESS = 'INTERVIEW_IN_PROCESS',
   INTERVIEWED = 'INTERVIEWED',
+  SELECTED_IN_FINAL_INTERVIEW = 'SELECTED_IN_FINAL_INTERVIEW',
+  OFFERED = 'OFFERED',
+  OFFER_DECLINED = 'OFFER_DECLINED',
   HIRED = 'HIRED',
   REJECTED = 'REJECTED'
 }
@@ -32,16 +36,20 @@ export interface IResume extends Document {
   status: ResumeStatus;
   resumeFile: string;
   submittedByName?: string;
-     
+        
   // Status timestamps
   submittedAt: Date;
   reviewedAt: Date | null;
   shortlistedAt: Date | null;
   onholdAt: Date | null;
+  interviewInProcessAt: Date | null;
   interviewedAt: Date | null;
+  selectedInFinalInterviewAt: Date | null;
+  offeredAt: Date | null;
+  offerDeclinedAt: Date | null;
   hiredAt: Date | null;
   rejectedAt: Date | null;
-     
+        
   screeningAnswers: {
     questionId: mongoose.Types.ObjectId;
     answer: string;
@@ -89,16 +97,20 @@ const ResumeSchema = new Schema<IResume>(
        default: ResumeStatus.SUBMITTED
      },
     resumeFile: { type: String, required: true },
-         
+              
     // Status timestamps
     submittedAt: { type: Date, default: Date.now },
     reviewedAt: { type: Date, default: null },
     shortlistedAt: { type: Date, default: null },
     onholdAt: { type: Date, default: null },
+    interviewInProcessAt: { type: Date, default: null },
     interviewedAt: { type: Date, default: null },
+    selectedInFinalInterviewAt: { type: Date, default: null },
+    offeredAt: { type: Date, default: null },
+    offerDeclinedAt: { type: Date, default: null },
     hiredAt: { type: Date, default: null },
     rejectedAt: { type: Date, default: null },
-         
+              
     screeningAnswers: [{
       questionId: {
          type: mongoose.Schema.Types.ObjectId,
