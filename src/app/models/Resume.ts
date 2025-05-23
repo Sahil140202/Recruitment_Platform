@@ -20,6 +20,10 @@ export interface IResume extends Document {
   alternativePhone?: string;
   country: string;
   location: string;
+  currentCompany: string;
+  currentDesignation: string;
+  totalExperience: string;
+  relevantExperience: string;
   currentCTC: string;
   expectedCTC: string;
   noticePeriod: string;
@@ -28,7 +32,7 @@ export interface IResume extends Document {
   status: ResumeStatus;
   resumeFile: string;
   submittedByName?: string;
-  
+     
   // Status timestamps
   submittedAt: Date;
   reviewedAt: Date | null;
@@ -37,7 +41,7 @@ export interface IResume extends Document {
   interviewedAt: Date | null;
   hiredAt: Date | null;
   rejectedAt: Date | null;
-  
+     
   screeningAnswers: {
     questionId: mongoose.Types.ObjectId;
     answer: string;
@@ -70,18 +74,22 @@ const ResumeSchema = new Schema<IResume>(
     alternativePhone: { type: String },
     country: { type: String, required: true },
     location: { type: String, required: true },
+    currentCompany: { type: String, required: true },
+    currentDesignation: { type: String, required: true },
+    totalExperience: { type: String, required: true },
+    relevantExperience: { type: String, required: true },
     currentCTC: { type: String, required: true },
     expectedCTC: { type: String, required: true },
     noticePeriod: { type: String, required: true },
     qualification: { type: String, required: true },
     remarks: { type: String },
-    status: { 
-      type: String, 
-      enum: Object.values(ResumeStatus), 
-      default: ResumeStatus.SUBMITTED 
-    },
+    status: {
+       type: String,
+       enum: Object.values(ResumeStatus),
+       default: ResumeStatus.SUBMITTED
+     },
     resumeFile: { type: String, required: true },
-    
+         
     // Status timestamps
     submittedAt: { type: Date, default: Date.now },
     reviewedAt: { type: Date, default: null },
@@ -90,10 +98,10 @@ const ResumeSchema = new Schema<IResume>(
     interviewedAt: { type: Date, default: null },
     hiredAt: { type: Date, default: null },
     rejectedAt: { type: Date, default: null },
-    
+         
     screeningAnswers: [{
-      questionId: { 
-        type: mongoose.Schema.Types.ObjectId,
+      questionId: {
+         type: mongoose.Schema.Types.ObjectId,
         ref: 'ScreeningQuestion',
         required: true
       },

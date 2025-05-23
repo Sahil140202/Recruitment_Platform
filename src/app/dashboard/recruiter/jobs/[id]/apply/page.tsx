@@ -25,6 +25,10 @@ export default function ApplyForJobPage({
   const [alternativePhone, setAlternativePhone] = useState("");
   const [country, setCountry] = useState("");
   const [location, setLocation] = useState("");
+  const [currentCompany, setCurrentCompany] = useState("");
+  const [currentDesignation, setCurrentDesignation] = useState("");
+  const [totalExperience, setTotalExperience] = useState("");
+  const [relevantExperience, setRelevantExperience] = useState("");
   const [currentCTC, setCurrentCTC] = useState("");
   const [expectedCTC, setExpectedCTC] = useState("");
   const [noticePeriod, setNoticePeriod] = useState("");
@@ -71,6 +75,10 @@ export default function ApplyForJobPage({
       formData.append("alternativePhone", alternativePhone);
       formData.append("country", country);
       formData.append("location", location);
+      formData.append("currentCompany", currentCompany);
+      formData.append("currentDesignation", currentDesignation);
+      formData.append("totalExperience", totalExperience);
+      formData.append("relevantExperience", relevantExperience);
       formData.append("currentCTC", currentCTC);
       formData.append("expectedCTC", expectedCTC);
       formData.append("noticePeriod", noticePeriod);
@@ -102,6 +110,10 @@ export default function ApplyForJobPage({
       setAlternativePhone("");
       setCountry("");
       setLocation("");
+      setCurrentCompany("");
+      setCurrentDesignation("");
+      setTotalExperience("");
+      setRelevantExperience("");
       setCurrentCTC("");
       setExpectedCTC("");
       setNoticePeriod("");
@@ -298,6 +310,91 @@ export default function ApplyForJobPage({
                       <h4 className="text-md font-medium text-gray-900 mb-4">
                         Professional Information
                       </h4>
+
+                      {/* Current Company */}
+                      <div className="mb-4">
+                        <label
+                          htmlFor="currentCompany"
+                          className="block text-sm font-medium text-gray-700"
+                        >
+                          Current Company{" "}
+                          <span className="text-red-500">*</span>
+                        </label>
+                        <input
+                          type="text"
+                          id="currentCompany"
+                          className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                          required
+                          value={currentCompany}
+                          onChange={(e) => setCurrentCompany(e.target.value)}
+                        />
+                      </div>
+
+                      {/* Current Designation */}
+                      <div className="mb-4">
+                        <label
+                          htmlFor="currentDesignation"
+                          className="block text-sm font-medium text-gray-700"
+                        >
+                          Current Designation{" "}
+                          <span className="text-red-500">*</span>
+                        </label>
+                        <input
+                          type="text"
+                          id="currentDesignation"
+                          className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                          required
+                          value={currentDesignation}
+                          onChange={(e) =>
+                            setCurrentDesignation(e.target.value)
+                          }
+                        />
+                      </div>
+
+                      {/* Experience Fields */}
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                        {/* Total Experience */}
+                        <div>
+                          <label
+                            htmlFor="totalExperience"
+                            className="block text-sm font-medium text-gray-700"
+                          >
+                            Total Experience{" "}
+                            <span className="text-red-500">*</span>
+                          </label>
+                          <input
+                            type="text"
+                            id="totalExperience"
+                            placeholder="e.g., 5 years"
+                            className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                            required
+                            value={totalExperience}
+                            onChange={(e) => setTotalExperience(e.target.value)}
+                          />
+                        </div>
+
+                        {/* Relevant Experience */}
+                        <div>
+                          <label
+                            htmlFor="relevantExperience"
+                            className="block text-sm font-medium text-gray-700"
+                          >
+                            Relevant Experience{" "}
+                            <span className="text-red-500">*</span>
+                          </label>
+                          <input
+                            type="text"
+                            id="relevantExperience"
+                            placeholder="e.g., 3 years"
+                            className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                            required
+                            value={relevantExperience}
+                            onChange={(e) =>
+                              setRelevantExperience(e.target.value)
+                            }
+                          />
+                        </div>
+                      </div>
 
                       {/* Current and Expected CTC */}
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">

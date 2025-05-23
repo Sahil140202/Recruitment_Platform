@@ -15,7 +15,7 @@ import DashboardLayout from "../../../../../../components/layout/DashboardLayout
 export default function JobResumesPage() {
   const router = useRouter();
   const params = useParams();
-  const jobId = params.id as string;  // Make sure this matches your URL parameter
+  const jobId = params.id as string; // Make sure this matches your URL parameter
   const [selectedResumeId, setSelectedResumeId] = useState<string | null>(null);
 
   const {
@@ -26,7 +26,9 @@ export default function JobResumesPage() {
   } = useGetResumesByJobIdQuery(jobId);
 
   // Explicitly type the resumesData to match the expected API response
-  type ResumesResponse = { resumes: Array<any>; jobPostedBy?: string } | Array<any>;
+  type ResumesResponse =
+    | { resumes: Array<any>; jobPostedBy?: string }
+    | Array<any>;
   const typedResumesData = resumesData as ResumesResponse;
 
   // Handle both data formats - array or object with resumes property
@@ -36,7 +38,6 @@ export default function JobResumesPage() {
   const jobPostedBy = !Array.isArray(typedResumesData)
     ? typedResumesData?.jobPostedBy
     : null;
-  // const jobPostedBy = !Array.isArray(resumesData) ? resumesData?.jobPostedBy : null;
 
   const handleBack = () => {
     router.back();
@@ -100,10 +101,11 @@ export default function JobResumesPage() {
               <ArrowLeft className="mr-2 h-4 w-4" />
               Back to Job
             </button>
-            
+
             {jobPostedBy && (
               <div className="text-sm text-gray-500">
-                Job posted by: <span className="font-medium">{jobPostedBy}</span>
+                Job posted by:{" "}
+                <span className="font-medium">{jobPostedBy}</span>
               </div>
             )}
           </div>
@@ -122,6 +124,12 @@ export default function JobResumesPage() {
                     </th>
                     <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                       Contact Info
+                    </th>
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      Current Role
+                    </th>
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      Experience
                     </th>
                     <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                       CTC
@@ -160,6 +168,23 @@ export default function JobResumesPage() {
                         </div>
                         <div className="text-sm text-gray-500">
                           {resume.phone}
+                        </div>
+                      </td>
+                      <td className="px-6 py-4 whitespace-nowrap">
+                        <div className="text-sm font-medium text-gray-900">
+                          {resume.currentDesignation || "Not specified"}
+                        </div>
+                        <div className="text-sm text-gray-500">
+                          {resume.currentCompany || "Not specified"}
+                        </div>
+                      </td>
+                      <td className="px-6 py-4 whitespace-nowrap">
+                        <div className="text-sm text-gray-900">
+                          Total: {resume.totalExperience || "Not specified"}
+                        </div>
+                        <div className="text-sm text-gray-500">
+                          Relevant:{" "}
+                          {resume.relevantExperience || "Not specified"}
                         </div>
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap">

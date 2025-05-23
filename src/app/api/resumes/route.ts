@@ -28,6 +28,10 @@ export async function POST(req: NextRequest) {
     const alternativePhone = formData.get('alternativePhone') as string;
     const country = formData.get('country') as string;
     const location = formData.get('location') as string;
+    const currentCompany = formData.get('currentCompany') as string;
+    const currentDesignation = formData.get('currentDesignation') as string;
+    const totalExperience = formData.get('totalExperience') as string;
+    const relevantExperience = formData.get('relevantExperience') as string;
     const currentCTC = formData.get('currentCTC') as string;
     const expectedCTC = formData.get('expectedCTC') as string;
     const noticePeriod = formData.get('noticePeriod') as string;
@@ -44,7 +48,9 @@ export async function POST(req: NextRequest) {
     }
 
     // Validate other required fields
-    if (!jobId || !candidateName || !email || !phone || !country || !location || !currentCTC || !expectedCTC || !noticePeriod || !qualification) {
+    if (!jobId || !candidateName || !email || !phone || !country || !location || 
+        !currentCompany || !currentDesignation || !totalExperience || !relevantExperience ||
+        !currentCTC || !expectedCTC || !noticePeriod || !qualification) {
       return NextResponse.json(
         { error: 'All required fields must be provided' },
         { status: 400 }
@@ -97,6 +103,10 @@ export async function POST(req: NextRequest) {
       alternativePhone: alternativePhone || undefined,
       country,
       location,
+      currentCompany,
+      currentDesignation,
+      totalExperience,
+      relevantExperience,
       currentCTC,
       expectedCTC,
       noticePeriod,
