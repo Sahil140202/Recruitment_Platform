@@ -16,6 +16,7 @@ export interface IUser extends Document {
   phone: string;
   role: UserRole;
   isPrimary: boolean;
+  isActive: boolean; // New field for activate/deactivate functionality
   parentId?: mongoose.Types.ObjectId;
   createdAt: Date;
   updatedAt: Date;
@@ -34,6 +35,7 @@ const UserSchema = new Schema<IUser>(
       required: true 
     },
     isPrimary: { type: Boolean, default: true },
+    isActive: { type: Boolean, default: true }, // New field with default true
     parentId: { 
       type: mongoose.Schema.Types.ObjectId, 
       ref: 'User',

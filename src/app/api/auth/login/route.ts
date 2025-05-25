@@ -1,3 +1,4 @@
+// src/app/api/auth/login/route.ts
 import { NextResponse, NextRequest } from 'next/server';
 import connectDb from './../../../lib/db';
 import User from './../../../models/User';
@@ -39,6 +40,15 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    // Check if user account is active
+    if (!user.isActive) {
+      console.log(`Account deactivated for user: ${email}`);
+      return NextResponse.json(
+        { error: 'Your account has been deactivated. Please contact an administrator.' },
+        { status: 403 }
+      );
+    }
+
     // Generate token
     const token = generateToken({
       userId: user._id.toString(),
@@ -52,6 +62,7 @@ export async function POST(req: NextRequest) {
       email: user.email,
       role: user.role,
       isPrimary: user.isPrimary,
+      isActive: user.isActive,
     };
 
     console.log(`User logged in successfully: ${email}`);

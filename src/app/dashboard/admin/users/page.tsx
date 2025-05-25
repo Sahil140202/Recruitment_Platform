@@ -1,45 +1,63 @@
 //src/app/dashboard/admin/users/page.tsx
-'use client';
+"use client";
 
-import { useState, useEffect } from 'react';
-import { useSelector } from 'react-redux';
-import Link from 'next/link';
-import { useRouter, useSearchParams } from 'next/navigation';
-import ProtectedLayout from '../../../../components/layout/ProtectedLayout';
-import DashboardLayout from '../../../../components/layout/DashboardLayout';
-import { RootState } from '../../../store/index';
-import { useGetUsersQuery, useDeleteUserMutation } from '../../../store/services/adminApi';
-import LoadingSpinner from '../../../../components/ui/LoadingSpinner';
-import { UserRole } from '../../../../constants/userRoles';
+import { useState, useEffect } from "react";
+import { useSelector } from "react-redux";
+import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
+import { toast } from "react-hot-toast";
+import ProtectedLayout from "../../../../components/layout/ProtectedLayout";
+import DashboardLayout from "../../../../components/layout/DashboardLayout";
+import { RootState } from "../../../store/index";
+import {
+  useGetUsersQuery,
+  useDeleteUserMutation,
+  useToggleUserStatusMutation,
+} from "../../../store/services/adminApi";
+import LoadingSpinner from "../../../../components/ui/LoadingSpinner";
+import { UserRole } from "../../../../constants/userRoles";
 
 export default function AdminUsersPage() {
   const { user } = useSelector((state: RootState) => state.auth);
   const router = useRouter();
   const searchParams = useSearchParams();
-  
+
   // Get query parameters
-  const roleParam = searchParams.get('role');
-  const isPrimaryParam = searchParams.get('isPrimary');
-  const pageParam = searchParams.get('page');
-  
-  // Set filter state
-  const [filters, setFilters] = useState({
+  const roleParam = searchParams.get("role");
+  const isPrimaryParam = searchParams.get("isPrimary");
+  const isActiveParam = searchParams.get("isActive");
+  const pageParam = searchParams.get("page");
+
+  // Set filter state - default to showing active users
+  const [filters, setFilters] = useState<{
+    role: UserRole | undefined;
+    isPrimary: boolean | undefined;
+    isActive: boolean | undefined;
+    page: number;
+    limit: number;
+  }>({
     role: roleParam as UserRole | undefined,
-    isPrimary: isPrimaryParam ? isPrimaryParam === 'true' : undefined,
+    isPrimary: isPrimaryParam ? isPrimaryParam === "true" : undefined,
+    isActive: isActiveParam ? isActiveParam === "true" : true, // Default to active users
     page: pageParam ? parseInt(pageParam) : 1,
-    limit: 10
+    limit: 10,
   });
 
   // API call to get users with filters
   const { data, isLoading, refetch } = useGetUsersQuery({
     role: filters.role,
     isPrimary: filters.isPrimary,
+    isActive: filters.isActive, // Include isActive in the query
     page: filters.page,
-    limit: filters.limit
+    limit: filters.limit,
   });
 
   // Delete user mutation
   const [deleteUser, { isLoading: isDeleting }] = useDeleteUserMutation();
+
+  // Toggle user status mutation
+  const [toggleUserStatus, { isLoading: isToggling }] =
+    useToggleUserStatusMutation();
 
   // Redirect if not admin
   useEffect(() => {
@@ -51,36 +69,78 @@ export default function AdminUsersPage() {
   // Update URL when filters change
   useEffect(() => {
     const params = new URLSearchParams();
-    if (filters.role) params.set('role', filters.role);
-    if (filters.isPrimary !== undefined) params.set('isPrimary', filters.isPrimary.toString());
-    if (filters.page !== 1) params.set('page', filters.page.toString());
-    
+    if (filters.role) params.set("role", filters.role);
+    if (filters.isPrimary !== undefined)
+      params.set("isPrimary", filters.isPrimary.toString());
+    if (filters.isActive !== undefined)
+      params.set("isActive", filters.isActive.toString());
+    if (filters.page !== 1) params.set("page", filters.page.toString());
+
     const queryString = params.toString();
-    router.push(`/dashboard/admin/users${queryString ? `?${queryString}` : ''}`);
+    router.push(
+      `/dashboard/admin/users${queryString ? `?${queryString}` : ""}`
+    );
   }, [filters, router]);
 
   // Handle filter changes
   const handleRoleFilter = (role?: UserRole) => {
-    setFilters(prev => ({ ...prev, role, page: 1 }));
+    setFilters((prev) => ({ ...prev, role, page: 1 }));
   };
 
   const handlePrimaryFilter = (isPrimary?: boolean) => {
-    setFilters(prev => ({ ...prev, isPrimary, page: 1 }));
+    setFilters((prev) => ({ ...prev, isPrimary, page: 1 }));
+  };
+
+  const handleActiveFilter = (isActive?: boolean) => {
+    setFilters((prev) => ({ ...prev, isActive, page: 1 }));
   };
 
   const handlePageChange = (page: number) => {
-    setFilters(prev => ({ ...prev, page }));
+    setFilters((prev) => ({ ...prev, page }));
   };
 
   // Handle user deletion
   const handleDeleteUser = async (userId: string) => {
-    if (window.confirm('Are you sure you want to delete this user? This action cannot be undone.')) {
+    if (
+      window.confirm(
+        "Are you sure you want to delete this user? This action cannot be undone."
+      )
+    ) {
       try {
         await deleteUser(userId).unwrap();
+        toast.success("User deleted successfully");
         refetch();
       } catch (error) {
-        console.error('Error deleting user:', error);
-        alert('Failed to delete user');
+        console.error("Error deleting user:", error);
+        toast.error("Failed to delete user");
+      }
+    }
+  };
+
+  // Handle user status toggle (activate/deactivate)
+  const handleToggleUserStatus = async (
+    userId: string,
+    currentStatus: boolean,
+    userName: string
+  ) => {
+    const action = currentStatus ? "deactivate" : "activate";
+    const confirmMessage = `Are you sure you want to ${action} ${userName}? ${
+      !currentStatus
+        ? "They will regain access to their account."
+        : "They will no longer be able to log in."
+    }`;
+
+    if (window.confirm(confirmMessage)) {
+      try {
+        await toggleUserStatus({
+          id: userId,
+          isActive: !currentStatus,
+        }).unwrap();
+        toast.success(`User ${action}d successfully`);
+        refetch();
+      } catch (error) {
+        console.error(`Error ${action}ing user:`, error);
+        toast.error(`Failed to ${action} user`);
       }
     }
   };
@@ -88,25 +148,30 @@ export default function AdminUsersPage() {
   // Function to get badge color based on role
   const getRoleBadgeColor = (role: string) => {
     switch (role) {
-      case 'ADMIN':
-        return 'bg-red-100 text-red-800';
-      case 'INTERNAL':
-        return 'bg-yellow-100 text-yellow-800';
-      case 'COMPANY':
-        return 'bg-blue-100 text-blue-800';
-      case 'RECRUITER':
-        return 'bg-green-100 text-green-800';
+      case "ADMIN":
+        return "bg-red-100 text-red-800";
+      case "INTERNAL":
+        return "bg-yellow-100 text-yellow-800";
+      case "COMPANY":
+        return "bg-blue-100 text-blue-800";
+      case "RECRUITER":
+        return "bg-green-100 text-green-800";
       default:
-        return 'bg-gray-100 text-gray-800';
+        return "bg-gray-100 text-gray-800";
     }
+  };
+
+  // Function to get status badge color
+  const getStatusBadgeColor = (isActive: boolean) => {
+    return isActive ? "bg-green-100 text-green-800" : "bg-red-100 text-red-800";
   };
 
   const renderPagination = () => {
     if (!data?.pagination) return null;
-    
+
     const { page, pages } = data.pagination;
     const pageNumbers = [];
-    
+
     // Create array of page numbers to display
     if (pages <= 7) {
       for (let i = 1; i <= pages; i++) {
@@ -133,23 +198,29 @@ export default function AdminUsersPage() {
         pageNumbers.push(pages);
       }
     }
-    
+
     return (
       <div className="flex items-center justify-center mt-6">
-        <nav className="relative z-0 inline-flex rounded-md shadow-sm -space-x-px" aria-label="Pagination">
+        <nav
+          className="relative z-0 inline-flex rounded-md shadow-sm -space-x-px"
+          aria-label="Pagination"
+        >
           <button
             onClick={() => handlePageChange(page - 1)}
             disabled={page === 1}
             className={`relative inline-flex items-center px-2 py-2 rounded-l-md border border-gray-300 bg-white text-sm font-medium ${
-              page === 1 ? 'text-gray-300' : 'text-gray-500 hover:bg-gray-50'
+              page === 1 ? "text-gray-300" : "text-gray-500 hover:bg-gray-50"
             }`}
           >
             Previous
           </button>
-          
-          {pageNumbers.map((pageNum, index) => 
+
+          {pageNumbers.map((pageNum, index) =>
             pageNum === null ? (
-              <span key={`ellipsis-${index}`} className="relative inline-flex items-center px-4 py-2 border border-gray-300 bg-white text-sm font-medium text-gray-700">
+              <span
+                key={`ellipsis-${index}`}
+                className="relative inline-flex items-center px-4 py-2 border border-gray-300 bg-white text-sm font-medium text-gray-700"
+              >
                 ...
               </span>
             ) : (
@@ -158,20 +229,22 @@ export default function AdminUsersPage() {
                 onClick={() => handlePageChange(pageNum as number)}
                 className={`relative inline-flex items-center px-4 py-2 border text-sm font-medium ${
                   pageNum === page
-                    ? 'z-10 bg-indigo-50 border-indigo-500 text-indigo-600'
-                    : 'bg-white border-gray-300 text-gray-500 hover:bg-gray-50'
+                    ? "z-10 bg-indigo-50 border-indigo-500 text-indigo-600"
+                    : "bg-white border-gray-300 text-gray-500 hover:bg-gray-50"
                 }`}
               >
                 {pageNum}
               </button>
             )
           )}
-          
+
           <button
             onClick={() => handlePageChange(page + 1)}
             disabled={page === pages}
             className={`relative inline-flex items-center px-2 py-2 rounded-r-md border border-gray-300 bg-white text-sm font-medium ${
-              page === pages ? 'text-gray-300' : 'text-gray-500 hover:bg-gray-50'
+              page === pages
+                ? "text-gray-300"
+                : "text-gray-500 hover:bg-gray-50"
             }`}
           >
             Next
@@ -183,7 +256,7 @@ export default function AdminUsersPage() {
 
   if (isLoading) {
     return (
-      <ProtectedLayout allowedRoles={['ADMIN']}>
+      <ProtectedLayout allowedRoles={["ADMIN"]}>
         <DashboardLayout>
           <div className="flex items-center justify-center h-80">
             <LoadingSpinner />
@@ -194,21 +267,23 @@ export default function AdminUsersPage() {
   }
 
   return (
-    <ProtectedLayout allowedRoles={['ADMIN']}>
+    <ProtectedLayout allowedRoles={["ADMIN"]}>
       <DashboardLayout>
         <div className="py-6">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="flex justify-between items-center">
-              <h1 className="text-2xl font-semibold text-gray-900">User Management</h1>
+              <h1 className="text-2xl font-semibold text-gray-900">
+                User Management
+              </h1>
               <div className="space-x-2">
-                <Link 
-                  href="/dashboard/admin/internal/new" 
+                <Link
+                  href="/dashboard/admin/internal/new"
                   className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-green-600 hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500"
                 >
                   Add Internal Team Member
                 </Link>
-                <Link 
-                  href="/dashboard/admin" 
+                <Link
+                  href="/dashboard/admin"
                   className="inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md shadow-sm bg-white text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
                 >
                   Back to Dashboard
@@ -219,14 +294,27 @@ export default function AdminUsersPage() {
             {/* Filters */}
             <div className="mt-6 bg-white shadow overflow-hidden sm:rounded-lg">
               <div className="px-4 py-5 sm:p-6">
-                <h3 className="text-lg font-medium leading-6 text-gray-900">Filter Users</h3>
-                <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-3">
+                <h3 className="text-lg font-medium leading-6 text-gray-900">
+                  Filter Users
+                </h3>
+                <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-4">
                   <div>
-                    <label htmlFor="role-filter" className="block text-sm font-medium text-gray-700">User Role</label>
+                    <label
+                      htmlFor="role-filter"
+                      className="block text-sm font-medium text-gray-700"
+                    >
+                      User Role
+                    </label>
                     <select
                       id="role-filter"
-                      value={filters.role || ''}
-                      onChange={(e) => handleRoleFilter(e.target.value ? e.target.value as UserRole : undefined)}
+                      value={filters.role || ""}
+                      onChange={(e) =>
+                        handleRoleFilter(
+                          e.target.value
+                            ? (e.target.value as UserRole)
+                            : undefined
+                        )
+                      }
                       className="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md"
                     >
                       <option value="">All Roles</option>
@@ -236,15 +324,26 @@ export default function AdminUsersPage() {
                       <option value={UserRole.ADMIN}>Admin</option>
                     </select>
                   </div>
-                  
+
                   <div>
-                    <label htmlFor="primary-filter" className="block text-sm font-medium text-gray-700">Account Type</label>
+                    <label
+                      htmlFor="primary-filter"
+                      className="block text-sm font-medium text-gray-700"
+                    >
+                      Account Type
+                    </label>
                     <select
                       id="primary-filter"
-                      value={filters.isPrimary === undefined ? '' : filters.isPrimary.toString()}
+                      value={
+                        filters.isPrimary === undefined
+                          ? ""
+                          : filters.isPrimary.toString()
+                      }
                       onChange={(e) => {
                         const val = e.target.value;
-                        handlePrimaryFilter(val === '' ? undefined : val === 'true')
+                        handlePrimaryFilter(
+                          val === "" ? undefined : val === "true"
+                        );
                       }}
                       className="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md"
                     >
@@ -253,10 +352,46 @@ export default function AdminUsersPage() {
                       <option value="false">Team Members</option>
                     </select>
                   </div>
-                  
+
+                  <div>
+                    <label
+                      htmlFor="status-filter"
+                      className="block text-sm font-medium text-gray-700"
+                    >
+                      Status
+                    </label>
+                    <select
+                      id="status-filter"
+                      value={
+                        filters.isActive === undefined
+                          ? ""
+                          : filters.isActive.toString()
+                      }
+                      onChange={(e) => {
+                        const val = e.target.value;
+                        handleActiveFilter(
+                          val === "" ? undefined : val === "true"
+                        );
+                      }}
+                      className="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md"
+                    >
+                      <option value="true">Active Users</option>
+                      <option value="false">Inactive Users</option>
+                      <option value="">All Users</option>
+                    </select>
+                  </div>
+
                   <div className="flex items-end">
                     <button
-                      onClick={() => setFilters({ role: undefined, isPrimary: undefined, page: 1, limit: 10 })}
+                      onClick={() =>
+                        setFilters({
+                          role: undefined,
+                          isPrimary: undefined,
+                          isActive: true, // Reset to active by default
+                          page: 1,
+                          limit: 10,
+                        })
+                      }
                       className="inline-flex items-center px-4 py-2 border border-gray-300 shadow-sm text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
                     >
                       Clear Filters
@@ -282,19 +417,40 @@ export default function AdminUsersPage() {
                 <table className="min-w-full divide-y divide-gray-200">
                   <thead className="bg-gray-50">
                     <tr>
-                      <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      <th
+                        scope="col"
+                        className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                      >
                         Name
                       </th>
-                      <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      <th
+                        scope="col"
+                        className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                      >
                         Role
                       </th>
-                      <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      <th
+                        scope="col"
+                        className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                      >
                         Type
                       </th>
-                      <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      <th
+                        scope="col"
+                        className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                      >
+                        Status
+                      </th>
+                      <th
+                        scope="col"
+                        className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                      >
                         Contact
                       </th>
-                      <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      <th
+                        scope="col"
+                        className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                      >
                         Joined
                       </th>
                       <th scope="col" className="relative px-6 py-3">
@@ -305,21 +461,45 @@ export default function AdminUsersPage() {
                   <tbody className="bg-white divide-y divide-gray-200">
                     {data?.users && data.users.length > 0 ? (
                       data.users.map((user) => (
-                        <tr key={user._id as string} className="hover:bg-gray-50">
+                        <tr
+                          key={user._id as string}
+                          className="hover:bg-gray-50"
+                        >
                           <td className="px-6 py-4 whitespace-nowrap">
-                            <div className="text-sm font-medium text-gray-900">{user.name}</div>
-                            <div className="text-sm text-gray-500">{user.email}</div>
+                            <div className="text-sm font-medium text-gray-900">
+                              {user.name}
+                            </div>
+                            <div className="text-sm text-gray-500">
+                              {user.email}
+                            </div>
                           </td>
                           <td className="px-6 py-4 whitespace-nowrap">
-                            <span className={`px-2 py-1 inline-flex text-xs leading-5 font-semibold rounded-full ${getRoleBadgeColor(user.role)}`}>
+                            <span
+                              className={`px-2 py-1 inline-flex text-xs leading-5 font-semibold rounded-full ${getRoleBadgeColor(
+                                user.role
+                              )}`}
+                            >
                               {user.role}
                             </span>
                           </td>
                           <td className="px-6 py-4 whitespace-nowrap">
-                            <span className={`px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${
-                              user.isPrimary ? 'bg-green-100 text-green-800' : 'bg-blue-100 text-blue-800'
-                            }`}>
-                              {user.isPrimary ? 'Primary' : 'Team Member'}
+                            <span
+                              className={`px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${
+                                user.isPrimary
+                                  ? "bg-green-100 text-green-800"
+                                  : "bg-blue-100 text-blue-800"
+                              }`}
+                            >
+                              {user.isPrimary ? "Primary" : "Team Member"}
+                            </span>
+                          </td>
+                          <td className="px-6 py-4 whitespace-nowrap">
+                            <span
+                              className={`px-2 py-1 inline-flex text-xs leading-5 font-semibold rounded-full ${getStatusBadgeColor(
+                                user.isActive
+                              )}`}
+                            >
+                              {user.isActive ? "Active" : "Inactive"}
                             </span>
                           </td>
                           <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
@@ -330,35 +510,61 @@ export default function AdminUsersPage() {
                             {new Date(user.createdAt).toLocaleDateString()}
                           </td>
                           <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
-                            <Link 
-                              href={`/dashboard/admin/users/${user._id}`} 
-                              className="text-indigo-600 hover:text-indigo-900 mr-4"
-                            >
-                              View
-                            </Link>
-                            <Link 
-                              href={`/dashboard/admin/users/${user._id}/edit`} 
-                              className="text-indigo-600 hover:text-indigo-900 mr-4"
-                            >
-                              Edit
-                            </Link>
-                            <button
-                              onClick={() => handleDeleteUser(user._id as string)}
-                              disabled={isDeleting || user.role === 'ADMIN'}
-                              className={`${
-                                user.role === 'ADMIN' 
-                                  ? 'text-gray-400 cursor-not-allowed' 
-                                  : 'text-red-600 hover:text-red-900'
-                              }`}
-                            >
-                              Delete
-                            </button>
+                            <div className="flex space-x-2">
+                              <Link
+                                href={`/dashboard/admin/users/${user._id}`}
+                                className="text-indigo-600 hover:text-indigo-900"
+                              >
+                                View
+                              </Link>
+                              <Link
+                                href={`/dashboard/admin/users/${user._id}/edit`}
+                                className="text-indigo-600 hover:text-indigo-900"
+                              >
+                                Edit
+                              </Link>
+                              <button
+                                onClick={() =>
+                                  handleToggleUserStatus(
+                                    user._id as string,
+                                    user.isActive,
+                                    user.name
+                                  )
+                                }
+                                disabled={isToggling || user.role === "ADMIN"}
+                                className={`${
+                                  user.role === "ADMIN"
+                                    ? "text-gray-400 cursor-not-allowed"
+                                    : user.isActive
+                                    ? "text-orange-600 hover:text-orange-900"
+                                    : "text-green-600 hover:text-green-900"
+                                }`}
+                              >
+                                {user.isActive ? "Deactivate" : "Activate"}
+                              </button>
+                              <button
+                                onClick={() =>
+                                  handleDeleteUser(user._id as string)
+                                }
+                                disabled={isDeleting || user.role === "ADMIN"}
+                                className={`${
+                                  user.role === "ADMIN"
+                                    ? "text-gray-400 cursor-not-allowed"
+                                    : "text-red-600 hover:text-red-900"
+                                }`}
+                              >
+                                Delete
+                              </button>
+                            </div>
                           </td>
                         </tr>
                       ))
                     ) : (
                       <tr>
-                        <td colSpan={6} className="px-6 py-4 text-center text-sm text-gray-500">
+                        <td
+                          colSpan={7}
+                          className="px-6 py-4 text-center text-sm text-gray-500"
+                        >
                           No users found
                         </td>
                       </tr>
@@ -366,7 +572,7 @@ export default function AdminUsersPage() {
                   </tbody>
                 </table>
               </div>
-              
+
               {/* Pagination */}
               {renderPagination()}
             </div>

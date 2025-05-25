@@ -18,6 +18,7 @@ import {
   FileText,
 } from "lucide-react";
 import { format } from "date-fns";
+import { IJob } from "@/app/models/Job";
 
 export default function RecruiterJobDetailsPage({
   params,
@@ -30,6 +31,29 @@ export default function RecruiterJobDetailsPage({
   // Format job type for display
   const formatJobType = (jobType: string) => {
     return jobType.replace("_", " ");
+  };
+
+  // Calculate actual commission value based on salary midpoint (same as listing page)
+  // Recruiter gets 40% less than the company's posted commission
+  const calculateCommission = (job: IJob) => {
+    const midSalary = (job.salary.min + job.salary.max) / 2;
+    const recruiterCommissionPercentage = job.commissionPercentage * 0.6; // 40% less means 60% of original
+    const commissionValue = midSalary * (recruiterCommissionPercentage / 100);
+    return `${job.salary.currency} ${commissionValue.toLocaleString(undefined, {
+      maximumFractionDigits: 0,
+    })}`;
+  };
+
+  // Get the actual percentage that recruiter receives
+  const getRecruiterCommissionPercentage = (job: IJob) => {
+    return (job.commissionPercentage * 0.6).toFixed(1); // 40% less means 60% of original
+  };
+
+  // Format salary for display (matching the listing page)
+  const formatSalary = (job: IJob) => {
+    return `${
+      job.salary.currency
+    } ${job.salary.min.toLocaleString()} - ${job.salary.max.toLocaleString()}`;
   };
 
   return (
@@ -113,9 +137,7 @@ export default function RecruiterJobDetailsPage({
                           Salary Range
                         </dt>
                         <dd className="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">
-                          {job.salary.currency}{" "}
-                          {job.salary.min.toLocaleString()} -{" "}
-                          {job.salary.max.toLocaleString()}
+                          {formatSalary(job)}
                         </dd>
                       </div>
                       <div className="bg-white px-4 py-4 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
@@ -134,6 +156,17 @@ export default function RecruiterJobDetailsPage({
                         <dd className="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">
                           {job.experienceLevel.min} - {job.experienceLevel.max}{" "}
                           years
+                        </dd>
+                      </div>
+
+                      {/* Commission Row - moved up for better visibility */}
+                      <div className="bg-white px-4 py-4 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
+                        <dt className="text-sm font-medium text-gray-500 flex items-center">
+                          <DollarSign className="mr-2 h-4 w-4 text-gray-400" />
+                          Commission
+                        </dt>
+                        <dd className="mt-1 text-sm font-bold text-green-600 sm:mt-0 sm:col-span-2">
+                          {calculateCommission(job)}
                         </dd>
                       </div>
 
@@ -164,15 +197,6 @@ export default function RecruiterJobDetailsPage({
                               __html: job.description,
                             }}
                           />
-                        </dd>
-                      </div>
-                      <div className="bg-white px-4 py-4 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
-                        <dt className="text-sm font-medium text-gray-500">
-                          Commission
-                        </dt>
-                        <dd className="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">
-                          {job.salary.currency}{" "}
-                          {job.commissionAmount.toLocaleString()}
                         </dd>
                       </div>
                       {job.sourcingGuidelines && (

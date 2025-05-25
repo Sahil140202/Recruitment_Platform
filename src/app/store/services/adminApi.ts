@@ -42,6 +42,12 @@ interface CreateUserRequest {
   role: UserRole;
 }
 
+interface UserStatusResponse {
+  success: boolean;
+  user: IUser;
+  message: string;
+}
+
 export const adminApi = createApi({
   reducerPath: 'adminApi',
   baseQuery: fetchBaseQuery({
@@ -56,14 +62,24 @@ export const adminApi = createApi({
   }),
   tagTypes: ['AdminUsers', 'AdminStats'],
   endpoints: (builder) => ({
-    getUsers: builder.query<UsersResponse, { role?: UserRole; page?: number; limit?: number; isPrimary?: boolean }>({
-      query: ({ role, page = 1, limit = 10, isPrimary }) => {
+    getUsers: builder.query<UsersResponse, { 
+      role?: UserRole; 
+      page?: number; 
+      limit?: number; 
+      isPrimary?: boolean;
+      isActive?: boolean; // Add isActive parameter
+    }>({
+      query: ({ role, page = 1, limit = 10, isPrimary, isActive }) => {
         let queryString = `/users?page=${page}&limit=${limit}`;
         if (role) {
           queryString += `&role=${role}`;
         }
         if (isPrimary !== undefined) {
           queryString += `&isPrimary=${isPrimary}`;
+        }
+        // Add isActive parameter to query string
+        if (isActive !== undefined) {
+          queryString += `&isActive=${isActive}`;
         }
         return queryString;
       },
@@ -92,6 +108,15 @@ export const adminApi = createApi({
       }),
       invalidatesTags: ['AdminUsers', 'AdminStats'],
     }),
+    // New endpoint for activating/deactivating users
+    toggleUserStatus: builder.mutation<UserStatusResponse, { id: string; isActive: boolean }>({
+      query: ({ id, isActive }) => ({
+        url: `/users/${id}`,
+        method: 'PUT',
+        body: { isActive },
+      }),
+      invalidatesTags: ['AdminUsers', 'AdminStats'],
+    }),
     getAdminStats: builder.query<StatsResponse, void>({
       query: () => '/stats',
       providesTags: ['AdminStats'],
@@ -104,5 +129,6 @@ export const {
   useCreateInternalUserMutation,
   useUpdateUserMutation,
   useDeleteUserMutation,
+  useToggleUserStatusMutation, // New hook for activate/deactivate
   useGetAdminStatsQuery,
 } = adminApi;

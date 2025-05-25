@@ -6,6 +6,14 @@ import { JobStatus } from "../constants/jobStatus";
 import { JobType } from "../constants/jobType";
 import { toast } from "react-hot-toast";
 import { useRouter } from "next/navigation";
+// Remove unused imports
+
+// Commission configuration
+const COMMISSION_CONFIG = {
+  DEFAULT_REDUCTION_PERCENTAGE: 40,
+  MIN_COMMISSION_PERCENTAGE: 1,
+  MAX_COMMISSION_PERCENTAGE: 50,
+};
 
 // Define types for form data
 interface JobFormData {
@@ -28,6 +36,15 @@ interface JobFormData {
   };
   compensationDetails: string;
   replacementTerms: string;
+  commission: {
+    originalPercentage: number;
+    recruiterPercentage: number;
+    platformFeePercentage: number;
+    reductionPercentage: number;
+    originalAmount: number;
+    recruiterAmount: number;
+  };
+  // Legacy fields for backward compatibility
   commissionPercentage: number;
   commissionAmount: number;
   description: string;
@@ -59,12 +76,44 @@ export default function CreateJobForm() {
     },
     compensationDetails: "",
     replacementTerms: "",
+    commission: {
+      originalPercentage: 0,
+      recruiterPercentage: 0,
+      platformFeePercentage: 0,
+      reductionPercentage: COMMISSION_CONFIG.DEFAULT_REDUCTION_PERCENTAGE,
+      originalAmount: 0,
+      recruiterAmount: 0,
+    },
+    // Legacy fields
     commissionPercentage: 0,
     commissionAmount: 0,
     description: "",
     companyDescription: "",
     sourcingGuidelines: "",
   });
+
+  // Commission calculation functions
+  const calculateRecruiterCommission = (
+    originalCommission: number,
+    reductionPercentage: number = COMMISSION_CONFIG.DEFAULT_REDUCTION_PERCENTAGE
+  ): number => {
+    if (originalCommission <= 0) return 0;
+
+    const reduction = (originalCommission * reductionPercentage) / 100;
+    const recruiterCommission = originalCommission - reduction;
+
+    return Math.max(
+      recruiterCommission,
+      COMMISSION_CONFIG.MIN_COMMISSION_PERCENTAGE
+    );
+  };
+
+  const calculateCommissionAmount = (
+    salary: number,
+    percentage: number
+  ): number => {
+    return (salary * percentage) / 100;
+  };
 
   // Handle form input changes
   const handleChange = (
@@ -119,17 +168,84 @@ export default function CreateJobForm() {
     }
   };
 
-  // Calculate commission amount based on percentage
+  // Handle commission percentage change
+  const handleCommissionChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const originalPercentage = parseFloat(e.target.value) || 0;
+    const recruiterPercentage = calculateRecruiterCommission(
+      originalPercentage,
+      formData.commission.reductionPercentage
+    );
+    const platformFeePercentage = originalPercentage - recruiterPercentage;
+
+    setFormData({
+      ...formData,
+      commission: {
+        ...formData.commission,
+        originalPercentage,
+        recruiterPercentage,
+        platformFeePercentage,
+      },
+      // Update legacy field for backward compatibility
+      commissionPercentage: originalPercentage,
+    });
+  };
+
+  // Handle reduction percentage change (for admin/super-admin use)
+  const handleReductionChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const reductionPercentage = Math.min(
+      Math.max(
+        parseFloat(e.target.value) ||
+          COMMISSION_CONFIG.DEFAULT_REDUCTION_PERCENTAGE,
+        0
+      ),
+      100
+    );
+    const recruiterPercentage = calculateRecruiterCommission(
+      formData.commission.originalPercentage,
+      reductionPercentage
+    );
+    const platformFeePercentage =
+      formData.commission.originalPercentage - recruiterPercentage;
+
+    setFormData({
+      ...formData,
+      commission: {
+        ...formData.commission,
+        reductionPercentage,
+        recruiterPercentage,
+        platformFeePercentage,
+      },
+    });
+  };
+
+  // Calculate commission amounts based on salary and percentages
   useEffect(() => {
-    if (formData.salary.max > 0 && formData.commissionPercentage > 0) {
-      const commissionAmount =
-        (formData.salary.max * formData.commissionPercentage) / 100;
+    if (formData.salary.max > 0) {
+      const originalAmount = calculateCommissionAmount(
+        formData.salary.max,
+        formData.commission.originalPercentage
+      );
+      const recruiterAmount = calculateCommissionAmount(
+        formData.salary.max,
+        formData.commission.recruiterPercentage
+      );
+
       setFormData((prev) => ({
         ...prev,
-        commissionAmount,
+        commission: {
+          ...prev.commission,
+          originalAmount,
+          recruiterAmount,
+        },
+        // Update legacy field
+        commissionAmount: originalAmount,
       }));
     }
-  }, [formData.salary.max, formData.commissionPercentage]);
+  }, [
+    formData.salary.max,
+    formData.commission.originalPercentage,
+    formData.commission.recruiterPercentage,
+  ]);
 
   // Handle form submission
   const handleSubmit = async (e: React.FormEvent) => {
@@ -138,7 +254,7 @@ export default function CreateJobForm() {
       await createJob({
         ...formData,
         status: formData.status as JobStatus,
-        jobType: formData.jobType as JobType, // Ensure jobType matches the expected type
+        jobType: formData.jobType as JobType,
       }).unwrap();
       toast.success("Job created successfully!");
       router.push("/dashboard/company/jobs");
@@ -167,7 +283,7 @@ export default function CreateJobForm() {
     { value: "INTERNSHIP", label: "Internship" },
   ];
 
-  // List of countries - a sample list, you may want to expand this
+  // List of countries
   const countries = [
     "United States",
     "India",
@@ -191,7 +307,7 @@ export default function CreateJobForm() {
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-6">
-        {/* Form Sections */}
+        {/* Basic Job Information */}
         <div className="bg-gray-50 p-4 rounded-md mb-6">
           <h3 className="text-lg font-medium text-gray-800 mb-4">
             Basic Job Information
@@ -490,100 +606,87 @@ export default function CreateJobForm() {
               </label>
               <input
                 type="number"
-                name="commissionPercentage"
-                value={formData.commissionPercentage || ""}
-                onChange={handleNumberChange}
+                name="commission.originalPercentage"
+                value={formData.commission.originalPercentage || ""}
+                onChange={handleCommissionChange}
                 required
-                min="0"
-                max="100"
+                min={COMMISSION_CONFIG.MIN_COMMISSION_PERCENTAGE}
+                max={COMMISSION_CONFIG.MAX_COMMISSION_PERCENTAGE}
                 step="0.1"
+                className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
+              />
+            </div>
+          </div>
+        </div>
+
+        {/* Job Descriptions */}
+        <div className="bg-gray-50 p-4 rounded-md mb-6">
+          <h3 className="text-lg font-medium text-gray-800 mb-4">
+            Job Descriptions
+          </h3>
+
+          <div className="space-y-4">
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Job Description*
+              </label>
+              <textarea
+                name="description"
+                value={formData.description}
+                onChange={handleChange}
+                required
+                rows={6}
+                placeholder="Describe the role, responsibilities, and requirements..."
                 className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
               />
             </div>
 
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">
-                Commission Amount (Calculated)
+                Company Description
               </label>
-              <input
-                type="number"
-                name="commissionAmount"
-                value={formData.commissionAmount || ""}
-                readOnly
-                className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm bg-gray-50"
+              <textarea
+                name="companyDescription"
+                value={formData.companyDescription}
+                onChange={handleChange}
+                rows={4}
+                placeholder="Brief description of your company..."
+                className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
+              />
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Sourcing Guidelines
+              </label>
+              <textarea
+                name="sourcingGuidelines"
+                value={formData.sourcingGuidelines}
+                onChange={handleChange}
+                rows={4}
+                placeholder="Specific instructions for recruiters on candidate sourcing..."
+                className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
               />
             </div>
           </div>
         </div>
 
-        {/* Descriptions */}
-        <div className="bg-gray-50 p-4 rounded-md mb-6">
-          <h3 className="text-lg font-medium text-gray-800 mb-4">
-            Descriptions
-          </h3>
-
-          {/* Company Description - NEWLY ADDED */}
-          <div className="mb-4">
-            <label className="block text-sm font-medium text-gray-700 mb-1">
-              Company Description
-            </label>
-            <textarea
-              name="companyDescription"
-              value={formData.companyDescription}
-              onChange={handleChange}
-              rows={4}
-              placeholder="Tell candidates about your company, culture, and mission..."
-              className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
-            />
-          </div>
-
-          {/* Job Description */}
-          <div className="mb-4">
-            <label className="block text-sm font-medium text-gray-700 mb-1">
-              Job Description*
-            </label>
-            <textarea
-              name="description"
-              value={formData.description}
-              onChange={handleChange}
-              required
-              rows={6}
-              placeholder="Detailed job description, responsibilities, qualifications..."
-              className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
-            />
-          </div>
-
-          {/* Sourcing Guidelines */}
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
-              Sourcing Guidelines
-            </label>
-            <textarea
-              name="sourcingGuidelines"
-              value={formData.sourcingGuidelines}
-              onChange={handleChange}
-              rows={4}
-              placeholder="Guidelines for recruiters about sourcing candidates"
-              className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
-            />
-          </div>
-        </div>
-
         {/* Submit Button */}
-        <div className="flex justify-end pt-4 border-t border-gray-200">
+        <div className="flex justify-end space-x-4">
           <button
             type="button"
-            className="mr-4 px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
             onClick={() => router.push("/dashboard/company/jobs")}
+            className="px-6 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
           >
             Cancel
           </button>
+
           <button
             type="submit"
             disabled={isLoading}
-            className="px-6 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 disabled:opacity-50"
+            className="px-6 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 disabled:opacity-50 disabled:cursor-not-allowed"
           >
-            {isLoading ? "Creating..." : "Create Job Posting"}
+            {isLoading ? "Creating..." : "Create Job"}
           </button>
         </div>
       </form>
