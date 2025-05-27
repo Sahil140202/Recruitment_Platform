@@ -91,12 +91,30 @@ export default function RecruiterJobs() {
 
   // Calculate actual commission value based on salary midpoint
   const calculateCommission = (job: IJob) => {
-    const midSalary = (job.salary.min + job.salary.max) / 2;
-    const commissionValue = midSalary * (job.commissionPercentage / 100);
-    return `${job.salary.currency} ${commissionValue.toLocaleString(undefined, {
-      maximumFractionDigits: 0,
-    })}`;
-  };
+  const midSalary = (job.salary.min + job.salary.max) / 2;
+  
+  // Use the new commission structure if available, otherwise fall back to legacy
+  let recruiterCommissionPercentage;
+  
+  if (job.commission && job.commission.recruiterPercentage) {
+    // New structure - use the admin-controlled recruiter percentage
+    recruiterCommissionPercentage = job.commission.recruiterPercentage;
+  } else if (job.commissionPercentage) {
+    // Legacy structure - apply default 40% reduction
+    const originalCommission = job.commissionPercentage;
+    const reductionPercentage = 40; // Default reduction
+    const reduction = (originalCommission * reductionPercentage) / 100;
+    recruiterCommissionPercentage = Math.max(originalCommission - reduction, 1);
+  } else {
+    recruiterCommissionPercentage = 0;
+  }
+  
+  const commissionValue = midSalary * (recruiterCommissionPercentage / 100);
+  
+  return `${job.salary.currency} ${commissionValue.toLocaleString(undefined, {
+    maximumFractionDigits: 0,
+  })}`;
+};
 
   return (
     <ProtectedLayout allowedRoles={["RECRUITER"]}>

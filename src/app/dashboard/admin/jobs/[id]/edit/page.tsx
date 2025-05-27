@@ -88,18 +88,21 @@ export default function AdminJobEditPage({
     }
   }, [user, router]);
 
-  // Commission calculation functions
+  // FIXED: Commission calculation functions
   const calculateRecruiterCommission = (
     originalCommission: number,
     reductionPercentage: number = COMMISSION_CONFIG.DEFAULT_REDUCTION_PERCENTAGE
   ): number => {
     if (originalCommission <= 0) return 0;
 
-    const reduction = (originalCommission * reductionPercentage) / 100;
-    const recruiterCommission = originalCommission - reduction;
+    // Calculate what recruiter gets: original * (100 - reduction) / 100
+    // If reduction is 40%, recruiter gets 60% of original
+    const recruiterPercentage =
+      (originalCommission * (100 - reductionPercentage)) / 100;
 
+    // Ensure minimum commission
     return Math.max(
-      recruiterCommission,
+      recruiterPercentage,
       COMMISSION_CONFIG.MIN_COMMISSION_PERCENTAGE
     );
   };
@@ -115,35 +118,30 @@ export default function AdminJobEditPage({
   useEffect(() => {
     if (job) {
       // Handle both old and new commission structure
-      const commissionData = job.commission
-        ? {
-            originalPercentage:
-              job.commission.originalPercentage ||
-              job.commissionPercentage ||
-              0,
-            recruiterPercentage: job.commission.recruiterPercentage || 0,
-            platformFeePercentage: job.commission.platformFeePercentage || 0,
-            reductionPercentage:
-              job.commission.reductionPercentage ||
-              COMMISSION_CONFIG.DEFAULT_REDUCTION_PERCENTAGE,
-            originalAmount:
-              job.commission.originalAmount || job.commissionAmount || 0,
-            recruiterAmount: job.commission.recruiterAmount || 0,
-          }
-        : {
-            originalPercentage: job.commissionPercentage || 0,
-            recruiterPercentage: calculateRecruiterCommission(
-              job.commissionPercentage || 0
-            ),
-            platformFeePercentage: 0,
-            reductionPercentage: COMMISSION_CONFIG.DEFAULT_REDUCTION_PERCENTAGE,
-            originalAmount: job.commissionAmount || 0,
-            recruiterAmount: 0,
-          };
+      const originalPercentage =
+        job.commission?.originalPercentage || job.commissionPercentage || 0;
+      const reductionPercentage =
+        job.commission?.reductionPercentage ||
+        COMMISSION_CONFIG.DEFAULT_REDUCTION_PERCENTAGE;
 
-      // Calculate platform fee percentage
-      commissionData.platformFeePercentage =
-        commissionData.originalPercentage - commissionData.recruiterPercentage;
+      const recruiterPercentage = calculateRecruiterCommission(
+        originalPercentage,
+        reductionPercentage
+      );
+      const platformFeePercentage = Math.max(
+        0,
+        originalPercentage - recruiterPercentage
+      );
+
+      const commissionData = {
+        originalPercentage,
+        recruiterPercentage,
+        platformFeePercentage,
+        reductionPercentage,
+        originalAmount:
+          job.commission?.originalAmount || job.commissionAmount || 0,
+        recruiterAmount: job.commission?.recruiterAmount || 0,
+      };
 
       setFormData({
         title: job.title,
@@ -250,7 +248,7 @@ export default function AdminJobEditPage({
     }));
   };
 
-  // Handle reduction percentage change (admin control)
+  // FIXED: Handle reduction percentage change (admin control)
   const handleReductionChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const reductionPercentage = Math.min(
       Math.max(
@@ -281,7 +279,7 @@ export default function AdminJobEditPage({
     }));
   };
 
-  // Handle direct recruiter percentage change (alternative admin control)
+  // FIXED: Handle direct recruiter percentage change (alternative admin control)
   const handleRecruiterPercentageChange = (
     e: React.ChangeEvent<HTMLInputElement>
   ) => {
@@ -293,15 +291,19 @@ export default function AdminJobEditPage({
       formData.commission.originalPercentage
     );
 
-    const reductionAmount =
-      formData.commission.originalPercentage - recruiterPercentage;
-    const reductionPercentage =
-      formData.commission.originalPercentage > 0
-        ? (reductionAmount / formData.commission.originalPercentage) * 100
-        : 0;
+    // Calculate what reduction percentage this represents
+    const originalPercentage = formData.commission.originalPercentage;
+    let reductionPercentage = 0;
+
+    if (originalPercentage > 0) {
+      // If recruiter gets X% and original is Y%, then reduction = (Y - X) / Y * 100
+      reductionPercentage =
+        ((originalPercentage - recruiterPercentage) / originalPercentage) * 100;
+    }
+
     const platformFeePercentage = Math.max(
       0,
-      formData.commission.originalPercentage - recruiterPercentage
+      originalPercentage - recruiterPercentage
     );
 
     setFormData((prev: any) => ({
@@ -309,7 +311,7 @@ export default function AdminJobEditPage({
       commission: {
         ...prev.commission,
         recruiterPercentage,
-        reductionPercentage,
+        reductionPercentage: Math.max(0, reductionPercentage),
         platformFeePercentage,
       },
     }));
@@ -632,28 +634,40 @@ export default function AdminJobEditPage({
                 </div>
 
                 <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-                  {/* Original Commission (Company Set) - READ ONLY */}
+                  {/* Original Commission (Company Set) */}
                   <div>
-                    <label className="block text-sm font-medium text-gray-700">
+                    <label
+                      htmlFor="originalCommission"
+                      className="block text-sm font-medium text-gray-700"
+                    >
                       Original Commission % (Company Set)
                     </label>
-                    <div className="mt-1 block w-full px-3 py-2 bg-gray-100 border border-gray-300 rounded-md text-gray-700 font-medium">
-                      {formData.commission.originalPercentage?.toFixed(2) ||
-                        "0.00"}
-                      %
-                    </div>
+                    <input
+                      type="number"
+                      id="originalCommission"
+                      value={formData.commission.originalPercentage || ""}
+                      onChange={handleCommissionChange}
+                      min="0"
+                      max={COMMISSION_CONFIG.MAX_COMMISSION_PERCENTAGE}
+                      step="0.1"
+                      className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
+                    />
                     <p className="mt-1 text-sm text-gray-500">
-                      The commission percentage set by the company (read-only)
+                      The commission percentage set by the company
                     </p>
                   </div>
 
                   {/* Admin Reduction Control */}
                   <div>
-                    <label className="block text-sm font-medium text-gray-700">
+                    <label
+                      htmlFor="reductionPercentage"
+                      className="block text-sm font-medium text-gray-700"
+                    >
                       Platform Fee Reduction % (Admin Control)
                     </label>
                     <input
                       type="number"
+                      id="reductionPercentage"
                       value={formData.commission.reductionPercentage || ""}
                       onChange={handleReductionChange}
                       min="0"
@@ -669,19 +683,26 @@ export default function AdminJobEditPage({
 
                   {/* Alternative: Direct Recruiter Commission Control */}
                   <div>
-                    <label className="block text-sm font-medium text-gray-700">
+                    <label
+                      htmlFor="recruiterPercentage"
+                      className="block text-sm font-medium text-gray-700"
+                    >
                       Recruiter Commission % (What Recruiters See)
                     </label>
                     <input
                       type="number"
-                      value={formData.commission.recruiterPercentage || ""}
+                      id="recruiterPercentage"
+                      value={
+                        formData.commission.recruiterPercentage?.toFixed(2) ||
+                        ""
+                      }
                       onChange={handleRecruiterPercentageChange}
                       min={COMMISSION_CONFIG.MIN_COMMISSION_PERCENTAGE}
                       max={
                         formData.commission.originalPercentage ||
                         COMMISSION_CONFIG.MAX_COMMISSION_PERCENTAGE
                       }
-                      step="0.1"
+                      step="0.01"
                       className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-green-500 focus:ring-green-500 bg-green-50"
                     />
                     <p className="mt-1 text-sm text-green-600">
