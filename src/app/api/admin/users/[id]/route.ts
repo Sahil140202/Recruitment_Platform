@@ -4,10 +4,15 @@ import connectDb from '../../../../lib/db';
 import User, { UserRole } from '../../../../models/User';
 import { authenticateRequest, unauthorized } from '../../../../lib/auth';
 
+// No longer need RouteContext if typing directly in function signature
+// interface RouteContext {
+//   params: { id: string };
+// }
+
 // PUT endpoint to update any user (admin only)
 export async function PUT(
   req: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: { id: string } } // Directly type params here
 ) {
   try {
     const userData = authenticateRequest(req);
@@ -16,7 +21,7 @@ export async function PUT(
     }
 
     await connectDb();
-    
+
     // Check if current user is admin
     const admin = await User.findById(userData.userId);
     if (!admin || admin.role !== UserRole.ADMIN) {
@@ -27,7 +32,7 @@ export async function PUT(
     }
 
     const updates = await req.json();
-    
+
     // Remove password from updates if it's empty
     if (updates.password === '') {
       delete updates.password;
@@ -61,7 +66,7 @@ export async function PUT(
 // DELETE endpoint to remove any user (admin only)
 export async function DELETE(
   req: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: { id: string } } // Directly type params here
 ) {
   try {
     const userData = authenticateRequest(req);
@@ -70,7 +75,7 @@ export async function DELETE(
     }
 
     await connectDb();
-    
+
     // Check if current user is admin
     const admin = await User.findById(userData.userId);
     if (!admin || admin.role !== UserRole.ADMIN) {
@@ -79,7 +84,7 @@ export async function DELETE(
         { status: 403 }
       );
     }
-    
+
     // Find the user to delete
     const userToDelete = await User.findById(params.id);
     if (!userToDelete) {
