@@ -7,6 +7,7 @@ import ScreeningQuestion from './../../../models/ScreeningQuestion';
 import { authenticateRequest, authorizeRoles, unauthorized, forbidden, JwtPayload } from './../../../lib/auth';
 import { UserRole } from './../../../models/User';
 import mongoose from 'mongoose';
+import { transformJobForUser } from '@/app/lib/jobUtils';
 
 // Helper function to check if user has access to the job
 async function hasAccessToJob(userData: JwtPayload, job: { status: string; postedBy: { toString: () => any; }; }) {
@@ -87,16 +88,17 @@ export async function GET(
       await job.populate('screeningQuestions');
     }
 
-    // If this job was not posted by the current user and user is primary,
+    // Transform job based on user role FIRST - this handles commission adjustments for recruiters
+    let transformedJob = transformJobForUser(job, userData.role);
+
+    // If this job was not posted by the current user and user is primary company user,
     // add postedByName for context
     if (job.postedBy.toString() !== userData.userId && userData.role === UserRole.COMPANY) {
       const jobPoster = await User.findById(job.postedBy).select('name');
-      const jobObj = job.toObject();
-      jobObj.postedByName = jobPoster?.name || 'Team Member';
-      return NextResponse.json(jobObj);
+      transformedJob.postedByName = jobPoster?.name || 'Team Member';
     }
 
-    return NextResponse.json(job);
+    return NextResponse.json(transformedJob);
   } catch (error) {
     console.error('Get job error:', error);
     return NextResponse.json(

@@ -5,6 +5,7 @@ import Job from './../../models/Job';
 import User from './../../models/User';
 import { authenticateRequest, authorizeRoles, unauthorized, forbidden } from './../../lib/auth';
 import { UserRole } from './../../models/User';
+import { transformJobForUser } from '@/app/lib/jobUtils';
 import mongoose from 'mongoose';
 
 // Commission configuration - should match frontend config
@@ -33,37 +34,40 @@ const calculateCommissionAmount = (salary: number, percentage: number): number =
 };
 
 // Function to transform job data based on user role
-const transformJobForUser = (job: any, userRole: string) => {
-  const jobObj = job.toObject ? job.toObject() : job;
+// const transformJobForUser = (job: any, userRole: string) => {
+//   const jobObj = job.toObject ? job.toObject() : job;
 
-  // If user is a recruiter, show reduced commission
-  if (userRole === UserRole.RECRUITER) {
-    // Get the original commission data
-    const originalCommission = jobObj.commission || {};
-    const originalPercentage = originalCommission.originalPercentage || jobObj.commissionPercentage || 0;
-    const reductionPercentage = originalCommission.reductionPercentage || COMMISSION_CONFIG.DEFAULT_REDUCTION_PERCENTAGE;
+//   // If user is a recruiter, show reduced commission
+//   if (userRole === UserRole.RECRUITER) {
+//     // Get the original commission data
+//     const originalCommission = jobObj.commission || {};
+//     const originalPercentage = originalCommission.originalPercentage || jobObj.commissionPercentage || 0;
+//     const reductionPercentage = originalCommission.reductionPercentage || COMMISSION_CONFIG.DEFAULT_REDUCTION_PERCENTAGE;
     
-    // Calculate recruiter-visible commission
-    const recruiterPercentage = calculateRecruiterCommission(originalPercentage, reductionPercentage);
-    const recruiterAmount = calculateCommissionAmount(jobObj.salary?.max || 0, recruiterPercentage);
+//     // Calculate recruiter-visible commission
+//     const recruiterPercentage = calculateRecruiterCommission(originalPercentage, reductionPercentage);
+//     const recruiterAmount = calculateCommissionAmount(jobObj.salary?.max || 0, recruiterPercentage);
     
-    // Return job with recruiter-visible commission data
-    return {
-      ...jobObj,
-      // Show recruiter commission as the main commission fields
-      commissionPercentage: recruiterPercentage,
-      commissionAmount: recruiterAmount,
-      commission: {
-        recruiterPercentage,
-        recruiterAmount,
-        // Hide company-specific data from recruiters
-      },
-    };
-  }
+//     // Return job with recruiter-visible commission data
+//     return {
+//       ...jobObj,
+//       // Show recruiter commission as the main commission fields
+//       commissionPercentage: recruiterPercentage,
+//       commissionAmount: calculateCommissionAmount(
+//         jobObj.salary?.max || 0, 
+//         recruiterPercentage
+//       ),
+//       commission: {
+//         recruiterPercentage,
+//         recruiterAmount,
+//         // Hide company-specific data from recruiters
+//       },
+//     };
+//   }
 
-  // For company users, admin, and internal users - show full commission data
-  return jobObj;
-};
+//   // For company users, admin, and internal users - show full commission data
+//   return jobObj;
+// };
 
 export async function GET(req: NextRequest) {
   try {

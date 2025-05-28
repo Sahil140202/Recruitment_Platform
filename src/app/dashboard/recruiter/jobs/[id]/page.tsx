@@ -1,3 +1,4 @@
+//src/app/dashboard/recruiter/jobs/[id]/page.tsx
 "use client";
 
 import { useState } from "react";
@@ -35,14 +36,14 @@ export default function RecruiterJobDetailsPage({
 
   // Calculate actual commission value based on salary midpoint (same as listing page)
   // Recruiter gets 40% less than the company's posted commission
-  const calculateCommission = (job: IJob) => {
-    const midSalary = (job.salary.min + job.salary.max) / 2;
-    const recruiterCommissionPercentage = job.commissionPercentage * 0.6; // 40% less means 60% of original
-    const commissionValue = midSalary * (recruiterCommissionPercentage / 100);
-    return `${job.salary.currency} ${commissionValue.toLocaleString(undefined, {
-      maximumFractionDigits: 0,
-    })}`;
-  };
+  const getCommissionValue = (job: IJob) => {
+  // Use the transformed commissionAmount directly
+  const commissionValue = job.commissionAmount || 0;
+  
+  return `${job.salary.currency} ${commissionValue.toLocaleString(undefined, {
+    maximumFractionDigits: 0,
+  })}`;
+};
 
   // Get the actual percentage that recruiter receives
   const getRecruiterCommissionPercentage = (job: IJob) => {
@@ -78,8 +79,8 @@ export default function RecruiterJobDetailsPage({
             ) : job ? (
               <div>
                 <div className="bg-white shadow overflow-hidden sm:rounded-lg mb-6">
-                  <div className="px-4 py-5 sm:px-6 flex justify-between items-center">
-                    <div>
+                  <div className="px-4 py-5 sm:px-6 flex justify-between items-start">
+                    <div className="flex-1">
                       <h3 className="text-lg leading-6 font-medium text-gray-900">
                         {job.title}
                       </h3>
@@ -87,10 +88,21 @@ export default function RecruiterJobDetailsPage({
                         Job Code: {job.jobCode}
                       </p>
                     </div>
-                    <div>
+                    <div className="flex items-center space-x-4 ml-4">
                       <span className="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-green-100 text-green-800">
                         Active
                       </span>
+                      <button
+                        onClick={() =>
+                          router.push(
+                            `/dashboard/recruiter/jobs/${params.id}/apply`
+                          )
+                        }
+                        className="inline-flex items-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                      >
+                        <FileText className="mr-2 h-4 w-4" />
+                        Apply Now
+                      </button>
                     </div>
                   </div>
                   <div className="border-t border-gray-200">
@@ -166,7 +178,7 @@ export default function RecruiterJobDetailsPage({
                           Commission
                         </dt>
                         <dd className="mt-1 text-sm font-bold text-green-600 sm:mt-0 sm:col-span-2">
-                          {calculateCommission(job)}
+                          {getCommissionValue(job)}
                         </dd>
                       </div>
 
@@ -216,21 +228,6 @@ export default function RecruiterJobDetailsPage({
                       )}
                     </dl>
                   </div>
-                </div>
-
-                {/* Apply Now button */}
-                <div className="flex justify-center">
-                  <button
-                    onClick={() =>
-                      router.push(
-                        `/dashboard/recruiter/jobs/${params.id}/apply`
-                      )
-                    }
-                    className="inline-flex items-center px-6 py-3 border border-transparent rounded-md shadow-sm text-base font-medium text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
-                  >
-                    <FileText className="mr-2 h-5 w-5" />
-                    Apply Now
-                  </button>
                 </div>
               </div>
             ) : (

@@ -1,3 +1,4 @@
+//src/app/dashboard/admin/jobs/[id]/edit/page.tsx
 "use client";
 
 import { useState, useEffect, FormEvent } from "react";
