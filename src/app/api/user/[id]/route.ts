@@ -7,7 +7,7 @@ import { authenticateRequest, unauthorized } from '../../../lib/auth';
 // GET endpoint to fetch a specific user
 export async function GET(
   req: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
     const userData = authenticateRequest(req);
@@ -15,8 +15,9 @@ export async function GET(
       return unauthorized();
     }
 
+    const { id } = await params;
     await connectDb();
-    const user = await User.findById(params.id).select('-password');
+    const user = await User.findById(id).select('-password');
 
     if (!user) {
       return NextResponse.json(
@@ -38,7 +39,7 @@ export async function GET(
 // PUT endpoint to update a user
 export async function PUT(
   req: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
     const userData = authenticateRequest(req);
@@ -46,6 +47,7 @@ export async function PUT(
       return unauthorized();
     }
 
+    const { id } = await params;
     await connectDb();
     const updates = await req.json();
     
@@ -54,7 +56,7 @@ export async function PUT(
       delete updates.password;
     }
 
-    const user = await User.findById(params.id);
+    const user = await User.findById(id);
     if (!user) {
       return NextResponse.json(
         { error: 'User not found' },
@@ -73,7 +75,7 @@ export async function PUT(
 
     // Check if user is updating their own profile or is a primary member updating a team member
     if (
-      userData.userId !== params.id && 
+      userData.userId !== id && 
       !(currentUser.isPrimary && user.parentId?.toString() === currentUser._id.toString())
     ) {
       return NextResponse.json(
@@ -84,7 +86,7 @@ export async function PUT(
 
     // Update user
     const updatedUser = await User.findByIdAndUpdate(
-      params.id,
+      id,
       { $set: updates },
       { new: true }
     ).select('-password');
@@ -102,7 +104,7 @@ export async function PUT(
 // DELETE endpoint to remove a user
 export async function DELETE(
   req: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
     const userData = authenticateRequest(req);
@@ -110,10 +112,11 @@ export async function DELETE(
       return unauthorized();
     }
 
+    const { id } = await params;
     await connectDb();
     
     // Find the user to delete
-    const userToDelete = await User.findById(params.id);
+    const userToDelete = await User.findById(id);
     if (!userToDelete) {
       return NextResponse.json(
         { error: 'User not found' },
@@ -150,7 +153,7 @@ export async function DELETE(
     }
 
     // Delete the user
-    await User.findByIdAndDelete(params.id);
+    await User.findByIdAndDelete(id);
 
     return NextResponse.json({ success: true });
   } catch (error) {

@@ -4,15 +4,10 @@ import connectDb from '../../../../lib/db';
 import User, { UserRole } from '../../../../models/User';
 import { authenticateRequest, unauthorized } from '../../../../lib/auth';
 
-// No longer need RouteContext if typing directly in function signature
-// interface RouteContext {
-//   params: { id: string };
-// }
-
 // PUT endpoint to update any user (admin only)
 export async function PUT(
   req: NextRequest,
-  { params }: { params: { id: string } } // Directly type params here
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
     const userData = authenticateRequest(req);
@@ -21,7 +16,7 @@ export async function PUT(
     }
 
     await connectDb();
-
+    
     // Check if current user is admin
     const admin = await User.findById(userData.userId);
     if (!admin || admin.role !== UserRole.ADMIN) {
@@ -32,13 +27,14 @@ export async function PUT(
     }
 
     const updates = await req.json();
-
+    const { id } = await params; // Await the params Promise
+    
     // Remove password from updates if it's empty
     if (updates.password === '') {
       delete updates.password;
     }
 
-    const user = await User.findById(params.id);
+    const user = await User.findById(id);
     if (!user) {
       return NextResponse.json(
         { error: 'User not found' },
@@ -48,7 +44,7 @@ export async function PUT(
 
     // Update user
     const updatedUser = await User.findByIdAndUpdate(
-      params.id,
+      id,
       { $set: updates },
       { new: true }
     ).select('-password');
@@ -66,7 +62,7 @@ export async function PUT(
 // DELETE endpoint to remove any user (admin only)
 export async function DELETE(
   req: NextRequest,
-  { params }: { params: { id: string } } // Directly type params here
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
     const userData = authenticateRequest(req);
@@ -75,7 +71,7 @@ export async function DELETE(
     }
 
     await connectDb();
-
+    
     // Check if current user is admin
     const admin = await User.findById(userData.userId);
     if (!admin || admin.role !== UserRole.ADMIN) {
@@ -84,9 +80,11 @@ export async function DELETE(
         { status: 403 }
       );
     }
-
+    
+    const { id } = await params; // Await the params Promise
+    
     // Find the user to delete
-    const userToDelete = await User.findById(params.id);
+    const userToDelete = await User.findById(id);
     if (!userToDelete) {
       return NextResponse.json(
         { error: 'User not found' },
@@ -103,10 +101,10 @@ export async function DELETE(
     }
 
     // Delete the user
-    await User.findByIdAndDelete(params.id);
+    await User.findByIdAndDelete(id);
 
     // If user had team members, delete them as well (or orphan them)
-    await User.deleteMany({ parentId: params.id });
+    await User.deleteMany({ parentId: id });
 
     return NextResponse.json({ success: true });
   } catch (error) {

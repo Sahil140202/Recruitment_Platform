@@ -49,7 +49,7 @@ async function hasAccessToJob(userData: JwtPayload, job: { status: string; poste
 
 export async function GET(
   req: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
     const userData = authenticateRequest(req);
@@ -59,7 +59,7 @@ export async function GET(
 
     await connectDb();
     
-    const id = params.id;
+    const { id } = await params;
     
     // Ensure id is a valid ObjectId format
     if (!id || id.length !== 24) {
@@ -110,7 +110,7 @@ export async function GET(
 
 export async function PUT(
   req: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
     const userData = authenticateRequest(req);
@@ -120,7 +120,7 @@ export async function PUT(
 
     await connectDb();
     
-    const id = params.id;
+    const { id } = await params;
     
     // Validate ID
     if (!id || id.length !== 24) {
@@ -196,7 +196,7 @@ export async function PUT(
 
 export async function DELETE(
   req: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
     const userData = authenticateRequest(req);
@@ -206,7 +206,7 @@ export async function DELETE(
 
     await connectDb();
     
-    const id = params.id;
+    const { id } = await params;
     
     // Validate ID
     if (!id || id.length !== 24) {

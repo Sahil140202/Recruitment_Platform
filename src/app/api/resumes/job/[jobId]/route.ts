@@ -54,7 +54,7 @@ async function hasAccessToJobResumes(userData: JwtPayload, job: { status: string
 
 export async function GET(
   req: NextRequest,
-  { params }: { params: { jobId: string } }
+  { params }: { params: Promise<{ jobId: string }> }
 ) {
   try {
     const userData = authenticateRequest(req);
@@ -64,7 +64,7 @@ export async function GET(
 
     await connectDb();
     
-    const jobId = params.jobId;
+    const { jobId } = await params;
     
     // Ensure jobId is a valid ObjectId format
     if (!jobId || jobId.length !== 24) {

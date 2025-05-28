@@ -7,7 +7,7 @@ import { authenticateRequest, unauthorized, forbidden } from './../../../lib/aut
 
 export async function GET(
   req: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
     const userData = authenticateRequest(req);
@@ -15,7 +15,9 @@ export async function GET(
 
     await connectDb();
 
-    const resume = await Resume.findById(params.id).populate({
+    const { id } = await params;
+
+    const resume = await Resume.findById(id).populate({
       path: 'screeningAnswers.questionId',
       model: 'ScreeningQuestion',
     });

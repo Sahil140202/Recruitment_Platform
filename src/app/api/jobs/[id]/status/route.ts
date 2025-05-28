@@ -49,7 +49,9 @@ async function hasAccessToModifyJobQuestions(userData: JwtPayload, jobId: string
 // PUT - Update job status
 export async function PUT(
   req: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
+// Then await it first
+
 ) {
   try {
     const userData = authenticateRequest(req);
@@ -59,7 +61,7 @@ export async function PUT(
 
     await connectDb();
     
-    const id = params.id;
+    const { id } = await params;
     
     // Ensure id is a valid ObjectId format
     if (!id || id.length !== 24) {
