@@ -272,7 +272,7 @@ export default function CreateJobForm() {
   }, [isSuccess, router]);
 
   // List of common currencies
-  const currencies = ["USD", "EUR", "GBP", "INR", "CAD", "AUD", "SGD", "AED"];
+  const currencies = ["USD", "EUR", "GBP", "INR", "CAD", "AUD", "SGD", "AED", "SAR" , "JPY", "CNY", "RUB", "BRL", "ZAR", "MXN", "NZD" , "KWD" , "CNH" , "JOD" , "TRY" , "Rp" , "PHP" , ];
 
   // List of job types
   const jobTypes = [
