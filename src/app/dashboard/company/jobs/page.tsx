@@ -169,7 +169,7 @@ export default function JobsListPage() {
                         </td>
                         {isPrimary && (
                           <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                            {job.postedBy === user?._id
+                            {job.postedBy?.toString() === user?.id
                               ? "You"
                               : job.postedByName || "Team Member"}
                           </td>

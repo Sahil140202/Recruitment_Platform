@@ -21,13 +21,13 @@ import {
 import { format } from "date-fns";
 import { IJob } from "@/app/models/Job";
 
-export default function RecruiterJobDetailsPage({
+export default async function RecruiterJobDetailsPage({
   params,
 }: {
-  params: { id: string };
+  params: Promise<{ id: string }>;
 }) {
   const router = useRouter();
-  const { data: job, isLoading } = useGetJobByIdQuery(params.id);
+  const { data: job, isLoading } = useGetJobByIdQuery((await params).id);
 
   // Format job type for display
   const formatJobType = (jobType: string) => {
@@ -93,9 +93,9 @@ export default function RecruiterJobDetailsPage({
                         Active
                       </span>
                       <button
-                        onClick={() =>
+                        onClick={ async () =>
                           router.push(
-                            `/dashboard/recruiter/jobs/${params.id}/apply`
+                            `/dashboard/recruiter/jobs/${(await params).id}/apply`
                           )
                         }
                         className="inline-flex items-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"

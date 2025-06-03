@@ -13,9 +13,9 @@ import { format } from "date-fns";
 import { toast } from "react-hot-toast";
 import { JobStatus } from "../../../../../constants/jobStatus";
 
-export default function ViewJobPage({ params }: { params: { id: string } }) {
+export default async function ViewJobPage({ params }: { params: Promise<{ id: string }> }) {
   const router = useRouter();
-  const { data: job, isLoading, refetch } = useGetJobByIdQuery(params.id);
+  const { data: job, isLoading, refetch } = useGetJobByIdQuery((await params).id);
   const [updateJobStatus, { isLoading: isUpdating }] =
     useUpdateJobStatusMutation();
   const [isStatusMenuOpen, setIsStatusMenuOpen] = useState(false);
@@ -37,12 +37,12 @@ export default function ViewJobPage({ params }: { params: { id: string } }) {
   const handleStatusChange = async (status: JobStatus) => {
     try {
       console.log("Attempting to update job status:", {
-        id: params.id,
+        id: (await params).id,
         status,
       });
 
       const result = await updateJobStatus({
-        id: params.id,
+        id: (await params).id,
         status,
       }).unwrap();
 
@@ -186,8 +186,8 @@ export default function ViewJobPage({ params }: { params: { id: string } }) {
                       )}
                     </div>
                     <button
-                      onClick={() =>
-                        router.push(`/dashboard/company/jobs/${params.id}/edit`)
+                      onClick={async () =>
+                        router.push(`/dashboard/company/jobs/${(await params).id}/edit`)
                       }
                       className="inline-flex items-center px-3 py-2 border border-gray-300 shadow-sm text-sm leading-4 font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
                     >
@@ -195,9 +195,9 @@ export default function ViewJobPage({ params }: { params: { id: string } }) {
                       Edit Job
                     </button>
                     <button
-                      onClick={() =>
+                      onClick={async () =>
                         router.push(
-                          `/dashboard/company/jobs/${params.id}/questions`
+                          `/dashboard/company/jobs/${(await params).id}/questions`
                         )
                       }
                       className="inline-flex items-center px-3 py-2 border border-gray-300 shadow-sm text-sm leading-4 font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
@@ -206,7 +206,7 @@ export default function ViewJobPage({ params }: { params: { id: string } }) {
                       Screening Questions
                     </button>
                     <button
-                      onClick={() => router.push(`${params.id}/resumes`)}
+                      onClick={async () => router.push(`${(await params).id}/resumes`)}
                       className="px-4 py-2 bg-green-600 text-white rounded-md hover:bg-green-700"
                     >
                       View Resumes

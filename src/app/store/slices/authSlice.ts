@@ -1,8 +1,8 @@
-//src/app/store/slices/authSlice.ts
 import { createSlice, PayloadAction } from '@reduxjs/toolkit';
 import { UserRole } from '../../models/User';
 
-interface User {
+// Server-side user with MongoDB _id
+interface ServerUser {
   _id: import("mongoose").Types.ObjectId;
   id: string;
   name: string;
@@ -11,8 +11,18 @@ interface User {
   isPrimary: boolean;
 }
 
+// Client-side user without MongoDB _id
+interface ClientUser {
+  id: string;
+  name: string;
+  email: string;
+  role: UserRole;
+  isPrimary: boolean;
+}
+
+// Use ClientUser for the auth state since we're on the client side
 interface AuthState {
-  user: User | null;
+  user: ClientUser | null;
   token: string | null;
   isAuthenticated: boolean;
   loading: boolean;
@@ -42,7 +52,7 @@ const authSlice = createSlice({
   name: 'auth',
   initialState,
   reducers: {
-    setCredentials: (state, action: PayloadAction<{ user: User; token: string }>) => {
+    setCredentials: (state, action: PayloadAction<{ user: ClientUser; token: string }>) => {
       state.user = action.payload.user;
       state.token = action.payload.token;
       state.isAuthenticated = true;
@@ -66,5 +76,6 @@ const authSlice = createSlice({
 });
 
 export const { setCredentials, logout } = authSlice.actions;
+export type { ClientUser, ServerUser }; // Export types for use elsewhere
 
 export default authSlice.reducer;

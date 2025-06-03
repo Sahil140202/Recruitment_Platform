@@ -16,9 +16,9 @@ const RichTextEditor = dynamic(() => import('../../../../../../components/RichTe
   loading: () => <div className="h-64 w-full border border-gray-300 rounded-md flex items-center justify-center">Loading editor...</div>
 });
 
-export default function EditJobPage({ params }: { params: { id: string } }) {
+export default async function EditJobPage({ params }: { params: Promise<{ id: string }> }) {
   const router = useRouter();
-  const { data: job, isLoading } = useGetJobByIdQuery(params.id);
+  const { data: job, isLoading } = useGetJobByIdQuery((await params).id);
   const [updateJob, { isLoading: isUpdating }] = useUpdateJobMutation();
   
   // Form state
@@ -148,12 +148,12 @@ export default function EditJobPage({ params }: { params: { id: string } }) {
     
     try {
       await updateJob({ 
-        id: params.id, 
+        id: ( await params).id, 
         job: formData 
       }).unwrap();
       
       toast.success('Job updated successfully');
-      router.push(`/dashboard/company/jobs/${params.id}`);
+      router.push(`/dashboard/company/jobs/${(await params).id}`);
     } catch (error) {
       toast.error('Failed to update job');
       console.error('Error updating job:', error);
@@ -167,7 +167,7 @@ export default function EditJobPage({ params }: { params: { id: string } }) {
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="mb-6">
               <button
-                onClick={() => router.push(`/dashboard/company/jobs/${params.id}`)}
+                onClick={async () => router.push(`/dashboard/company/jobs/${(await params).id}`)}
                 className="inline-flex items-center text-sm font-medium text-indigo-600 hover:text-indigo-900"
               >
                 <ArrowLeft className="mr-2 h-4 w-4" />

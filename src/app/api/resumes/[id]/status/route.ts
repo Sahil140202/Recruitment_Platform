@@ -107,7 +107,7 @@ export async function PUT(
         updateFields.interviewedAt = now;
         break;
       // Fixed: Use correct enum value
-      case ResumeStatus.SELECTED:
+      case ResumeStatus.SELECTED_IN_FINAL_INTERVIEW:
         updateFields.selectedAt = now;
         break;
       case ResumeStatus.OFFERED:

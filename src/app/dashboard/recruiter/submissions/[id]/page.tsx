@@ -30,9 +30,9 @@ import {
 import { format } from 'date-fns';
 import { ResumeStatus } from '@/app/models/Resume';
 
-export default function ResumeDetail({ params }: { params: { id: string } }) {
+export default async function ResumeDetail({ params }: { params: Promise<{ id: string }> }) {
   const router = useRouter();
-  const { data: resume, isLoading: resumeLoading, error: resumeError } = useGetResumeByIdQuery(params.id);
+  const { data: resume, isLoading: resumeLoading, error: resumeError } = useGetResumeByIdQuery((await params).id);
   
   // Always call the hook with a fallback value when jobId might be undefined
   const jobId = resume?.jobId ? resume.jobId.toString() : 'placeholder';

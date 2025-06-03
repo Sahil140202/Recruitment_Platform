@@ -29,9 +29,9 @@ import ProtectedLayout from "@/components/layout/ProtectedLayout";
 import DashboardLayout from "@/components/layout/DashboardLayout";
 import { format } from "date-fns";
 
-export default function AdminResumeView({ params }: { params: { id: string } }) {
+export default async function AdminResumeView({ params }: { params: Promise<{ id: string }> }) {
   const router = useRouter();
-  const { data: resume, isLoading, error } = useGetResumeByIdQuery(params.id);
+  const { data: resume, isLoading, error } = useGetResumeByIdQuery((await params).id);
 
   const getStatusColor = (status: ResumeStatus) => {
     switch (status) {

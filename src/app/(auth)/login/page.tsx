@@ -10,8 +10,9 @@ import { RootState } from './../../store/index';
 import { UserRole } from '../../../constants/userRoles';
 import { motion } from 'framer-motion';
 import { Eye, EyeOff, User, Lock, ArrowRight } from 'lucide-react';
+import { Suspense } from "react";
 
-export default function LoginPage() {
+function LoginContent() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -57,12 +58,20 @@ export default function LoginPage() {
 
     try {
       const result = await login({ email, password }).unwrap();
+      
+      // Transform the user data to match ClientUser interface
+      // Remove _id and ensure we have the correct structure
+      const clientUser = {
+        id: result.user.id,
+        name: result.user.name,
+        email: result.user.email,
+        role: result.user.role as UserRole,
+        isPrimary: result.user.isPrimary,
+      };
+
       dispatch(setCredentials({
-        ...result,
-        user: {
-          ...result.user,
-          role: result.user.role as UserRole,
-        },
+        user: clientUser,
+        token: result.token,
       }));
       
       // Redirection will be handled by the useEffect above
@@ -272,5 +281,14 @@ export default function LoginPage() {
         </motion.div>
       </motion.div>
     </div>
+  );
+}
+
+
+export default function LoginPage() {
+  return (
+    <Suspense fallback={<div>Loading...</div>}>
+      <LoginContent />
+    </Suspense>
   );
 }

@@ -27,14 +27,14 @@ const COMMISSION_CONFIG = {
   MAX_COMMISSION_PERCENTAGE: 50,
 };
 
-export default function AdminJobEditPage({
+export default async function AdminJobEditPage({
   params,
 }: {
-  params: { id: string };
+  params: Promise<{ id: string }>;
 }) {
   const { user } = useSelector((state: RootState) => state.auth);
   const router = useRouter();
-  const { id } = params;
+  const { id } = await params;
 
   const {
     data: job,

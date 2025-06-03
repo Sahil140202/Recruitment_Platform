@@ -26,51 +26,58 @@ export default function RegisterPage() {
   const router = useRouter();
 
   const handleRegister = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setError('');
+  e.preventDefault();
+  setError('');
 
-    if (password !== confirmPassword) {
-      setError('Passwords do not match');
-      return;
+  if (password !== confirmPassword) {
+    setError('Passwords do not match');
+    return;
+  }
+
+  try {
+    const result = await register({
+      name,
+      email,
+      password,
+      phone,
+      role,
+    }).unwrap();
+
+    // Transform the user data to match ClientUser interface
+    // Remove _id and ensure we have the correct structure
+    const clientUser = {
+      id: result.user.id,
+      name: result.user.name,
+      email: result.user.email,
+      role: result.user.role as UserRole,
+      isPrimary: result.user.isPrimary,
+    };
+
+    dispatch(setCredentials({
+      user: clientUser,
+      token: result.token,
+    }));
+
+    switch (result.user.role) {
+      case 'COMPANY':
+        router.push('/dashboard/company');
+        break;
+      case 'RECRUITER':
+        router.push('/dashboard/recruiter');
+        break;
+      case 'ADMIN':
+        router.push('/dashboard/admin');
+        break;
+      case 'INTERNAL':
+        router.push('/dashboard/internal');
+        break;
+      default:
+        router.push('/');
     }
-
-    try {
-      const result = await register({
-        name,
-        email,
-        password,
-        phone,
-        role,
-      }).unwrap();
-
-      dispatch(setCredentials({
-        ...result,
-        user: {
-          ...result.user,
-          role: result.user.role as UserRole, // Ensure the role is cast to the correct type
-        },
-      }));
-
-      switch (result.user.role) {
-        case 'COMPANY':
-          router.push('/dashboard/company');
-          break;
-        case 'RECRUITER':
-          router.push('/dashboard/recruiter');
-          break;
-        case 'ADMIN':
-          router.push('/dashboard/admin');
-          break;
-        case 'INTERNAL':
-          router.push('/dashboard/internal');
-          break;
-        default:
-          router.push('/');
-      }
-    } catch (err: any) {
-      setError(err.data?.error || 'Registration failed. Please try again.');
-    }
-  };
+  } catch (err: any) {
+    setError(err.data?.error || 'Registration failed. Please try again.');
+  }
+};
 
   const containerVariants = {
     hidden: { opacity: 0 },

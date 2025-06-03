@@ -9,6 +9,7 @@ import { toast } from "react-hot-toast";
 import ProtectedLayout from "../../../../components/layout/ProtectedLayout";
 import DashboardLayout from "../../../../components/layout/DashboardLayout";
 import { RootState } from "../../../store/index";
+import { Suspense } from "react";
 import {
   useGetUsersQuery,
   useDeleteUserMutation,
@@ -17,7 +18,7 @@ import {
 import LoadingSpinner from "../../../../components/ui/LoadingSpinner";
 import { UserRole } from "../../../../constants/userRoles";
 
-export default function AdminUsersPage() {
+function AdminUsersContent() {
   const { user } = useSelector((state: RootState) => state.auth);
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -580,5 +581,14 @@ export default function AdminUsersPage() {
         </div>
       </DashboardLayout>
     </ProtectedLayout>
+  );
+}
+
+
+export default function AdminUsersPage() {
+  return (
+    <Suspense fallback={<div>Loading...</div>}>
+      <AdminUsersContent />
+    </Suspense>
   );
 }

@@ -10,9 +10,9 @@ import { toast } from 'react-hot-toast';
 import { QuestionType } from './../../../../../types/ScreeningQuestionTypes';
 import { ObjectId } from 'mongoose';
 
-export default function JobQuestionsPage({ params }: { params: { id: string } }) {
+export default async function JobQuestionsPage({ params }: { params: Promise<{ id: string }> }) {
   const router = useRouter();
-  const { data: job, isLoading, refetch } = useGetJobByIdQuery(params.id);
+  const { data: job, isLoading, refetch } = useGetJobByIdQuery(( await params).id);
   const [addQuestion, { isLoading: isAdding }] = useAddScreeningQuestionMutation();
   
   // Form state
@@ -49,7 +49,7 @@ export default function JobQuestionsPage({ params }: { params: { id: string } })
     
     try {
       await addQuestion({
-        jobId: params.id,
+        jobId: (await params).id,
         ...formData,
         required: false
       }).unwrap();
@@ -75,7 +75,7 @@ export default function JobQuestionsPage({ params }: { params: { id: string } })
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="mb-6">
               <button
-                onClick={() => router.push(`/dashboard/company/jobs/${params.id}`)}
+                onClick={async () => router.push(`/dashboard/company/jobs/${(await params).id}`)}
                 className="inline-flex items-center text-sm font-medium text-indigo-600 hover:text-indigo-900"
               >
                 <ArrowLeft className="mr-2 h-4 w-4" />

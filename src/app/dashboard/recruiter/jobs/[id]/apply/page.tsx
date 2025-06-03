@@ -9,13 +9,13 @@ import DashboardLayout from "../../../../../../components/layout/DashboardLayout
 import { Loader2, ArrowLeft, FileUp, Check, AlertCircle } from "lucide-react";
 import { toast } from "react-hot-toast";
 
-export default function ApplyForJobPage({
+export default async function ApplyForJobPage({
   params,
 }: {
-  params: { id: string };
+  params: Promise<{ id: string }>;
 }) {
   const router = useRouter();
-  const { data: job, isLoading } = useGetJobByIdQuery(params.id);
+  const { data: job, isLoading } = useGetJobByIdQuery((await params).id);
   const [uploadResume, { isLoading: isUploading }] = useUploadResumeMutation();
 
   // Form states
@@ -68,7 +68,7 @@ export default function ApplyForJobPage({
 
     try {
       const formData = new FormData();
-      formData.append("jobId", params.id);
+      formData.append("jobId", (await params).id);
       formData.append("candidateName", candidateName);
       formData.append("email", email);
       formData.append("phone", phone);
@@ -144,8 +144,8 @@ export default function ApplyForJobPage({
           <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="mb-6">
               <button
-                onClick={() =>
-                  router.push(`/dashboard/recruiter/jobs/${params.id}`)
+                onClick={async () =>
+                  router.push(`/dashboard/recruiter/jobs/${(await params).id}`)
                 }
                 className="inline-flex items-center text-sm font-medium text-indigo-600 hover:text-indigo-900"
               >

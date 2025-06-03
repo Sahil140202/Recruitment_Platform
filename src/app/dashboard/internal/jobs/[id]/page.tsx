@@ -13,10 +13,10 @@ import LoadingSpinner from '../../../../../components/ui/LoadingSpinner';
 import { UserRole } from '../../../../../constants/userRoles';
 import { JobStatus } from '../../../../../constants/jobStatus';
 
-export default function AdminJobDetailPage({ params }: { params: { id: string } }) {
+export default async function AdminJobDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { user } = useSelector((state: RootState) => state.auth);
   const router = useRouter();
-  const { id } = params;
+  const { id } = await params;
   
   const { data: job, isLoading, error, refetch } = useGetJobByIdQuery(id);
   const [updateJobStatus] = useUpdateJobStatusMutation();

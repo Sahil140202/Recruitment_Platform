@@ -20,10 +20,10 @@ interface ScreeningQuestion {
   required: boolean;
 }
 
-export default function AdminJobQuestionsPage({ params }: { params: { id: string } }) {
+export default async function AdminJobQuestionsPage({ params }: { params:Promise< { id: string } > }) {
   const { user } = useSelector((state: RootState) => state.auth);
   const router = useRouter();
-  const { id } = params;
+  const { id } = await params;
 
   const { data: job, isLoading: isJobLoading, error: jobError } = useGetJobByIdQuery(id);
   const [addScreeningQuestion] = useAddScreeningQuestionMutation();

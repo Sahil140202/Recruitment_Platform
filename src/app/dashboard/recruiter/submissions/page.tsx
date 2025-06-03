@@ -24,6 +24,7 @@ import {
   XCircle,
 } from "lucide-react";
 import ErrorAlert from "../../../../components/ui/ErrorAlert";
+import { Suspense } from "react";
 import ProtectedLayout from "../../../../components/layout/ProtectedLayout";
 import DashboardLayout from "../../../../components/layout/DashboardLayout";
 import RecruiterResumeView from "../../../../components/recruiter/RecruiterResumeView";
@@ -31,7 +32,7 @@ import { ResumeStatus } from "@/app/models/Resume";
 import { useSelector } from "react-redux";
 import { RootState } from "../../../store";
 
-export default function RecruiterSubmissionsPage() {
+function RecruiterSubmissionsPageContent() {
   // Get URL parameters
   const searchParams = useSearchParams();
   const jobIdFromUrl = searchParams.get("jobId");
@@ -394,7 +395,7 @@ export default function RecruiterSubmissionsPage() {
                       <option value="">All Recruiters</option>
                       {uniqueRecruiters.map((recruiter) => (
                         <option key={recruiter.id} value={recruiter.id}>
-                          {recruiter.id?.toString() === user?._id?.toString()
+                          {recruiter.id?.toString() === user?.id?.toString()
                             ? "You"
                             : recruiter.name?.toString()}
                         </option>
@@ -487,7 +488,7 @@ export default function RecruiterSubmissionsPage() {
                         {isPrimary && (
                           <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                             {resume.submittedBy?.toString() ===
-                            user?._id?.toString()
+                            user?.id?.toString()
                               ? "You"
                               : resume.submittedByName || "Team Member"}
                           </td>
@@ -607,5 +608,14 @@ export default function RecruiterSubmissionsPage() {
         </div>
       </DashboardLayout>
     </ProtectedLayout>
+  );
+}
+
+
+export default function RecruiterSubmissionsPage() {
+  return (
+    <Suspense fallback={<div>Loading...</div>}>
+      <RecruiterSubmissionsPageContent />
+    </Suspense>
   );
 }

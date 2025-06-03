@@ -17,7 +17,12 @@ const ResumeCountBadge: React.FC<ResumeCountBadgeProps> = ({ jobId }) => {
     );
   }
   
-  const count = resumes?.length || 0;
+  let count = 0;
+  if (Array.isArray(resumes)) {
+    count = resumes.length;
+  } else if (resumes && Array.isArray((resumes as any).results)) {
+    count = (resumes as any).results.length;
+  }
   
   return (
     <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium

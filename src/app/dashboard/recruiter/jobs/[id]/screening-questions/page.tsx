@@ -8,13 +8,13 @@ import DashboardLayout from "../../../../../../components/layout/DashboardLayout
 import { Loader2, ArrowLeft, FileCheck, AlertCircle } from "lucide-react";
 import { toast } from "react-hot-toast";
 
-export default function ScreeningQuestionsPage({
+export default async function ScreeningQuestionsPage({
   params,
 }: {
-  params: { id: string };
+  params: Promise<{ id: string }>;
 }) {
   const router = useRouter();
-  const { data: job, isLoading } = useGetJobByIdQuery(params.id);
+  const { data: job, isLoading } = useGetJobByIdQuery((await params).id);
 
   // State for storing answers to screening questions
   const [screeningAnswers, setScreeningAnswers] = useState<{
@@ -26,21 +26,24 @@ export default function ScreeningQuestionsPage({
 
   // Load candidate form data from sessionStorage if it exists
   useEffect(() => {
-    const savedFormData = sessionStorage.getItem("candidateFormData");
-    if (savedFormData) {
-      setCandidateFormData(JSON.parse(savedFormData));
-    } else {
-      // If no form data exists, redirect back to the main job details page
-      toast.error("Please fill candidate details first");
-      router.push(`/dashboard/recruiter/jobs/${params.id}`);
-    }
+    const fetchData = async () => {
+      const savedFormData = sessionStorage.getItem("candidateFormData");
+      if (savedFormData) {
+        setCandidateFormData(JSON.parse(savedFormData));
+      } else {
+        // If no form data exists, redirect back to the main job details page
+        toast.error("Please fill candidate details first");
+        router.push(`/dashboard/recruiter/jobs/${(await params).id}`);
+      }
 
-    // Load any previously saved screening answers
-    const savedAnswers = sessionStorage.getItem("screeningAnswers");
-    if (savedAnswers) {
-      setScreeningAnswers(JSON.parse(savedAnswers));
-    }
-  }, [params.id, router]);
+      // Load any previously saved screening answers
+      const savedAnswers = sessionStorage.getItem("screeningAnswers");
+      if (savedAnswers) {
+        setScreeningAnswers(JSON.parse(savedAnswers));
+      }
+    };
+    fetchData();
+  }, [(await params).id, router]);
 
   // Handle answer change
   const handleAnswerChange = (questionId: string, value: string) => {
@@ -51,7 +54,7 @@ export default function ScreeningQuestionsPage({
   };
 
   // Handle form submission
-  const handleSubmit = (e: FormEvent) => {
+  const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
 
     // Store screening answers in sessionStorage
@@ -62,7 +65,7 @@ export default function ScreeningQuestionsPage({
 
     // Navigate back to the job details page
     toast.success("Screening questions saved");
-    router.push(`/dashboard/recruiter/jobs/${params.id}`);
+    router.push(`/dashboard/recruiter/jobs/${(await params).id}`);
   };
 
   return (
@@ -72,8 +75,8 @@ export default function ScreeningQuestionsPage({
           <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="mb-6">
               <button
-                onClick={() =>
-                  router.push(`/dashboard/recruiter/jobs/${params.id}`)
+                onClick={async () =>
+                  router.push(`/dashboard/recruiter/jobs/${(await params).id}`)
                 }
                 className="inline-flex items-center text-sm font-medium text-indigo-600 hover:text-indigo-900"
               >
@@ -126,8 +129,8 @@ export default function ScreeningQuestionsPage({
                     <div className="flex justify-between pt-4">
                       <button
                         type="button"
-                        onClick={() =>
-                          router.push(`/dashboard/recruiter/jobs/${params.id}`)
+                        onClick={async () =>
+                          router.push(`/dashboard/recruiter/jobs/${(await params).id}`)
                         }
                         className="inline-flex items-center px-4 py-2 border border-gray-300 shadow-sm text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
                       >
