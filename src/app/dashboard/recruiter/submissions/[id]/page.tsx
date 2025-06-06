@@ -2,11 +2,11 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { useRouter } from 'next/navigation';
+import { useParams, useRouter } from 'next/navigation';
 import { useGetResumeByIdQuery } from '../../../../store/services/resumesApi';
 import {  useGetJobByIdQuery } from '../../../../store/services/jobsApi';
-import ProtectedLayout from '../../../../../components/layout/ProtectedLayout';
-import DashboardLayout from '../../../../../components/layout/DashboardLayout';
+import ProtectedLayout from '@/app/components/layout/ProtectedLayout';
+import DashboardLayout from '@/app/components/layout/DashboardLayout';
 import { 
   ArrowLeft, 
   User, 
@@ -30,9 +30,13 @@ import {
 import { format } from 'date-fns';
 import { ResumeStatus } from '@/app/models/Resume';
 
-export default async function ResumeDetail({ params }: { params: Promise<{ id: string }> }) {
+export default function ResumeDetail() {
   const router = useRouter();
-  const { data: resume, isLoading: resumeLoading, error: resumeError } = useGetResumeByIdQuery((await params).id);
+      const params = useParams();
+      const id = params?.id as string;
+      
+      // const { user } = useSelector((state: RootState) => state.auth);
+  const { data: resume, isLoading: resumeLoading, error: resumeError } = useGetResumeByIdQuery(id);
   
   // Always call the hook with a fallback value when jobId might be undefined
   const jobId = resume?.jobId ? resume.jobId.toString() : 'placeholder';

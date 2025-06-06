@@ -2,7 +2,7 @@
 
 import { useRouter } from 'next/navigation';
 import { useDispatch } from 'react-redux';
-import { logout } from './../app/store/slices/authSlice';
+import { logout } from '@/app/store/slices/authSlice';
 
 export default function LogoutButton() {
   const dispatch = useDispatch();

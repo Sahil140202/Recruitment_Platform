@@ -4,7 +4,7 @@
 import { useState, useEffect } from "react";
 import { useSearchParams } from "next/navigation";
 import { useGetRecruiterSubmissionsQuery } from "../../../store/services/resumesApi";
-import ResumeStatusBadge from "../../../../components/company/ResumeStatusBadge";
+import ResumeStatusBadge from "@/app/components/company/ResumeStatusBadge";
 import {
   Loader2,
   Filter,
@@ -23,11 +23,11 @@ import {
   HandHeart,
   XCircle,
 } from "lucide-react";
-import ErrorAlert from "../../../../components/ui/ErrorAlert";
+import ErrorAlert from "@/app/components/ui/ErrorAlert";
 import { Suspense } from "react";
-import ProtectedLayout from "../../../../components/layout/ProtectedLayout";
-import DashboardLayout from "../../../../components/layout/DashboardLayout";
-import RecruiterResumeView from "../../../../components/recruiter/RecruiterResumeView";
+import ProtectedLayout from "@/app/components/layout/ProtectedLayout";
+import DashboardLayout from "@/app/components/layout/DashboardLayout";
+import RecruiterResumeView from "@/app/components/recruiter/RecruiterResumeView";
 import { ResumeStatus } from "@/app/models/Resume";
 import { useSelector } from "react-redux";
 import { RootState } from "../../../store";

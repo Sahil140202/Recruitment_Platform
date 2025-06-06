@@ -1,21 +1,21 @@
 "use client";
 
 import { useState, useRef, FormEvent, useEffect } from "react";
-import { useRouter } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import { useGetJobByIdQuery } from "../../../../../store/services/jobsApi";
 import { useUploadResumeMutation } from "../../../../../store/services/resumesApi";
-import ProtectedLayout from "../../../../../../components/layout/ProtectedLayout";
-import DashboardLayout from "../../../../../../components/layout/DashboardLayout";
+import ProtectedLayout from "@/app/components/layout/ProtectedLayout";
+import DashboardLayout from "@/app/components/layout/DashboardLayout";
 import { Loader2, ArrowLeft, FileUp, Check, AlertCircle } from "lucide-react";
 import { toast } from "react-hot-toast";
 
-export default async function ApplyForJobPage({
-  params,
-}: {
-  params: Promise<{ id: string }>;
-}) {
+export default function ApplyForJobPage() {
   const router = useRouter();
-  const { data: job, isLoading } = useGetJobByIdQuery((await params).id);
+      const params = useParams();
+      const id = params?.id as string;
+      
+      // const { user } = useSelector((state: RootState) => state.auth);
+  const { data: job, isLoading } = useGetJobByIdQuery(id);
   const [uploadResume, { isLoading: isUploading }] = useUploadResumeMutation();
 
   // Form states
@@ -59,7 +59,7 @@ export default async function ApplyForJobPage({
   };
 
   // Handle form submission
-  const handleSubmit = async (e: FormEvent) => {
+  const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
     if (!selectedFile) {
       toast.error("Please select a resume file to upload");
@@ -68,7 +68,7 @@ export default async function ApplyForJobPage({
 
     try {
       const formData = new FormData();
-      formData.append("jobId", (await params).id);
+      formData.append("jobId", (params.id ?? "").toString());
       formData.append("candidateName", candidateName);
       formData.append("email", email);
       formData.append("phone", phone);
@@ -99,7 +99,7 @@ export default async function ApplyForJobPage({
         });
       }
 
-      await uploadResume(formData).unwrap();
+      uploadResume(formData).unwrap();
       toast.success("Resume uploaded successfully");
       setSubmitSuccess(true);
 
@@ -144,8 +144,8 @@ export default async function ApplyForJobPage({
           <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="mb-6">
               <button
-                onClick={async () =>
-                  router.push(`/dashboard/recruiter/jobs/${(await params).id}`)
+                onClick={ () =>
+                  router.push(`/dashboard/recruiter/jobs/${params.id}`)
                 }
                 className="inline-flex items-center text-sm font-medium text-indigo-600 hover:text-indigo-900"
               >

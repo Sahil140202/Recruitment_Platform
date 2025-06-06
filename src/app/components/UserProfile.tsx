@@ -2,8 +2,8 @@
 
 import { useState, useEffect } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
-import { RootState } from './../app/store/index';
-import { setCredentials } from './../app/store/slices/authSlice';
+import { RootState } from '@/app/store/index';
+import { setCredentials } from '@/app/store/slices/authSlice';
 
 interface UpdateProfileFormData {
   name: string;

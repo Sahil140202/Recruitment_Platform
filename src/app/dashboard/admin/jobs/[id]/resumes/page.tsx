@@ -4,13 +4,13 @@
 import { useState } from "react";
 import { useRouter, useParams } from "next/navigation";
 import { useGetResumesByJobIdQuery } from "../../../../../store/services/resumesApi";
-import { ResumeStatus } from "../../../../../../constants/resumeStatus";
-import ResumeStatusBadge from "../../../../../../components/company/ResumeStatusBadge";
-import ResumeDetailModal from "../../../../../../components/company/ResumeDetailModal";
+import { ResumeStatus } from "@/app/constants/resumeStatus";
+import ResumeStatusBadge from "@/app/components/company/ResumeStatusBadge";
+import ResumeDetailModal from "@/app/components/company/ResumeDetailModal";
 import { Loader2, ArrowLeft, FileQuestion } from "lucide-react";
-import ErrorAlert from "../../../../../../components/ui/ErrorAlert";
-import ProtectedLayout from "../../../../../../components/layout/ProtectedLayout";
-import DashboardLayout from "../../../../../../components/layout/DashboardLayout";
+import ErrorAlert from "@/app/components/ui/ErrorAlert";
+import ProtectedLayout from "@/app/components/layout/ProtectedLayout";
+import DashboardLayout from "@/app/components/layout/DashboardLayout";
 
 export default function AdminJobResumesPage() {
   const router = useRouter();

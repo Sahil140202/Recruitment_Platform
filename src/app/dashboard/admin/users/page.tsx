@@ -6,8 +6,8 @@ import { useSelector } from "react-redux";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { toast } from "react-hot-toast";
-import ProtectedLayout from "../../../../components/layout/ProtectedLayout";
-import DashboardLayout from "../../../../components/layout/DashboardLayout";
+import ProtectedLayout from "@/app/components/layout/ProtectedLayout";
+import DashboardLayout from "@/app/components/layout/DashboardLayout";
 import { RootState } from "../../../store/index";
 import { Suspense } from "react";
 import {
@@ -15,8 +15,8 @@ import {
   useDeleteUserMutation,
   useToggleUserStatusMutation,
 } from "../../../store/services/adminApi";
-import LoadingSpinner from "../../../../components/ui/LoadingSpinner";
-import { UserRole } from "../../../../constants/userRoles";
+import LoadingSpinner from "@/app/components/ui/LoadingSpinner";
+import { UserRole } from "@/app/constants/userRoles";
 
 function AdminUsersContent() {
   const { user } = useSelector((state: RootState) => state.auth);

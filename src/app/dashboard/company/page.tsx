@@ -2,8 +2,8 @@
 
 import { useState, useEffect } from "react";
 import { useSelector } from "react-redux";
-import ProtectedLayout from "../../../components/layout/ProtectedLayout";
-import DashboardLayout from "../../../components/layout/DashboardLayout";
+import ProtectedLayout from "@/app/components/layout/ProtectedLayout";
+import DashboardLayout from "@/app/components/layout/DashboardLayout";
 import { RootState } from "../../store/index";
 import TeamManagement from "./TeamManagement";
 import { useGetTeamMembersQuery } from "../../store/services/usersApi";

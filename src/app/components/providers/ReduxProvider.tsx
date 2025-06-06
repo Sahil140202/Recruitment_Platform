@@ -1,6 +1,6 @@
 'use client';
 
-import { store } from './../../app/store/index';
+import { store } from '@/app/store/index';
 import { Provider } from 'react-redux';
 import { ReactNode } from 'react';
 

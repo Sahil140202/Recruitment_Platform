@@ -2,12 +2,12 @@
 
 import { useState, useEffect, FormEvent } from "react";
 import { useSelector } from "react-redux";
-import { useRouter } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
 
-import ProtectedLayout from "../../../../../../components/layout/ProtectedLayout";
-import DashboardLayout from "../../../../../../components/layout/DashboardLayout";
-import LoadingSpinner from "../../../../../../components/ui/LoadingSpinner";
+import ProtectedLayout from "@/app/components/layout/ProtectedLayout";
+import DashboardLayout from "@/app/components/layout/DashboardLayout";
+import LoadingSpinner from "@/app/components/ui/LoadingSpinner";
 
 import { RootState } from "../../../../../store/index";
 import {
@@ -15,9 +15,9 @@ import {
   useUpdateJobMutation,
 } from "../../../../../store/services/jobsApi";
 
-import { UserRole } from "../../../../../../constants/userRoles";
-import { JobType } from "../../../../../../constants/jobType";
-import { JobStatus } from "../../../../../../constants/jobStatus";
+import { UserRole } from "@/app/constants/userRoles";
+import { JobType } from "@/app/constants/jobType";
+import { JobStatus } from "@/app/constants/jobStatus";
 
 // Commission configuration
 const COMMISSION_CONFIG = {
@@ -26,14 +26,12 @@ const COMMISSION_CONFIG = {
   MAX_COMMISSION_PERCENTAGE: 50,
 };
 
-export default async function InternalJobEditPage({
-  params,
-}: {
-  params: Promise<{ id: string }>;
-}) {
-  const { user } = useSelector((state: RootState) => state.auth);
+export default function InternalJobEditPage() {
   const router = useRouter();
-  const { id } = await params;
+        const params = useParams();
+        const id = params?.id as string;
+        
+        const { user } = useSelector((state: RootState) => state.auth);
 
   const {
     data: job,
@@ -318,11 +316,11 @@ export default async function InternalJobEditPage({
   };
 
   // Handle form submission
-  const handleSubmit = async (e: FormEvent) => {
+  const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
 
     try {
-      await updateJob({ id, job: formData }).unwrap();
+      updateJob({ id, job: formData }).unwrap();
       router.push(`/dashboard/internal/jobs/${id}`);
     } catch (error) {
       console.error("Failed to update job:", error);

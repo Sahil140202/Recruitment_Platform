@@ -3,11 +3,11 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import ProtectedLayout from '../../../../../components/layout/ProtectedLayout';
-import DashboardLayout from '../../../../../components/layout/DashboardLayout';
+import ProtectedLayout from '@/app/components/layout/ProtectedLayout';
+import DashboardLayout from '@/app/components/layout/DashboardLayout';
 import { useCreateInternalUserMutation } from '../../../../store/services/adminApi';
-import { UserRole } from '../../../../../constants/userRoles';
-import LoadingSpinner from '../../../../../components/ui/LoadingSpinner';
+import { UserRole } from '@/app/constants/userRoles';
+import LoadingSpinner from '@/app/components/ui/LoadingSpinner';
 
 export default function AddInternalUserPage() {
   const router = useRouter();

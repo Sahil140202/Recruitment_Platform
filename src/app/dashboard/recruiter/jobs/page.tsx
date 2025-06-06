@@ -4,8 +4,8 @@
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useGetJobsQuery } from "../../../store/services/jobsApi";
-import ProtectedLayout from "../../../../components/layout/ProtectedLayout";
-import DashboardLayout from "../../../../components/layout/DashboardLayout";
+import ProtectedLayout from "@/app/components/layout/ProtectedLayout";
+import DashboardLayout from "@/app/components/layout/DashboardLayout";
 import {
   Briefcase,
   Search,

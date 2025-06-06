@@ -5,17 +5,17 @@ import { useState, useEffect } from "react";
 import { useSelector } from "react-redux";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import ProtectedLayout from "../../../../components/layout/ProtectedLayout";
-import DashboardLayout from "../../../../components/layout/DashboardLayout";
+import ProtectedLayout from "@/app/components/layout/ProtectedLayout";
+import DashboardLayout from "@/app/components/layout/DashboardLayout";
 import { RootState } from "../../../store/index";
 import {
   useGetJobsQuery,
   useUpdateJobStatusMutation,
 } from "../../../store/services/jobsApi";
-import LoadingSpinner from "../../../../components/ui/LoadingSpinner";
-import { UserRole } from "../../../../constants/userRoles";
-import { JobType } from "../../../../constants/jobType";
-import { JobStatus } from "../../../../constants/jobStatus";
+import LoadingSpinner from "@/app/components/ui/LoadingSpinner";
+import { UserRole } from "@/app/constants/userRoles";
+import { JobType } from "@/app/constants/jobType";
+import { JobStatus } from "@/app/constants/jobStatus";
 import { IJob } from "@/app/models/Job";
 
 export default function InternalJobsPage() {

@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useGetTeamMembersQuery, useDeleteUserMutation } from '../../store/services/usersApi';
-import AddTeamMemberModal from '../../../components/recruiter/AddTeamMemberModal';
+import AddTeamMemberModal from '@/app/components/recruiter/AddTeamMemberModal';
 
 const TeamManagement: React.FC = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);

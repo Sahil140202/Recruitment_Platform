@@ -2,9 +2,9 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { useRouter } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import { useGetResumeByIdQuery } from "../../../../store/services/resumesApi";
-import { ResumeStatus } from "../../../../../constants/resumeStatus";
+import { ResumeStatus } from "@/app/constants/resumeStatus";
 import { 
   ArrowLeft, 
   User, 
@@ -25,13 +25,17 @@ import {
   MessageSquare,
   Award
 } from "lucide-react";
-import ProtectedLayout from "@/components/layout/ProtectedLayout";
-import DashboardLayout from "@/components/layout/DashboardLayout";
+import ProtectedLayout from "@/app/components/layout/ProtectedLayout";
+import DashboardLayout from "@/app/components/layout/DashboardLayout";
 import { format } from "date-fns";
 
-export default async function AdminResumeView({ params }: { params: Promise<{ id: string }> }) {
+export default function AdminResumeView() {
   const router = useRouter();
-  const { data: resume, isLoading, error } = useGetResumeByIdQuery((await params).id);
+      const params = useParams();
+      const id = params?.id as string;
+      
+      // const { user } = useSelector((state: RootState) => state.auth);
+  const { data: resume, isLoading, error } = useGetResumeByIdQuery(id);
 
   const getStatusColor = (status: ResumeStatus) => {
     switch (status) {

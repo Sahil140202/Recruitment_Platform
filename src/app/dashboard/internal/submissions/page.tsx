@@ -5,7 +5,7 @@ import {
   useGetAllSubmissionsQuery,
   useUpdateResumeStatusMutation,
 } from "../../../store/services/resumesApi";
-import ResumeStatusBadge from "../../../../components/company/ResumeStatusBadge";
+import ResumeStatusBadge from "@/app/components/company/ResumeStatusBadge";
 import {
   Loader2,
   Filter,
@@ -23,11 +23,11 @@ import {
   CheckCircle,
   AlertCircle,
 } from "lucide-react";
-import ErrorAlert from "../../../../components/ui/ErrorAlert";
-import ResumeDetailModal from "../../../../components/company/ResumeDetailModal";
-import ProtectedLayout from "../../../../components/layout/ProtectedLayout";
-import DashboardLayout from "../../../../components/layout/DashboardLayout";
-import { ResumeStatus } from "../../../../constants/resumeStatus";
+import ErrorAlert from "@/app/components/ui/ErrorAlert";
+import ResumeDetailModal from "@/app/components/company/ResumeDetailModal";
+import ProtectedLayout from "@/app/components/layout/ProtectedLayout";
+import DashboardLayout from "@/app/components/layout/DashboardLayout";
+import { ResumeStatus } from "@/app/constants/resumeStatus";
 import { useRouter } from "next/navigation";
 
 export default function AdminSubmissionsPage() {

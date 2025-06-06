@@ -1,6 +1,6 @@
 // components/recruiter/RecruiterResumeView.tsx
 import React, { useState, useEffect } from 'react';
-import { useGetResumeByIdQuery } from '../../app/store/services/resumesApi';
+import { useGetResumeByIdQuery } from '@/app/store/services/resumesApi';
 import { Loader2, X, Paperclip, Download, Clock } from 'lucide-react';
 import ResumeStatusBadge from '../company/ResumeStatusBadge';
 import ResumeStatusHistory from '../company/ResumeStatusHistory';

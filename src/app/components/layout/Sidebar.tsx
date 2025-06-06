@@ -138,7 +138,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useSelector } from 'react-redux';
-import { RootState } from './../../app/store/index';
+import { RootState } from '@/app/store/index';
 import { useState } from 'react';
 
 interface SidebarLink {

@@ -1,18 +1,20 @@
 'use client';
 
 import { useState } from 'react';
-import { useRouter } from 'next/navigation';
+import { useParams, useRouter } from 'next/navigation';
 import { useGetJobByIdQuery, useAddScreeningQuestionMutation } from '../../../../../store/services/jobsApi';
-import ProtectedLayout from '../../../../../../components/layout/ProtectedLayout';
-import DashboardLayout from '../../../../../../components/layout/DashboardLayout';
+import ProtectedLayout from '@/app/components/layout/ProtectedLayout';
+import DashboardLayout from '@/app/components/layout/DashboardLayout';
 import { Loader2, ArrowLeft, Plus, AlertCircle } from 'lucide-react';
 import { toast } from 'react-hot-toast';
 import { QuestionType } from './../../../../../types/ScreeningQuestionTypes';
 import { ObjectId } from 'mongoose';
 
-export default async function JobQuestionsPage({ params }: { params: Promise<{ id: string }> }) {
+export default function JobQuestionsPage() {
   const router = useRouter();
-  const { data: job, isLoading, refetch } = useGetJobByIdQuery(( await params).id);
+          const params = useParams();
+          const id = params?.id as string;
+  const { data: job, isLoading, refetch } = useGetJobByIdQuery(id);
   const [addQuestion, { isLoading: isAdding }] = useAddScreeningQuestionMutation();
   
   // Form state
@@ -44,12 +46,12 @@ export default async function JobQuestionsPage({ params }: { params: Promise<{ i
   };
 
   // Handle form submission
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     
     try {
-      await addQuestion({
-        jobId: (await params).id,
+       addQuestion({
+        jobId: params.id as string,
         ...formData,
         required: false
       }).unwrap();
@@ -75,7 +77,7 @@ export default async function JobQuestionsPage({ params }: { params: Promise<{ i
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="mb-6">
               <button
-                onClick={async () => router.push(`/dashboard/company/jobs/${(await params).id}`)}
+                onClick={ () => router.push(`/dashboard/company/jobs/${params.id}`)}
                 className="inline-flex items-center text-sm font-medium text-indigo-600 hover:text-indigo-900"
               >
                 <ArrowLeft className="mr-2 h-4 w-4" />

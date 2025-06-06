@@ -2,13 +2,13 @@
 
 import { useState, useEffect } from 'react';
 import { useSelector } from 'react-redux';
-import ProtectedLayout from '../../../components/layout/ProtectedLayout';
-import DashboardLayout from '../../../components/layout/DashboardLayout';
+import ProtectedLayout from '@/app/components/layout/ProtectedLayout';
+import DashboardLayout from '@/app/components/layout/DashboardLayout';
 import { RootState } from './../../store/index';
 import { useGetTeamMembersQuery } from '../../store/services/usersApi';
 import { useGetRecruiterSubmissionsQuery } from "../../store/services/resumesApi";
 import TeamManagement from './TeamManagement';
-import { ResumeStatus } from '@/constants/resumeStatus';
+import { ResumeStatus } from '@/app/constants/resumeStatus';
 
 export default function RecruiterDashboard() {
   const { user } = useSelector((state: RootState) => state.auth);

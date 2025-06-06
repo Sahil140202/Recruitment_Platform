@@ -1,6 +1,6 @@
 // components/company/ResumeStatusHistory.tsx
 import React from "react";
-import { IResume, ResumeStatus } from "../../app/models/Resume";
+import { IResume, ResumeStatus } from "@/app/models/Resume";
 import {
   CheckCircle,
   Clock,

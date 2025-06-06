@@ -1,9 +1,9 @@
 'use client';
 
 import { Suspense } from 'react';
-import ProtectedLayout from '../../../../../components/layout/ProtectedLayout';
-import DashboardLayout from '../../../../../components/layout/DashboardLayout';
-import CreateJobForm from '../../../../../components/CreateJobForm';
+import ProtectedLayout from '@/app/components/layout/ProtectedLayout';
+import DashboardLayout from '@/app/components/layout/DashboardLayout';
+import CreateJobForm from '@/app/components/CreateJobForm';
 import { Loader2 } from 'lucide-react';
 
 export default function CreateJobPage() {

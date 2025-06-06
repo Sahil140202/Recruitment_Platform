@@ -3,7 +3,7 @@
 import { ReactNode, useEffect } from 'react';
 import { useSelector } from 'react-redux';
 import { useRouter } from 'next/navigation';
-import { RootState } from './../../app/store/index';
+import { RootState } from '@/app/store/index';
 // import { UserRole } from '../../../constants/userRoles';
 
 interface ProtectedLayoutProps {

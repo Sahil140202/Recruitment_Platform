@@ -2,16 +2,16 @@
 
 import { useState, useEffect } from 'react';
 import { useSelector } from 'react-redux';
-import { useRouter } from 'next/navigation';
+import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 
-import ProtectedLayout from '../../../../../../components/layout/ProtectedLayout';
-import DashboardLayout from '../../../../../../components/layout/DashboardLayout';
-import LoadingSpinner from '../../../../../../components/ui/LoadingSpinner';
+import ProtectedLayout from '@/app/components/layout/ProtectedLayout';
+import DashboardLayout from '@/app/components/layout/DashboardLayout';
+import LoadingSpinner from '@/app/components/ui/LoadingSpinner';
 
 import { RootState } from '../../../../../store/index';
 import { useGetJobByIdQuery, useAddScreeningQuestionMutation, useUpdateScreeningQuestionMutation, useDeleteScreeningQuestionMutation } from '../../../../../store/services/jobsApi';
-import { UserRole } from '../../../../../../constants/userRoles';
+import { UserRole } from '@/app/constants/userRoles';
 
 interface ScreeningQuestion {
   _id: string;
@@ -20,10 +20,12 @@ interface ScreeningQuestion {
   required: boolean;
 }
 
-export default async function AdminJobQuestionsPage({ params }: { params: Promise<{ id: string }> }) {
-  const { user } = useSelector((state: RootState) => state.auth);
+export default function AdminJobQuestionsPage() {
   const router = useRouter();
-  const { id } = await params;
+        const params = useParams();
+        const id = params?.id as string;
+        
+        const { user } = useSelector((state: RootState) => state.auth);
 
   const { data: job, isLoading: isJobLoading, error: jobError } = useGetJobByIdQuery(id);
   const [addScreeningQuestion] = useAddScreeningQuestionMutation();
@@ -55,14 +57,14 @@ export default async function AdminJobQuestionsPage({ params }: { params: Promis
   }, [user, router]);
 
   // Handle new question form submission
-  const handleAddQuestion = async () => {
+  const handleAddQuestion = () => {
     if (!newQuestion.question.trim()) {
       alert('Please enter a question');
       return;
     }
     
     try {
-      await addScreeningQuestion({
+      addScreeningQuestion({
           jobId: id,
           question: newQuestion.question,
           questionType: newQuestion.questionType,
@@ -91,14 +93,14 @@ export default async function AdminJobQuestionsPage({ params }: { params: Promis
   };
 
   // Save edited question
-  const saveQuestion = async (questionId: string) => {
+  const saveQuestion = (questionId: string) => {
     if (!editingQuestion.question.trim()) {
       alert('Question text cannot be empty');
       return;
     }
     
     try {
-      await updateScreeningQuestion({
+      updateScreeningQuestion({
         jobId: id,
         questionId,
         question: editingQuestion.question,
@@ -123,9 +125,9 @@ export default async function AdminJobQuestionsPage({ params }: { params: Promis
   };
 
   // Confirm and perform delete
-  const confirmDelete = async (questionId: string) => {
+  const confirmDelete = (questionId: string) => {
     try {
-      await deleteScreeningQuestion({
+      deleteScreeningQuestion({
         jobId: id,
         questionId
       }).unwrap();

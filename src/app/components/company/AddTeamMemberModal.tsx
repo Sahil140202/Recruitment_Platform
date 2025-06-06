@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { toast } from 'react-hot-toast';
 import { useSelector } from 'react-redux';
-import { RootState } from '../../app/store/index'; // Adjust path as needed
+import { RootState } from '@/app/store/index'; // Adjust path as needed
 
 interface AddTeamMemberModalProps {
   isOpen: boolean;

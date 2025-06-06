@@ -4,19 +4,21 @@
 import { useState, useEffect } from 'react';
 import { useSelector } from 'react-redux';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
-import ProtectedLayout from '../../../../../components/layout/ProtectedLayout';
-import DashboardLayout from '../../../../../components/layout/DashboardLayout';
+import { useParams, useRouter } from 'next/navigation';
+import ProtectedLayout from '@/app/components/layout/ProtectedLayout';
+import DashboardLayout from '@/app/components/layout/DashboardLayout';
 import { RootState } from '../../../../store/index';
 import { useGetJobByIdQuery, useUpdateJobStatusMutation } from '../../../../store/services/jobsApi';
-import LoadingSpinner from '../../../../../components/ui/LoadingSpinner';
-import { UserRole } from '../../../../../constants/userRoles';
-import { JobStatus } from '../../../../../constants/jobStatus';
+import LoadingSpinner from '@/app/components/ui/LoadingSpinner';
+import { UserRole } from '@/app/constants/userRoles';
+import { JobStatus } from '@/app/constants/jobStatus';
 
-export default async function AdminJobDetailPage({ params }: { params: Promise<{ id: string }> }) {
-  const { user } = useSelector((state: RootState) => state.auth);
+export default function AdminJobDetailPage() {
   const router = useRouter();
-  const { id } = await params;
+        const params = useParams();
+        const id = params?.id as string;
+        
+        const { user } = useSelector((state: RootState) => state.auth);
   
   const { data: job, isLoading, error, refetch } = useGetJobByIdQuery(id);
   const [updateJobStatus] = useUpdateJobStatusMutation();
@@ -29,9 +31,9 @@ export default async function AdminJobDetailPage({ params }: { params: Promise<{
   }, [user, router]);
 
   // Handle job status change
-  const handleStatusChange = async (newStatus: JobStatus) => {
+  const handleStatusChange = (newStatus: JobStatus) => {
     try {
-      await updateJobStatus({ id, status: newStatus }).unwrap();
+      updateJobStatus({ id, status: newStatus }).unwrap();
       refetch(); // Refresh the job details
     } catch (err) {
       console.error('Failed to update job status:', err);

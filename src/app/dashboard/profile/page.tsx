@@ -2,9 +2,9 @@
 
 import { useSelector } from 'react-redux';
 import { RootState } from './../../store/index';
-import ProtectedLayout from '../../../components/layout/ProtectedLayout';
-import DashboardLayout from '../../../components/layout/DashboardLayout';
-import UserProfile from '../../../components/UserProfile';
+import ProtectedLayout from '@/app/components/layout/ProtectedLayout';
+import DashboardLayout from '@/app/components/layout/DashboardLayout';
+import UserProfile from '@/app/components/UserProfile';
 import { useRouter } from 'next/navigation';
 import { useEffect } from 'react';
 

@@ -1,21 +1,23 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import {
   useGetJobByIdQuery,
   useUpdateJobStatusMutation,
 } from "../../../../store/services/jobsApi";
-import ProtectedLayout from "../../../../../components/layout/ProtectedLayout";
-import DashboardLayout from "../../../../../components/layout/DashboardLayout";
+import ProtectedLayout from "@/app/components/layout/ProtectedLayout";
+import DashboardLayout from "@/app/components/layout/DashboardLayout";
 import { Loader2, ArrowLeft, Edit, FileQuestion } from "lucide-react";
 import { format } from "date-fns";
 import { toast } from "react-hot-toast";
-import { JobStatus } from "../../../../../constants/jobStatus";
+import { JobStatus } from "@/app/constants/jobStatus";
 
-export default async function ViewJobPage({ params }: { params: Promise<{ id: string }> }) {
+export default function ViewJobPage() {
   const router = useRouter();
-  const { data: job, isLoading, refetch } = useGetJobByIdQuery((await params).id);
+          const params = useParams();
+          const id = params?.id as string;
+  const { data: job, isLoading, refetch } = useGetJobByIdQuery(id);
   const [updateJobStatus, { isLoading: isUpdating }] =
     useUpdateJobStatusMutation();
   const [isStatusMenuOpen, setIsStatusMenuOpen] = useState(false);
@@ -34,15 +36,15 @@ export default async function ViewJobPage({ params }: { params: Promise<{ id: st
   };
 
   // Handle job status update with improved error handling
-  const handleStatusChange = async (status: JobStatus) => {
+  const handleStatusChange = (status: JobStatus) => {
     try {
       console.log("Attempting to update job status:", {
-        id: (await params).id,
+        id: params.id,
         status,
       });
 
-      const result = await updateJobStatus({
-        id: (await params).id,
+      const result = updateJobStatus({
+        id: params.id as string,
         status,
       }).unwrap();
 
@@ -186,8 +188,8 @@ export default async function ViewJobPage({ params }: { params: Promise<{ id: st
                       )}
                     </div>
                     <button
-                      onClick={async () =>
-                        router.push(`/dashboard/company/jobs/${(await params).id}/edit`)
+                      onClick={ () =>
+                        router.push(`/dashboard/company/jobs/${params.id}/edit`)
                       }
                       className="inline-flex items-center px-3 py-2 border border-gray-300 shadow-sm text-sm leading-4 font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
                     >
@@ -195,9 +197,9 @@ export default async function ViewJobPage({ params }: { params: Promise<{ id: st
                       Edit Job
                     </button>
                     <button
-                      onClick={async () =>
+                      onClick={ () =>
                         router.push(
-                          `/dashboard/company/jobs/${(await params).id}/questions`
+                          `/dashboard/company/jobs/${params.id}/questions`
                         )
                       }
                       className="inline-flex items-center px-3 py-2 border border-gray-300 shadow-sm text-sm leading-4 font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
@@ -206,7 +208,7 @@ export default async function ViewJobPage({ params }: { params: Promise<{ id: st
                       Screening Questions
                     </button>
                     <button
-                      onClick={async () => router.push(`${(await params).id}/resumes`)}
+                      onClick={ () => router.push(`${params.id}/resumes`)}
                       className="px-4 py-2 bg-green-600 text-white rounded-md hover:bg-green-700"
                     >
                       View Resumes

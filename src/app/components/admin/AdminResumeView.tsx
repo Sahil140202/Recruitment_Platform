@@ -3,7 +3,7 @@
 
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { useGetResumeByIdQuery, useUpdateResumeStatusMutation } from "../../app/store/services/resumesApi";
+import { useGetResumeByIdQuery, useUpdateResumeStatusMutation } from "@/app/store/services/resumesApi";
 import { ResumeStatus } from "../../constants/resumeStatus";
 import { 
   ArrowLeft, 
@@ -25,8 +25,8 @@ import {
   MessageSquare,
   Award
 } from "lucide-react";
-import ProtectedLayout from "@/components/layout/ProtectedLayout";
-import DashboardLayout from "@/components/layout/DashboardLayout";
+import ProtectedLayout from "@/app/components/layout/ProtectedLayout";
+import DashboardLayout from "@/app/components/layout/DashboardLayout";
 import { format } from "date-fns";
 
 export default function AdminResumeView({ resumeId, onClose }: { resumeId: string; onClose: () => void }) {

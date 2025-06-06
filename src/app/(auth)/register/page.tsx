@@ -7,7 +7,7 @@ import Link from 'next/link';
 import { useRegisterMutation } from './../../store/services/authApi';
 import { setCredentials } from './../../store/slices/authSlice';
 import { useDispatch } from 'react-redux';
-import { UserRole } from './../../../constants/userRoles';
+import { UserRole } from '@/app/constants/userRoles';
 import { motion } from 'framer-motion';
 import { User, Mail, Phone, Briefcase, Lock, ArrowRight, EyeOff, Eye, CheckCircle } from 'lucide-react';
 

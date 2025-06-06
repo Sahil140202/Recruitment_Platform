@@ -1,6 +1,6 @@
 // components/company/ResumeCountBadge.tsx
 import React from 'react';
-import { useGetResumesByJobIdQuery } from '../../app/store/services/resumesApi';
+import { useGetResumesByJobIdQuery } from '@/app/store/services/resumesApi';
 
 interface ResumeCountBadgeProps {
   jobId: string;

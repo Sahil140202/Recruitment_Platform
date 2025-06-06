@@ -5,9 +5,9 @@ import { useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { toast } from 'react-hot-toast';
-import ProtectedLayout from '../../../../../components/layout/ProtectedLayout';
-import DashboardLayout from '../../../../../components/layout/DashboardLayout';
-import LoadingSpinner from '../../../../../components/ui/LoadingSpinner';
+import ProtectedLayout from '@/app/components/layout/ProtectedLayout';
+import DashboardLayout from '@/app/components/layout/DashboardLayout';
+import LoadingSpinner from '@/app/components/ui/LoadingSpinner';
 import { useGetUserByIdQuery, useDeleteUserMutation } from '../../../../store/services/usersApi';
 
 export default function UserDetailPage() {

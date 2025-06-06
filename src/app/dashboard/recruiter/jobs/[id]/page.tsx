@@ -2,10 +2,10 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import { useGetJobByIdQuery } from "../../../../store/services/jobsApi";
-import ProtectedLayout from "../../../../../components/layout/ProtectedLayout";
-import DashboardLayout from "../../../../../components/layout/DashboardLayout";
+import ProtectedLayout from "@/app/components/layout/ProtectedLayout";
+import DashboardLayout from "@/app/components/layout/DashboardLayout";
 import {
   Loader2,
   ArrowLeft,
@@ -21,13 +21,13 @@ import {
 import { format } from "date-fns";
 import { IJob } from "@/app/models/Job";
 
-export default async function RecruiterJobDetailsPage({
-  params,
-}: {
-  params: Promise<{ id: string }>;
-}) {
+export default function RecruiterJobDetailsPage() {
   const router = useRouter();
-  const { data: job, isLoading } = useGetJobByIdQuery((await params).id);
+      const params = useParams();
+      const id = params?.id as string;
+      
+      // const { user } = useSelector((state: RootState) => state.auth);
+  const { data: job, isLoading } = useGetJobByIdQuery(id);
 
   // Format job type for display
   const formatJobType = (jobType: string) => {
@@ -93,9 +93,9 @@ export default async function RecruiterJobDetailsPage({
                         Active
                       </span>
                       <button
-                        onClick={ async () =>
+                        onClick={ () =>
                           router.push(
-                            `/dashboard/recruiter/jobs/${(await params).id}/apply`
+                            `/dashboard/recruiter/jobs/${params.id}/apply`
                           )
                         }
                         className="inline-flex items-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"

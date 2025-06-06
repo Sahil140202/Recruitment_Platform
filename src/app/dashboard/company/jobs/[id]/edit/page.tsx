@@ -1,24 +1,28 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { useRouter } from 'next/navigation';
+import { useParams, useRouter } from 'next/navigation';
 import { useGetJobByIdQuery, useUpdateJobMutation } from '../../../../../store/services/jobsApi';
-import ProtectedLayout from '../../../../../../components/layout/ProtectedLayout';
-import DashboardLayout from '../../../../../../components/layout/DashboardLayout';
+import ProtectedLayout from '@/app/components/layout/ProtectedLayout';
+import DashboardLayout from '@/app/components/layout/DashboardLayout';
 import { Loader2, ArrowLeft, Save } from 'lucide-react';
 import { toast } from 'react-hot-toast';
 import { JobType } from '../../../../../models/Job';
 import dynamic from 'next/dynamic';
 
 // Dynamically import the rich text editor to avoid SSR issues
-const RichTextEditor = dynamic(() => import('../../../../../../components/RichTextEditor'), {
+const RichTextEditor = dynamic(() => import('@/app/components/RichTextEditor'), {
   ssr: false,
   loading: () => <div className="h-64 w-full border border-gray-300 rounded-md flex items-center justify-center">Loading editor...</div>
 });
 
-export default async function EditJobPage({ params }: { params: Promise<{ id: string }> }) {
+export default function EditJobPage() {
   const router = useRouter();
-  const { data: job, isLoading } = useGetJobByIdQuery((await params).id);
+        const params = useParams();
+        const id = params?.id as string;
+        
+        // const { user } = useSelector((state: RootState) => state.auth);
+  const { data: job, isLoading } = useGetJobByIdQuery(id);
   const [updateJob, { isLoading: isUpdating }] = useUpdateJobMutation();
   
   // Form state
@@ -143,17 +147,17 @@ export default async function EditJobPage({ params }: { params: Promise<{ id: st
   }, [formData.salary.min, formData.salary.max, formData.commissionPercentage]);
 
   // Handle form submission
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     
     try {
-      await updateJob({ 
-        id: ( await params).id, 
+       updateJob({ 
+        id: params.id as string, 
         job: formData 
       }).unwrap();
       
       toast.success('Job updated successfully');
-      router.push(`/dashboard/company/jobs/${(await params).id}`);
+      router.push(`/dashboard/company/jobs/${params.id}`);
     } catch (error) {
       toast.error('Failed to update job');
       console.error('Error updating job:', error);
@@ -167,7 +171,7 @@ export default async function EditJobPage({ params }: { params: Promise<{ id: st
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="mb-6">
               <button
-                onClick={async () => router.push(`/dashboard/company/jobs/${(await params).id}`)}
+                onClick={ () => router.push(`/dashboard/company/jobs/${params.id}`)}
                 className="inline-flex items-center text-sm font-medium text-indigo-600 hover:text-indigo-900"
               >
                 <ArrowLeft className="mr-2 h-4 w-4" />

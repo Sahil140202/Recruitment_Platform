@@ -5,12 +5,12 @@ import {
   useGetResumeByIdQuery,
   useUpdateResumeStatusMutation,
   useAddResumeNoteMutation,
-} from "../../app/store/services/resumesApi";
+} from "@/app/store/services/resumesApi";
 import ResumeStatusBadge from "./ResumeStatusBadge";
 import ResumeStatusHistory from "./ResumeStatusHistory";
-import { ResumeStatus } from "../../app/models/Resume";
+import { ResumeStatus } from "@/app/models/Resume";
 import { useSelector } from "react-redux";
-import { RootState } from "../../app/store";
+import { RootState } from "@/app/store";
 
 interface ResumeDetailModalProps {
   resumeId: string;

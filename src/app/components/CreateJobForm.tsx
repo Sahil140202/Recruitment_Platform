@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { useCreateJobMutation } from "../app/store/services/jobsApi";
+import { useCreateJobMutation } from "@/app/store/services/jobsApi";
 import { JobStatus } from "../constants/jobStatus";
 import { JobType } from "../constants/jobType";
 import { toast } from "react-hot-toast";

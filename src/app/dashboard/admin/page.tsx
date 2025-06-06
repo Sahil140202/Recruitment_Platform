@@ -4,8 +4,8 @@ import { useEffect, useState, useMemo } from 'react';
 import { useSelector } from 'react-redux';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import ProtectedLayout from '../../../components/layout/ProtectedLayout';
-import DashboardLayout from '../../../components/layout/DashboardLayout';
+import ProtectedLayout from '@/app/components/layout/ProtectedLayout';
+import DashboardLayout from '@/app/components/layout/DashboardLayout';
 import { RootState } from '../../store/index';
 import { 
   useGetAdminStatsQuery,
@@ -17,8 +17,8 @@ import {
 import { 
   useGetAllSubmissionsQuery 
 } from '../../store/services/resumesApi';
-import LoadingSpinner from '../../../components/ui/LoadingSpinner';
-import { UserRole } from '../../../constants/userRoles';
+import LoadingSpinner from '@/app/components/ui/LoadingSpinner';
+import { UserRole } from '@/app/constants/userRoles';
 import { 
   BarChart, 
   Bar, 

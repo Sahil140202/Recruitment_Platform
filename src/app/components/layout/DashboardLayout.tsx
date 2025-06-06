@@ -2,7 +2,7 @@
 
 import { ReactNode } from 'react';
 import { useSelector } from 'react-redux';
-import { RootState } from './../../app/store/index';
+import { RootState } from '@/app/store/index';
 import Sidebar from './Sidebar';
 import LogoutButton from '../LogoutButton';
 import Link from 'next/link';
