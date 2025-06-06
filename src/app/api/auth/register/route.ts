@@ -28,6 +28,32 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    // Company email validation for COMPANY role
+    if (role === UserRole.COMPANY) {
+      const personalEmailDomains = [
+        'gmail.com',
+        'yahoo.com',
+        'hotmail.com',
+        'outlook.com',
+        'live.com',
+        'aol.com',
+        'icloud.com',
+        'protonmail.com',
+        'yandex.com',
+        'mail.com',
+        'rediffmail.com'
+      ];
+
+      const domain = email.split('@')[1]?.toLowerCase();
+      if (personalEmailDomains.includes(domain)) {
+        console.log(`Personal email domain not allowed for company registration: ${domain}`);
+        return NextResponse.json(
+          { error: 'Company email required. Personal email domains (gmail.com, yahoo.com, etc.) are not allowed for company registration.' },
+          { status: 400 }
+        );
+      }
+    }
+
     // Check if user already exists
     const existingUser = await User.findOne({ email });
     if (existingUser) {

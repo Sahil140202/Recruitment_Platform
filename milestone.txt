@@ -196,3 +196,9 @@ FIXES (add-ons):-
 6. Number of resumes submitted on a single job - Internal Dashboard /admin dashboard easy, view resume in admin easy [done]
 7. View resume button in front of job like in details page - in company dashboard easy [done]
 8. jobs to submissions with filters applied (view submissions button in front of every job) - in recruiters page easy [done]
+
+
+
+
+for company, only company email required
+authentication in registered

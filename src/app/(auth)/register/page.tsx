@@ -25,59 +25,91 @@ export default function RegisterPage() {
   const dispatch = useDispatch();
   const router = useRouter();
 
+  // List of personal email domains to block for company registration
+  const personalEmailDomains = [
+    'gmail.com',
+    'yahoo.com',
+    'hotmail.com',
+    'outlook.com',
+    'live.com',
+    'aol.com',
+    'icloud.com',
+    'protonmail.com',
+    'yandex.com',
+    'mail.com',
+    'rediffmail.com'
+  ];
+
+  const validateCompanyEmail = (email: string): boolean => {
+    const domain = email.split('@')[1]?.toLowerCase();
+    return !personalEmailDomains.includes(domain);
+  };
+
   const handleRegister = async (e: React.FormEvent) => {
-  e.preventDefault();
-  setError('');
+    e.preventDefault();
+    setError('');
 
-  if (password !== confirmPassword) {
-    setError('Passwords do not match');
-    return;
-  }
-
-  try {
-    const result = await register({
-      name,
-      email,
-      password,
-      phone,
-      role,
-    }).unwrap();
-
-    // Transform the user data to match ClientUser interface
-    // Remove _id and ensure we have the correct structure
-    const clientUser = {
-      id: result.user.id,
-      name: result.user.name,
-      email: result.user.email,
-      role: result.user.role as UserRole,
-      isPrimary: result.user.isPrimary,
-    };
-
-    dispatch(setCredentials({
-      user: clientUser,
-      token: result.token,
-    }));
-
-    switch (result.user.role) {
-      case 'COMPANY':
-        router.push('/dashboard/company');
-        break;
-      case 'RECRUITER':
-        router.push('/dashboard/recruiter');
-        break;
-      case 'ADMIN':
-        router.push('/dashboard/admin');
-        break;
-      case 'INTERNAL':
-        router.push('/dashboard/internal');
-        break;
-      default:
-        router.push('/');
+    if (password !== confirmPassword) {
+      setError('Passwords do not match');
+      return;
     }
-  } catch (err: any) {
-    setError(err.data?.error || 'Registration failed. Please try again.');
-  }
-};
+
+    // Validate company email for COMPANY role
+    if (role === UserRole.COMPANY && !validateCompanyEmail(email)) {
+      setError('Please use a company email address. Personal email domains (gmail.com, yahoo.com, etc.) are not allowed for company registration.');
+      return;
+    }
+
+    try {
+      const result = await register({
+        name,
+        email,
+        password,
+        phone,
+        role,
+      }).unwrap();
+
+      // Transform the user data to match ClientUser interface
+      // Remove _id and ensure we have the correct structure
+      const clientUser = {
+        id: result.user.id,
+        name: result.user.name,
+        email: result.user.email,
+        role: result.user.role as UserRole,
+        isPrimary: result.user.isPrimary,
+      };
+
+      dispatch(setCredentials({
+        user: clientUser,
+        token: result.token,
+      }));
+
+      switch (result.user.role) {
+        case 'COMPANY':
+          router.push('/dashboard/company');
+          break;
+        case 'RECRUITER':
+          router.push('/dashboard/recruiter');
+          break;
+        case 'ADMIN':
+          router.push('/dashboard/admin');
+          break;
+        case 'INTERNAL':
+          router.push('/dashboard/internal');
+          break;
+        default:
+          router.push('/');
+      }
+    } catch (err: any) {
+      setError(err.data?.error || 'Registration failed. Please try again.');
+    }
+  };
+
+  const getEmailPlaceholder = () => {
+    return role === UserRole.COMPANY 
+      ? 'Company Email Address (e.g., you@yourcompany.com)' 
+      : 'Email Address';
+  };
 
   const containerVariants = {
     hidden: { opacity: 0 },
@@ -148,19 +180,48 @@ export default function RegisterPage() {
 
             <motion.div variants={itemVariants} className="relative">
               <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                <Mail className="h-5 w-5 text-gray-400" />
+                <Briefcase className="h-5 w-5 text-gray-400" />
               </div>
-              <input
-                id="email"
-                name="email"
-                type="email"
-                required
-                className="appearance-none block w-full pl-10 pr-3 py-3 border border-gray-600 rounded-lg bg-gray-700 placeholder-gray-400 text-white focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all duration-200 sm:text-sm"
-                placeholder="Email Address"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-              />
+              <select
+                id="role"
+                name="role"
+                value={role}
+                onChange={(e) => {
+                  setRole(e.target.value as UserRole);
+                  setEmail(''); // Clear email when role changes
+                  setError(''); // Clear any existing errors
+                }}
+                className="appearance-none block w-full pl-10 pr-3 py-3 border border-gray-600 rounded-lg bg-gray-700 text-white focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all duration-200 sm:text-sm"
+              >
+                <option value={UserRole.COMPANY}>Company</option>
+                <option value={UserRole.RECRUITER}>Recruiter</option>
+                {/* <option value={UserRole.ADMIN}>Admin</option> */}
+                {/* <option value={UserRole.INTERNAL}>Internal</option> */}
+              </select>
             </motion.div>
+
+            <motion.div variants={itemVariants} className="space-y-1">
+  <div className="relative">
+    <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+      <Mail className="h-5 w-5 text-gray-400" />
+    </div>
+    <input
+      id="email"
+      name="email"
+      type="email"
+      required
+      className="appearance-none block w-full pl-10 pr-3 py-3 border border-gray-600 rounded-lg bg-gray-700 placeholder-gray-400 text-white focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all duration-200 sm:text-sm"
+      placeholder={getEmailPlaceholder()}
+      value={email}
+      onChange={(e) => setEmail(e.target.value)}
+    />
+  </div>
+  {role === UserRole.COMPANY && (
+    <div className="text-xs text-gray-400">
+      * Company email required (gmail.com, yahoo.com, etc. not allowed)
+    </div>
+  )}
+</motion.div>
 
             <motion.div variants={itemVariants} className="relative">
               <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
@@ -176,24 +237,6 @@ export default function RegisterPage() {
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
               />
-            </motion.div>
-
-            <motion.div variants={itemVariants} className="relative">
-              <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                <Briefcase className="h-5 w-5 text-gray-400" />
-              </div>
-              <select
-                id="role"
-                name="role"
-                value={role}
-                onChange={(e) => setRole(e.target.value as UserRole)}
-                className="appearance-none block w-full pl-10 pr-3 py-3 border border-gray-600 rounded-lg bg-gray-700 text-white focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all duration-200 sm:text-sm"
-              >
-                <option value={UserRole.COMPANY}>Company</option>
-                <option value={UserRole.RECRUITER}>Recruiter</option>
-                {/* <option value={UserRole.ADMIN}>Admin</option> */}
-                {/* <option value={UserRole.INTERNAL}>Internal</option> */}
-              </select>
             </motion.div>
 
             <motion.div variants={itemVariants} className="relative">
