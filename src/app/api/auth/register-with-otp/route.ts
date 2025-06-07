@@ -1,0 +1,148 @@
+// src/app/api/auth/register-with-otp/route.ts
+import { NextRequest, NextResponse } from 'next/server';
+import connectDb from './../../../lib/db';
+import User, { UserRole } from './../../../models/User';
+import OTPVerification from './../../../models/OTPVerification';
+import { sendOTPEmail } from './../../../lib/emailService';
+import bcrypt from 'bcryptjs';
+
+// Generate 6-digit OTP
+const generateOTP = (): string => {
+  return Math.floor(100000 + Math.random() * 900000).toString();
+};
+
+export async function POST(req: NextRequest) {
+  try {
+    await connectDb();
+    const { name, email, password, phone, role } = await req.json();
+
+    console.log(`Registration with OTP attempt for email: ${email}`);
+
+    // Validate input
+    if (!name || !email || !password || !phone || !role) {
+      console.log('Missing required fields');
+      return NextResponse.json(
+        { error: 'All fields are required' },
+        { status: 400 }
+      );
+    }
+
+    // Check if role is valid
+    if (!Object.values(UserRole).includes(role as UserRole)) {
+      console.log(`Invalid role: ${role}`);
+      return NextResponse.json(
+        { error: 'Invalid role' },
+        { status: 400 }
+      );
+    }
+
+    // Company email validation for COMPANY role
+    if (role === UserRole.COMPANY) {
+      const personalEmailDomains = [
+        'gmail.com',
+        'yahoo.com',
+        'hotmail.com',
+        'outlook.com',
+        'live.com',
+        'aol.com',
+        'icloud.com',
+        'protonmail.com',
+        'yandex.com',
+        'mail.com',
+        'rediffmail.com'
+      ];
+
+      const domain = email.split('@')[1]?.toLowerCase();
+      if (personalEmailDomains.includes(domain)) {
+        console.log(`Personal email domain not allowed for company registration: ${domain}`);
+        return NextResponse.json(
+          { error: 'Company email required. Personal email domains (gmail.com, yahoo.com, etc.) are not allowed for company registration.' },
+          { status: 400 }
+        );
+      }
+    }
+
+    // Check if user already exists
+    const existingUser = await User.findOne({ email });
+    if (existingUser) {
+      console.log(`User already exists: ${email}`);
+      return NextResponse.json(
+        { error: 'User already exists with this email address' },
+        { status: 409 }
+      );
+    }
+
+    // Check if there's already a pending OTP verification for this email
+    const existingOTP = await OTPVerification.findOne({ 
+      email, 
+      verified: false,
+      expiresAt: { $gt: new Date() }
+    });
+
+    if (existingOTP) {
+      // If OTP was sent less than 60 seconds ago, prevent spam
+      const timeSinceLastOTP = Date.now() - existingOTP.createdAt.getTime();
+      if (timeSinceLastOTP < 60000) { // 60 seconds
+        return NextResponse.json(
+          { error: 'Please wait before requesting another OTP' },
+          { status: 429 }
+        );
+      }
+      
+      // Delete existing OTP verification
+      await OTPVerification.deleteOne({ _id: existingOTP._id });
+    }
+
+    // Hash password before storing
+    const hashedPassword = await bcrypt.hash(password, 12);
+
+    // Generate OTP
+    const otp = generateOTP();
+    const hashedOTP = await bcrypt.hash(otp, 10);
+
+    // Create OTP verification record
+    const otpVerification = new OTPVerification({
+      email,
+      otp: hashedOTP,
+      userData: {
+        name,
+        email,
+        password: hashedPassword,
+        phone,
+        role,
+      },
+      expiresAt: new Date(Date.now() + 10 * 60 * 1000), // 10 minutes
+      verified: false,
+      attempts: 0,
+    });
+
+    await otpVerification.save();
+
+    // Send OTP email
+    const emailSent = await sendOTPEmail(email, name, otp);
+    
+    if (!emailSent) {
+      // Clean up if email sending failed
+      await OTPVerification.deleteOne({ _id: otpVerification._id });
+      return NextResponse.json(
+        { error: 'Failed to send verification email. Please try again.' },
+        { status: 500 }
+      );
+    }
+
+    console.log(`OTP sent successfully to: ${email}`);
+
+    return NextResponse.json({
+      message: 'Verification code sent to your email address',
+      email: email,
+      expiresIn: 600, // 10 minutes in seconds
+    });
+
+  } catch (error) {
+    console.error('Registration with OTP error:', error);
+    return NextResponse.json(
+      { error: 'Internal server error' },
+      { status: 500 }
+    );
+  }
+}
