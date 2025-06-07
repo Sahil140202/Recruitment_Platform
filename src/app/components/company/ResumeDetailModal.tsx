@@ -47,6 +47,66 @@ const ResumeDetailModal: React.FC<ResumeDetailModalProps> = ({
     };
   }, [onClose]);
 
+  // Helper function to get file URL through API with auth token
+  const getFileUrl = (filename: string, isDownload: boolean = false) => {
+    if (!filename) return '';
+    
+    // Remove any existing path prefixes if present
+    const cleanFilename = filename.split('/').pop() || filename;
+    
+    const baseUrl = `/api/files/${cleanFilename}`;
+    const token = localStorage.getItem('token') || '';
+    
+    // For iframe preview, we need to include the token in the URL since iframe can't send custom headers
+    if (!isDownload && token) {
+      return `${baseUrl}?token=${encodeURIComponent(token)}`;
+    }
+    
+    return isDownload ? `${baseUrl}?download=true` : baseUrl;
+  };
+
+  // Helper function to handle file download with authentication
+  const handleDownload = async () => {
+    if (!resume?.resumeFile) return;
+    
+    try {
+      const downloadUrl = getFileUrl(resume.resumeFile, true);
+      
+      // Fetch the file with authentication headers
+      const response = await fetch(downloadUrl, {
+        method: 'GET',
+        headers: {
+          'Authorization': `Bearer ${localStorage.getItem('token') || ''}`,
+          // Add any other auth headers your app uses
+        },
+        credentials: 'include', // Include cookies if your auth uses them
+      });
+      
+      if (!response.ok) {
+        throw new Error(`Failed to download file: ${response.status}`);
+      }
+      
+      // Get the file blob
+      const blob = await response.blob();
+      
+      // Create download link
+      const url = window.URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = resume.resumeFile.split('/').pop() || 'resume';
+      document.body.appendChild(link);
+      link.click();
+      
+      // Cleanup
+      document.body.removeChild(link);
+      window.URL.revokeObjectURL(url);
+    } catch (error) {
+      console.error('Download failed:', error);
+      // You might want to show a toast notification here
+      alert('Failed to download file. Please try again.');
+    }
+  };
+
   if (isLoading) {
     return (
       <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
@@ -138,8 +198,6 @@ const ResumeDetailModal: React.FC<ResumeDetailModalProps> = ({
         label: "Selected in Final Interview",
       },
       { value: ResumeStatus.OFFERED, label: "Offered" },
-      { value: ResumeStatus.OFFER_DECLINED, label: "Offer Declined" },
-      { value: ResumeStatus.HIRED, label: "Hired" },
       { value: ResumeStatus.REJECTED, label: "Rejected" },
     ];
     return options;
@@ -323,19 +381,25 @@ const ResumeDetailModal: React.FC<ResumeDetailModalProps> = ({
           </div>
         </div>
 
-        {/* Resume Viewer */}
+        {/* Resume Viewer - Updated to use secure API */}
         <div className="mb-4">
           <h3 className="text-lg font-medium text-gray-900 mb-2">
             Resume Preview
           </h3>
-          <iframe
-            src={resume.resumeFile}
-            className="w-full h-96 border border-gray-300 rounded-lg"
-            title={`Resume for ${resume.candidateName}`}
-          ></iframe>
+          {resume.resumeFile ? (
+            <iframe
+              src={getFileUrl(resume.resumeFile)}
+              className="w-full h-96 border border-gray-300 rounded-lg"
+              title={`Resume for ${resume.candidateName}`}
+            ></iframe>
+          ) : (
+            <div className="w-full h-96 border border-gray-300 rounded-lg flex items-center justify-center bg-gray-50">
+              <p className="text-gray-500">No resume file available</p>
+            </div>
+          )}
         </div>
 
-        {/* Resume Download Section - Now below preview */}
+        {/* Resume Download Section - Updated to use secure download */}
         <div className="bg-gray-50 p-4 rounded-lg border border-gray-200 mb-6">
           <div className="flex items-center mb-2">
             <Paperclip className="mr-2 h-5 w-5 text-gray-500" />
@@ -343,18 +407,17 @@ const ResumeDetailModal: React.FC<ResumeDetailModalProps> = ({
           </div>
           <div className="flex items-center">
             <span className="text-sm text-gray-500 truncate flex-grow">
-              {resume.resumeFile.split("/").pop()}
+              {resume.resumeFile ? resume.resumeFile.split("/").pop() : 'No file'}
             </span>
-            <a
-              href={resume.resumeFile}
-              download
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center px-3 py-1.5 border border-transparent text-xs font-medium rounded shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
-            >
-              <Download className="mr-1 h-4 w-4" />
-              Download
-            </a>
+            {resume.resumeFile && (
+              <button
+                onClick={handleDownload}
+                className="inline-flex items-center px-3 py-1.5 border border-transparent text-xs font-medium rounded shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+              >
+                <Download className="mr-1 h-4 w-4" />
+                Download
+              </button>
+            )}
           </div>
         </div>
 

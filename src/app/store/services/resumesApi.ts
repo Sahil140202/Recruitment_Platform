@@ -14,7 +14,8 @@ export const resumesApi = createApi({
   baseQuery: fetchBaseQuery({
     baseUrl: '/api/resumes',
     prepareHeaders: (headers, { getState }) => {
-      const token = (getState() as RootState).auth.token;
+      const state = getState() as RootState;
+      const token = state.auth.token;
       if (token) {
         headers.set('authorization', `Bearer ${token}`);
       }

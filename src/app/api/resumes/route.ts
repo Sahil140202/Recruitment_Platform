@@ -1,5 +1,4 @@
-//api/resumes/route.ts
-
+// api/resumes/route.ts - Updated version
 import { NextRequest, NextResponse } from 'next/server';
 import { writeFile, mkdir } from 'fs/promises';
 import path from 'path';
@@ -18,7 +17,6 @@ export async function POST(req: NextRequest) {
 
     await connectDb();
     
-    // Since we're handling file uploads, we need to use FormData
     const formData = await req.formData();
     
     const jobId = formData.get('jobId') as string;
@@ -38,7 +36,6 @@ export async function POST(req: NextRequest) {
     const qualification = formData.get('qualification') as string;
     const remarks = formData.get('remarks') as string;
     
-    // Get the file
     const resumeFile = formData.get('resumeFile') as File;
     if (!resumeFile) {
       return NextResponse.json(
@@ -47,7 +44,7 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    // Validate other required fields
+    // Validate required fields
     if (!jobId || !candidateName || !email || !phone || !country || !location || 
         !currentCompany || !currentDesignation || !totalExperience || !relevantExperience ||
         !currentCTC || !expectedCTC || !noticePeriod || !qualification) {
@@ -78,12 +75,12 @@ export async function POST(req: NextRequest) {
       }
     }
 
-    // Save the file
+    // Save the file - Updated to use uploads directory outside public
     const bytes = await resumeFile.arrayBuffer();
     const buffer = Buffer.from(bytes);
     
-    // Create uploads directory if it doesn't exist
-    const uploadsDir = path.join(process.cwd(), 'public/uploads');
+    // Create uploads directory outside public folder
+    const uploadsDir = path.join(process.cwd(), 'uploads');
     await mkdir(uploadsDir, { recursive: true });
     
     // Generate unique filename
@@ -93,7 +90,7 @@ export async function POST(req: NextRequest) {
     // Write the file
     await writeFile(filePath, buffer);
     
-    // Create resume record
+    // Create resume record - store relative path for API serving
     const resume = new Resume({
       jobId,
       submittedBy: userData.userId,
@@ -112,7 +109,7 @@ export async function POST(req: NextRequest) {
       noticePeriod,
       qualification,
       remarks: remarks || undefined,
-      resumeFile: `/uploads/${uniqueFilename}`,
+      resumeFile: uniqueFilename, // Store just the filename
       screeningAnswers,
     });
 
