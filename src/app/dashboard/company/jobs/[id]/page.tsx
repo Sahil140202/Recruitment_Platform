@@ -217,74 +217,91 @@ export default function ViewJobPage() {
                 </div>
                 <div className="border-t border-gray-200">
                   <dl>
-                    <div className="bg-gray-50 px-4 py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
-                      <dt className="text-sm font-medium text-gray-500">
-                        Posted Date
-                      </dt>
-                      <dd className="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">
-                        {format(new Date(job.postedDate), "MMMM dd, yyyy")}
-                      </dd>
+                    {/* Row 1: Posted Date & Location */}
+                    <div className="bg-gray-50 px-4 py-5 sm:grid sm:grid-cols-12 sm:gap-4 sm:px-6">
+                      <div className="sm:col-span-6 sm:grid sm:grid-cols-3 sm:gap-4">
+                        <dt className="text-sm font-medium text-gray-500 sm:col-span-1">
+                          Posted Date
+                        </dt>
+                        <dd className="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">
+                          {format(new Date(job.postedDate), "MMMM dd, yyyy")}
+                        </dd>
+                      </div>
+                      <div className="sm:col-span-6 sm:grid sm:grid-cols-3 sm:gap-4 mt-6 sm:mt-0">
+                        <dt className="text-sm font-medium text-gray-500 sm:col-span-1">
+                          Location
+                        </dt>
+                        <dd className="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">
+                          {job.location}, {job.country}
+                        </dd>
+                      </div>
                     </div>
-                    <div className="bg-white px-4 py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
-                      <dt className="text-sm font-medium text-gray-500">
-                        Location
-                      </dt>
-                      <dd className="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">
-                        {job.location}, {job.country}
-                      </dd>
+
+                    {/* Row 2: Job Type & Positions */}
+                    <div className="bg-white px-4 py-5 sm:grid sm:grid-cols-12 sm:gap-4 sm:px-6">
+                      <div className="sm:col-span-6 sm:grid sm:grid-cols-3 sm:gap-4">
+                        <dt className="text-sm font-medium text-gray-500 sm:col-span-1">
+                          Job Type
+                        </dt>
+                        <dd className="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">
+                          {job.jobType.replace("_", " ")}
+                        </dd>
+                      </div>
+                      <div className="sm:col-span-6 sm:grid sm:grid-cols-3 sm:gap-4 mt-6 sm:mt-0">
+                        <dt className="text-sm font-medium text-gray-500 sm:col-span-1">
+                          Positions
+                        </dt>
+                        <dd className="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">
+                          {job.positions}
+                        </dd>
+                      </div>
                     </div>
-                    <div className="bg-gray-50 px-4 py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
-                      <dt className="text-sm font-medium text-gray-500">
-                        Job Type
-                      </dt>
-                      <dd className="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">
-                        {job.jobType.replace("_", " ")}
-                      </dd>
+
+                    {/* Row 3: Salary & Experience Level */}
+                    <div className="bg-gray-50 px-4 py-5 sm:grid sm:grid-cols-12 sm:gap-4 sm:px-6">
+                      <div className="sm:col-span-6 sm:grid sm:grid-cols-3 sm:gap-4">
+                        <dt className="text-sm font-medium text-gray-500 sm:col-span-1">
+                          Salary
+                        </dt>
+                        <dd className="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">
+                          {job.salary.currency} {job.salary.min.toLocaleString()}{" "}
+                          - {job.salary.max.toLocaleString()}
+                        </dd>
+                      </div>
+                      <div className="sm:col-span-6 sm:grid sm:grid-cols-3 sm:gap-4 mt-6 sm:mt-0">
+                        <dt className="text-sm font-medium text-gray-500 sm:col-span-1">
+                          Experience Level
+                        </dt>
+                        <dd className="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">
+                          {job.experienceLevel.min} - {job.experienceLevel.max}{" "}
+                          years
+                        </dd>
+                      </div>
                     </div>
-                    <div className="bg-white px-4 py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
-                      <dt className="text-sm font-medium text-gray-500">
-                        Positions
-                      </dt>
-                      <dd className="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">
-                        {job.positions}
-                      </dd>
+
+                    {/* Row 4: Commission & Payment Terms */}
+                    <div className="bg-white px-4 py-5 sm:grid sm:grid-cols-12 sm:gap-4 sm:px-6">
+                      <div className="sm:col-span-6 sm:grid sm:grid-cols-3 sm:gap-4">
+                        <dt className="text-sm font-medium text-gray-500 sm:col-span-1">
+                          Commission
+                        </dt>
+                        <dd className="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">
+                          {job.commissionPercentage}% ({job.salary.currency}{" "}
+                          {job.commissionAmount.toLocaleString()})
+                        </dd>
+                      </div>
+                      <div className="sm:col-span-6 sm:grid sm:grid-cols-3 sm:gap-4 mt-6 sm:mt-0">
+                        <dt className="text-sm font-medium text-gray-500 sm:col-span-1">
+                          Payment Terms
+                        </dt>
+                        <dd className="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">
+                          {job.paymentTerms || "Not specified"}
+                        </dd>
+                      </div>
                     </div>
-                    <div className="bg-gray-50 px-4 py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
-                      <dt className="text-sm font-medium text-gray-500">
-                        Salary
-                      </dt>
-                      <dd className="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">
-                        {job.salary.currency} {job.salary.min.toLocaleString()}{" "}
-                        - {job.salary.max.toLocaleString()}
-                      </dd>
-                    </div>
-                    <div className="bg-white px-4 py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
-                      <dt className="text-sm font-medium text-gray-500">
-                        Experience Level
-                      </dt>
-                      <dd className="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">
-                        {job.experienceLevel.min} - {job.experienceLevel.max}{" "}
-                        years
-                      </dd>
-                    </div>
-                    <div className="bg-gray-50 px-4 py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
-                      <dt className="text-sm font-medium text-gray-500">
-                        Commission
-                      </dt>
-                      <dd className="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">
-                        {job.commissionPercentage}% ({job.salary.currency}{" "}
-                        {job.commissionAmount.toLocaleString()})
-                      </dd>
-                    </div>
-                    <div className="bg-white px-4 py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
-                      <dt className="text-sm font-medium text-gray-500">
-                        Payment Terms
-                      </dt>
-                      <dd className="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">
-                        {job.paymentTerms || "Not specified"}
-                      </dd>
-                    </div>
-                    <div className="bg-gray-50 px-4 py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
+
+                    {/* Full width fields */}
+                    <div className="bg-gray-50 px-4 py-5 sm:grid sm:grid-cols-6 sm:gap-4 sm:px-6">
                       <dt className="text-sm font-medium text-gray-500">
                         Replacement Terms
                       </dt>
@@ -292,17 +309,18 @@ export default function ViewJobPage() {
                         {job.replacementTerms || "Not specified"}
                       </dd>
                     </div>
-                    <div className="bg-white px-4 py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
+                    <div className="bg-white px-4 py-5 sm:grid sm:grid-cols-6 sm:gap-4 sm:px-6">
                       <dt className="text-sm font-medium text-gray-500">
                         Description
                       </dt>
                       <dd className="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">
                         <div
-                          className="prose"
+                          className="prose prose-sm max-w-none text-left"
                           dangerouslySetInnerHTML={{ __html: job.description }}
                         />
                       </dd>
                     </div>
+                    
                     {job.sourcingGuidelines && (
                       <div className="bg-gray-50 px-4 py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
                         <dt className="text-sm font-medium text-gray-500">
@@ -310,7 +328,7 @@ export default function ViewJobPage() {
                         </dt>
                         <dd className="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">
                           <div
-                            className="prose"
+                            className="prose prose-sm max-w-none text-left"
                             dangerouslySetInnerHTML={{
                               __html: job.sourcingGuidelines,
                             }}
