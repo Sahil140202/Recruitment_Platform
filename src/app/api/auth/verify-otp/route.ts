@@ -1,11 +1,11 @@
 // src/app/api/auth/verify-otp/route.ts
-import { NextRequest, NextResponse } from 'next/server';
-import connectDb from './../../../lib/db';
-import User from './../../../models/User';
-import OTPVerification from './../../../models/OTPVerification';
-import { generateToken } from './../../../lib/auth';
-import { sendWelcomeEmail } from './../../../lib/emailService';
-import bcrypt from 'bcryptjs';
+import { NextRequest, NextResponse } from "next/server";
+import connectDb from "./../../../lib/db";
+import User from "./../../../models/User";
+import OTPVerification from "./../../../models/OTPVerification";
+import { generateToken } from "./../../../lib/auth";
+import { sendWelcomeEmail } from "./../../../lib/emailService";
+import bcrypt from "bcryptjs";
 
 export async function POST(req: NextRequest) {
   try {
@@ -17,7 +17,7 @@ export async function POST(req: NextRequest) {
     // Validate input
     if (!email || !otp) {
       return NextResponse.json(
-        { error: 'Email and OTP are required' },
+        { error: "Email and OTP are required" },
         { status: 400 }
       );
     }
@@ -26,13 +26,13 @@ export async function POST(req: NextRequest) {
     const otpRecord = await OTPVerification.findOne({
       email,
       verified: false,
-      expiresAt: { $gt: new Date() }
+      expiresAt: { $gt: new Date() },
     });
 
     if (!otpRecord) {
       console.log(`No valid OTP found for email: ${email}`);
       return NextResponse.json(
-        { error: 'Invalid or expired verification code' },
+        { error: "Invalid or expired verification code" },
         { status: 400 }
       );
     }
@@ -42,26 +42,33 @@ export async function POST(req: NextRequest) {
       console.log(`Maximum OTP attempts reached for email: ${email}`);
       await OTPVerification.deleteOne({ _id: otpRecord._id });
       return NextResponse.json(
-        { error: 'Maximum verification attempts reached. Please request a new code.' },
+        {
+          error:
+            "Maximum verification attempts reached. Please request a new code.",
+        },
         { status: 429 }
       );
     }
 
     // Verify OTP
     const isOTPValid = await bcrypt.compare(otp, otpRecord.otp);
-    
+
     if (!isOTPValid) {
       // Increment attempts
       await OTPVerification.updateOne(
         { _id: otpRecord._id },
         { $inc: { attempts: 1 } }
       );
-      
+
       const remainingAttempts = 5 - (otpRecord.attempts + 1);
-      console.log(`Invalid OTP for email: ${email}, remaining attempts: ${remainingAttempts}`);
-      
+      console.log(
+        `Invalid OTP for email: ${email}, remaining attempts: ${remainingAttempts}`
+      );
+
       return NextResponse.json(
-        { error: `Invalid verification code. ${remainingAttempts} attempts remaining.` },
+        {
+          error: `Invalid verification code. ${remainingAttempts} attempts remaining.`,
+        },
         { status: 400 }
       );
     }
@@ -71,7 +78,7 @@ export async function POST(req: NextRequest) {
     if (existingUser) {
       await OTPVerification.deleteOne({ _id: otpRecord._id });
       return NextResponse.json(
-        { error: 'User already exists with this email address' },
+        { error: "User already exists with this email address" },
         { status: 409 }
       );
     }
@@ -80,7 +87,7 @@ export async function POST(req: NextRequest) {
     const user = new User({
       name: otpRecord.userData.name,
       email: otpRecord.userData.email,
-      password: otpRecord.userData.password, // Already hashed
+      password: otpRecord.userData.password, // Plain password - will be hashed by pre-save middleware
       phone: otpRecord.userData.phone,
       role: otpRecord.userData.role,
       isPrimary: true,
@@ -91,11 +98,8 @@ export async function POST(req: NextRequest) {
     await user.save();
 
     // Mark OTP as verified and clean up
-    await OTPVerification.updateOne(
-      { _id: otpRecord._id },
-      { verified: true }
-    );
-    
+    await OTPVerification.updateOne({ _id: otpRecord._id }, { verified: true });
+
     // Clean up - delete the OTP record
     await OTPVerification.deleteOne({ _id: otpRecord._id });
 
@@ -116,33 +120,32 @@ export async function POST(req: NextRequest) {
     };
 
     // Send welcome email (don't wait for it)
-    sendWelcomeEmail(user.email, user.name).catch(error => {
-      console.error('Failed to send welcome email:', error);
+    sendWelcomeEmail(user.email, user.name).catch((error) => {
+      console.error("Failed to send welcome email:", error);
     });
 
     console.log(`User registered and verified successfully: ${email}`);
 
     const response = NextResponse.json({
-      message: 'Account created and verified successfully',
+      message: "Account created and verified successfully",
       user: userData,
       token,
     });
-    
+
     // Set HTTP-only cookie
-    response.cookies.set('auth-token', token, {
+    response.cookies.set("auth-token", token, {
       httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
-      sameSite: 'strict',
-      path: '/',
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "strict",
+      path: "/",
       maxAge: 60 * 60 * 24 * 7, // 7 days
     });
-    
-    return response;
 
+    return response;
   } catch (error) {
-    console.error('OTP verification error:', error);
+    console.error("OTP verification error:", error);
     return NextResponse.json(
-      { error: 'Internal server error' },
+      { error: "Internal server error" },
       { status: 500 }
     );
   }

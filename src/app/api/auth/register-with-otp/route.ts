@@ -93,8 +93,8 @@ export async function POST(req: NextRequest) {
       await OTPVerification.deleteOne({ _id: existingOTP._id });
     }
 
-    // Hash password before storing
-    const hashedPassword = await bcrypt.hash(password, 12);
+    // DON'T hash password here - let the User model handle it
+    // const hashedPassword = await bcrypt.hash(password, 12); // REMOVE THIS LINE
 
     // Generate OTP
     const otp = generateOTP();
@@ -107,7 +107,7 @@ export async function POST(req: NextRequest) {
       userData: {
         name,
         email,
-        password: hashedPassword,
+        password, // Store plain password, let User model hash it
         phone,
         role,
       },
