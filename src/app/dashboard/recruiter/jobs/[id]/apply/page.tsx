@@ -521,44 +521,94 @@ export default function ApplyForJobPage() {
                     </div>
 
                     {/* Screening Questions Section */}
-                    {job.screeningQuestions &&
-                      job.screeningQuestions.length > 0 && (
-                        <div className="mb-6">
-                          <h4 className="text-md font-medium text-gray-900 mb-4">
-                            Screening Questions
-                          </h4>
-                          <div className="space-y-6">
-                            {(
-                              job.screeningQuestions as unknown as {
-                                _id: string;
-                                question: string;
-                              }[]
-                            ).map((question, index) => (
-                              <div
-                                key={String(question._id)}
-                                className="space-y-2"
-                              >
-                                <label className="block text-sm font-medium text-gray-700">
-                                  {index + 1}. {question.question}
-                                  <span className="text-red-500">*</span>
-                                </label>
-                                <textarea
-                                  rows={3}
-                                  className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
-                                  value={screeningAnswers[question._id] || ""}
-                                  onChange={(e) =>
-                                    handleAnswerChange(
-                                      question._id,
-                                      e.target.value
-                                    )
-                                  }
-                                  required
-                                />
-                              </div>
-                            ))}
-                          </div>
-                        </div>
-                      )}
+                    {/* Screening Questions Section */}
+{job.screeningQuestions &&
+  job.screeningQuestions.length > 0 && (
+    <div className="mb-6">
+      <h4 className="text-md font-medium text-gray-900 mb-4">
+        Screening Questions
+      </h4>
+      <div className="space-y-6">
+        {(
+          job.screeningQuestions as unknown as {
+            _id: string;
+            question: string;
+            questionType: string;
+            required: boolean;
+          }[]
+        ).map((question, index) => (
+          <div
+            key={String(question._id)}
+            className="space-y-2"
+          >
+            <label className="block text-sm font-medium text-gray-700">
+              {index + 1}. {question.question}
+              {question.required && <span className="text-red-500">*</span>}
+            </label>
+            
+            {/* Render different input types based on questionType */}
+            {question.questionType === 'YES_NO' ? (
+              <div className="mt-2">
+                <div className="flex space-x-4">
+                  <label className="flex items-center">
+                    <input
+                      type="radio"
+                      name={`question_${question._id}`}
+                      value="Yes"
+                      checked={screeningAnswers[question._id] === 'Yes'}
+                      onChange={(e) =>
+                        handleAnswerChange(question._id, e.target.value)
+                      }
+                      className="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300"
+                      required={question.required}
+                    />
+                    <span className="ml-2 text-sm text-gray-700">Yes</span>
+                  </label>
+                  <label className="flex items-center">
+                    <input
+                      type="radio"
+                      name={`question_${question._id}`}
+                      value="No"
+                      checked={screeningAnswers[question._id] === 'No'}
+                      onChange={(e) =>
+                        handleAnswerChange(question._id, e.target.value)
+                      }
+                      className="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300"
+                      required={question.required}
+                    />
+                    <span className="ml-2 text-sm text-gray-700">No</span>
+                  </label>
+                </div>
+              </div>
+            ) : question.questionType === 'NUMERIC' ? (
+              <input
+                type="number"
+                className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                value={screeningAnswers[question._id] || ""}
+                onChange={(e) =>
+                  handleAnswerChange(question._id, e.target.value)
+                }
+                required={question.required}
+                placeholder="Enter a number"
+              />
+            ) : (
+              // Default to TEXT type
+              <textarea
+                rows={3}
+                className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                value={screeningAnswers[question._id] || ""}
+                onChange={(e) =>
+                  handleAnswerChange(question._id, e.target.value)
+                }
+                required={question.required}
+                placeholder="Enter your answer"
+              />
+            )}
+          </div>
+        ))}
+      </div>
+    </div>
+  )}
 
                     {/* Submit Button */}
                     <div className="mt-6">

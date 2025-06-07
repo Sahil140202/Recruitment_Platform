@@ -6,7 +6,6 @@ import { JobStatus } from "../constants/jobStatus";
 import { JobType } from "../constants/jobType";
 import { toast } from "react-hot-toast";
 import { useRouter } from "next/navigation";
-// Remove unused imports
 
 // Commission configuration
 const COMMISSION_CONFIG = {
@@ -307,12 +306,14 @@ export default function CreateJobForm() {
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-6">
-        {/* Basic Job Information */}
+        {/* Job Details - First Frame */}
         <div className="bg-gray-50 p-4 rounded-md mb-6">
           <h3 className="text-lg font-medium text-gray-800 mb-4">
-            Basic Job Information
+            Job Details
           </h3>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          
+          {/* Row 1: Job Title & Job Code */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-4">
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">
                 Job Title*
@@ -340,14 +341,42 @@ export default function CreateJobForm() {
               />
             </div>
           </div>
-        </div>
 
-        {/* Location */}
-        <div className="bg-gray-50 p-4 rounded-md mb-6">
-          <h3 className="text-lg font-medium text-gray-800 mb-4">
-            Location Details
-          </h3>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          {/* Row 2: Experience Min-Max */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-4">
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Minimum Experience (Years)*
+              </label>
+              <input
+                type="number"
+                name="experienceLevel.min"
+                value={formData.experienceLevel.min || ""}
+                onChange={handleNumberChange}
+                required
+                min="0"
+                className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
+              />
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Maximum Experience (Years)*
+              </label>
+              <input
+                type="number"
+                name="experienceLevel.max"
+                value={formData.experienceLevel.max || ""}
+                onChange={handleNumberChange}
+                required
+                min="0"
+                className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
+              />
+            </div>
+          </div>
+
+          {/* Row 3: Location Details */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-4">
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">
                 Country*
@@ -383,13 +412,8 @@ export default function CreateJobForm() {
               />
             </div>
           </div>
-        </div>
 
-        {/* Salary Range */}
-        <div className="bg-gray-50 p-4 rounded-md mb-6">
-          <h3 className="text-lg font-medium text-gray-800 mb-4">
-            Compensation Information
-          </h3>
+          {/* Row 4: Salary Details & Compensation Details */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-4">
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">
@@ -441,57 +465,22 @@ export default function CreateJobForm() {
             </div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-4">
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
-                Payment Terms
-              </label>
-              <input
-                type="text"
-                name="paymentTerms"
-                value={formData.paymentTerms}
-                onChange={handleChange}
-                placeholder="e.g., Monthly, Bi-weekly"
-                className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
-              />
-            </div>
-
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
-                Compensation Details
-              </label>
-              <input
-                type="text"
-                name="compensationDetails"
-                value={formData.compensationDetails}
-                onChange={handleChange}
-                placeholder="Include details about bonuses, benefits, etc."
-                className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
-              />
-            </div>
-          </div>
-
-          <div>
+          <div className="mb-4">
             <label className="block text-sm font-medium text-gray-700 mb-1">
-              Replacement Terms
+              Compensation Details
             </label>
             <input
               type="text"
-              name="replacementTerms"
-              value={formData.replacementTerms}
+              name="compensationDetails"
+              value={formData.compensationDetails}
               onChange={handleChange}
-              placeholder="Specify any replacement guarantees or policies"
+              placeholder="Include details about bonuses, benefits, etc."
               className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
             />
           </div>
-        </div>
 
-        {/* Job Details */}
-        <div className="bg-gray-50 p-4 rounded-md mb-6">
-          <h3 className="text-lg font-medium text-gray-800 mb-4">
-            Job Details
-          </h3>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-4">
+          {/* Row 5: Number of Positions, Job Type & Status */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">
                 Number of Positions*
@@ -540,9 +529,7 @@ export default function CreateJobForm() {
                     onChange={handleChange}
                     className="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300"
                   />
-                  <span className="ml-2 text-sm text-gray-700">
-                    Active (Publish immediately)
-                  </span>
+                  <span className="ml-2 text-sm text-gray-700">Active</span>
                 </label>
 
                 <label className="inline-flex items-center">
@@ -559,47 +546,15 @@ export default function CreateJobForm() {
               </div>
             </div>
           </div>
-
-          {/* Experience */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
-                Minimum Experience (Years)*
-              </label>
-              <input
-                type="number"
-                name="experienceLevel.min"
-                value={formData.experienceLevel.min || ""}
-                onChange={handleNumberChange}
-                required
-                min="0"
-                className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
-              />
-            </div>
-
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
-                Maximum Experience (Years)*
-              </label>
-              <input
-                type="number"
-                name="experienceLevel.max"
-                value={formData.experienceLevel.max || ""}
-                onChange={handleNumberChange}
-                required
-                min="0"
-                className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
-              />
-            </div>
-          </div>
         </div>
 
-        {/* Commission Settings */}
+        {/* Commission Details - Second Frame */}
         <div className="bg-gray-50 p-4 rounded-md mb-6">
           <h3 className="text-lg font-medium text-gray-800 mb-4">
             Commission Details
           </h3>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-4">
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">
                 Commission Percentage (%)*
@@ -613,6 +568,49 @@ export default function CreateJobForm() {
                 min={COMMISSION_CONFIG.MIN_COMMISSION_PERCENTAGE}
                 max={COMMISSION_CONFIG.MAX_COMMISSION_PERCENTAGE}
                 step="0.1"
+                className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
+              />
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Commission Amount
+              </label>
+              <input
+                type="number"
+                value={formData.commission.originalAmount || ""}
+                readOnly
+                className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm bg-gray-100 text-gray-600"
+                placeholder="Auto-calculated based on max salary and percentage"
+              />
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Payment Terms
+              </label>
+              <input
+                type="text"
+                name="paymentTerms"
+                value={formData.paymentTerms}
+                onChange={handleChange}
+                placeholder="e.g., Monthly, Bi-weekly"
+                className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
+              />
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Replacement Terms
+              </label>
+              <input
+                type="text"
+                name="replacementTerms"
+                value={formData.replacementTerms}
+                onChange={handleChange}
+                placeholder="Specify any replacement guarantees or policies"
                 className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
               />
             </div>

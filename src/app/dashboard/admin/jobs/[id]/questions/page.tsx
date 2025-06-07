@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react';
 import { useSelector } from 'react-redux';
 import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
+import { Plus, Edit3, Trash2, Save, X, Type, Hash, ToggleLeft, AlertCircle, CheckCircle2 } from 'lucide-react';
 
 import ProtectedLayout from '@/app/components/layout/ProtectedLayout';
 import DashboardLayout from '@/app/components/layout/DashboardLayout';
@@ -20,17 +21,17 @@ interface ScreeningQuestion {
   required: boolean;
 }
 
-export default async function AdminJobQuestionsPage() {
+export default function AdminJobQuestionsPage() {
   const router = useRouter();
-    const params = useParams();
-    const id = params?.id as string;
-    
-    const { user } = useSelector((state: RootState) => state.auth);
+  const params = useParams();
+  const id = params?.id as string;
+  
+  const { user } = useSelector((state: RootState) => state.auth);
 
   const { data: job, isLoading: isJobLoading, error: jobError } = useGetJobByIdQuery(id);
-  const [addScreeningQuestion] = useAddScreeningQuestionMutation();
-  const [updateScreeningQuestion] = useUpdateScreeningQuestionMutation();
-  const [deleteScreeningQuestion] = useDeleteScreeningQuestionMutation();
+  const [addScreeningQuestion, { isLoading: isAdding }] = useAddScreeningQuestionMutation();
+  const [updateScreeningQuestion, { isLoading: isUpdating }] = useUpdateScreeningQuestionMutation();
+  const [deleteScreeningQuestion, { isLoading: isDeleting }] = useDeleteScreeningQuestionMutation();
 
   const [newQuestion, setNewQuestion] = useState({
     question: '',
@@ -48,6 +49,34 @@ export default async function AdminJobQuestionsPage() {
 
   // State for delete confirmation
   const [deleteConfirmationId, setDeleteConfirmationId] = useState<string | null>(null);
+
+  // Helper functions for question type display
+  const getQuestionTypeIcon = (type: string) => {
+    switch(type) {
+      case 'TEXT': return <Type className="h-4 w-4" />;
+      case 'NUMERIC': return <Hash className="h-4 w-4" />;
+      case 'YES_NO': return <ToggleLeft className="h-4 w-4" />;
+      default: return <Type className="h-4 w-4" />;
+    }
+  };
+
+  const getQuestionTypeColor = (type: string) => {
+    switch(type) {
+      case 'TEXT': return 'bg-blue-50 text-blue-700 border-blue-200';
+      case 'NUMERIC': return 'bg-emerald-50 text-emerald-700 border-emerald-200';
+      case 'YES_NO': return 'bg-purple-50 text-purple-700 border-purple-200';
+      default: return 'bg-gray-50 text-gray-700 border-gray-200';
+    }
+  };
+
+  const formatQuestionType = (type: string) => {
+    switch(type) {
+      case 'TEXT': return 'Text Response';
+      case 'NUMERIC': return 'Number';
+      case 'YES_NO': return 'Yes/No';
+      default: return type;
+    }
+  };
 
   // Redirect to appropriate dashboard based on role
   useEffect(() => {
@@ -178,194 +207,287 @@ export default async function AdminJobQuestionsPage() {
   return (
     <ProtectedLayout allowedRoles={['ADMIN', 'INTERNAL']}>
       <DashboardLayout>
-        <div className="py-6">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <h1 className="text-2xl font-semibold text-gray-900 mb-6">Manage Screening Questions for {job?.title}</h1>
+        <div className="min-h-screen bg-gray-50 py-8">
+          <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+            {/* Header */}
+            <div className="mb-8">
+              <div className="flex items-center space-x-3 mb-2">
+                <div className="flex-shrink-0">
+                  <div className="w-10 h-10 bg-indigo-100 rounded-lg flex items-center justify-center">
+                    <AlertCircle className="w-5 h-5 text-indigo-600" />
+                  </div>
+                </div>
+                <div>
+                  <h1 className="text-2xl font-bold text-gray-900">Screening Questions</h1>
+                  <p className="text-gray-600">{job?.title}</p>
+                </div>
+              </div>
+            </div>
 
             {/* Add New Question Form */}
-            <div className="bg-white shadow sm:rounded-lg p-6">
-              <h3 className="text-lg font-medium text-gray-900 mb-4">Add New Question</h3>
-              <div className="grid grid-cols-1 gap-6">
-                <div>
-                  <label htmlFor="question" className="block text-sm font-medium text-gray-700">
-                    Question
-                  </label>
-                  <input
-                    type="text"
-                    id="question"
-                    name="question"
-                    required
-                    value={newQuestion.question}
-                    onChange={(e) => setNewQuestion({ ...newQuestion, question: e.target.value })}
-                    className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
-                  />
+            <div className="bg-white shadow-xl rounded-2xl border border-gray-100 mb-8 overflow-hidden">
+              <div className="bg-gradient-to-r from-indigo-500 to-purple-600 px-6 py-4">
+                <div className="flex items-center space-x-3">
+                  <Plus className="w-5 h-5 text-white" />
+                  <h3 className="text-lg font-semibold text-white">Add New Question</h3>
                 </div>
+              </div>
+              
+              <div className="p-6 space-y-6">
                 <div>
-                  <label htmlFor="questionType" className="block text-sm font-medium text-gray-700">
-                    Question Type
+                  <label htmlFor="question" className="block text-sm font-semibold text-gray-700 mb-2">
+                    Question Text
                   </label>
-                  <select
-                    id="questionType"
-                    name="questionType"
-                    value={newQuestion.questionType}
-                    onChange={(e) => setNewQuestion({ ...newQuestion, questionType: e.target.value })}
-                    className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
-                  >
-                    <option value="TEXT">Text</option>
-                    <option value="NUMERIC">Numeric</option>
-                    <option value="YES_NO">Yes/No</option>
-                  </select>
+                  <div className="relative">
+                    <textarea
+                      id="question"
+                      name="question"
+                      rows={4}
+                      required
+                      value={newQuestion.question}
+                      onChange={(e) => setNewQuestion({ ...newQuestion, question: e.target.value })}
+                      placeholder="Enter your screening question here... (e.g., What is your experience with React and modern JavaScript frameworks?)"
+                      className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl shadow-sm focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100 transition-all duration-200 resize-none text-gray-700 placeholder-gray-400"
+                    />
+                    <div className="absolute bottom-3 right-3 text-xs text-gray-400">
+                      {newQuestion.question.length}/500
+                    </div>
+                  </div>
                 </div>
-                <div className="flex items-center">
-                  <input
-                    id="required"
-                    type="checkbox"
-                    checked={newQuestion.required}
-                    onChange={(e) => setNewQuestion({ ...newQuestion, required: e.target.checked })}
-                    className="h-4 w-4 text-indigo-600 border-gray-300 rounded focus:ring-indigo-500"
-                  />
-                  <label htmlFor="required" className="ml-2 block text-sm font-medium text-gray-700">
-                    Required
-                  </label>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <div>
+                    <label htmlFor="questionType" className="block text-sm font-semibold text-gray-700 mb-2">
+                      Response Type
+                    </label>
+                    <div className="relative">
+                      <select
+                        id="questionType"
+                        name="questionType"
+                        value={newQuestion.questionType}
+                        onChange={(e) => setNewQuestion({ ...newQuestion, questionType: e.target.value })}
+                        className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl shadow-sm focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100 transition-all duration-200 bg-white text-gray-700 appearance-none"
+                      >
+                        <option value="TEXT">📝 Text Response</option>
+                        <option value="NUMERIC">🔢 Number</option>
+                        <option value="YES_NO">✅ Yes/No</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center justify-center">
+                    <label className="flex items-center space-x-3 cursor-pointer group">
+                      <div className="relative">
+                        <input
+                          id="required"
+                          type="checkbox"
+                          checked={newQuestion.required}
+                          onChange={(e) => setNewQuestion({ ...newQuestion, required: e.target.checked })}
+                          className="sr-only"
+                        />
+                        <div className={`w-5 h-5 rounded border-2 transition-all duration-200 ${
+                          newQuestion.required 
+                            ? 'bg-indigo-500 border-indigo-500' 
+                            : 'border-gray-300 group-hover:border-indigo-300'
+                        }`}>
+                          {newQuestion.required && (
+                            <CheckCircle2 className="w-3 h-3 text-white absolute top-0.5 left-0.5" />
+                          )}
+                        </div>
+                      </div>
+                      <span className="text-sm font-medium text-gray-700 group-hover:text-indigo-600 transition-colors">
+                        Required Question
+                      </span>
+                    </label>
+                  </div>
                 </div>
-                <div>
+
+                <div className="flex justify-end pt-4 border-t border-gray-100">
                   <button
                     type="button"
                     onClick={handleAddQuestion}
-                    className="inline-flex items-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                    disabled={isAdding || !newQuestion.question.trim()}
+                    className="inline-flex items-center px-6 py-3 border border-transparent rounded-xl shadow-sm text-sm font-semibold text-white bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-600 hover:to-purple-700 focus:outline-none focus:ring-4 focus:ring-indigo-100 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200"
                   >
-                    Add Question
+                    {isAdding ? (
+                      <>
+                        <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
+                        Adding Question...
+                      </>
+                    ) : (
+                      <>
+                        <Plus className="w-4 h-4 mr-2" />
+                        Add Question
+                      </>
+                    )}
                   </button>
                 </div>
               </div>
             </div>
 
             {/* List of Questions */}
-            <div className="bg-white shadow overflow-hidden sm:rounded-lg mt-6">
-              <div className="px-4 py-5 sm:px-6">
-                <h3 className="text-lg font-medium text-gray-900">Screening Questions</h3>
+            <div className="bg-white shadow-xl rounded-2xl border border-gray-100 overflow-hidden">
+              <div className="bg-gray-50 px-6 py-4 border-b border-gray-200">
+                <h3 className="text-lg font-semibold text-gray-900">Current Questions</h3>
+                <p className="text-sm text-gray-600 mt-1">
+                  {job?.screeningQuestions?.length || 0} question{(job?.screeningQuestions?.length || 0) !== 1 ? 's' : ''} configured
+                </p>
               </div>
-              <div className="border-t border-gray-200">
-                <ul className="divide-y divide-gray-200">
-                  {(job?.screeningQuestions as unknown as ScreeningQuestion[])?.map((question: ScreeningQuestion) => (
-                    <li key={question._id} className="px-4 py-4">
-                      {editingQuestionId === question._id ? (
-                        // Edit mode
-                        <div className="grid grid-cols-1 gap-4">
+              
+              <div className="divide-y divide-gray-100">
+                {(job?.screeningQuestions as unknown as ScreeningQuestion[])?.map((question: ScreeningQuestion, index: number) => (
+                  <div key={question._id} className="p-6 hover:bg-gray-50 transition-colors duration-150">
+                    {editingQuestionId === question._id ? (
+                      // Edit mode
+                      <div className="space-y-4">
+                        <div>
+                          <label htmlFor={`edit-question-${question._id}`} className="block text-sm font-semibold text-gray-700 mb-2">
+                            Question Text
+                          </label>
+                          <textarea
+                            id={`edit-question-${question._id}`}
+                            rows={3}
+                            value={editingQuestion.question}
+                            onChange={(e) => setEditingQuestion({ ...editingQuestion, question: e.target.value })}
+                            className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl shadow-sm focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100 transition-all duration-200 resize-none"
+                          />
+                        </div>
+                        
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                           <div>
-                            <label htmlFor={`edit-question-${question._id}`} className="block text-sm font-medium text-gray-700">
-                              Question
-                            </label>
-                            <input
-                              type="text"
-                              id={`edit-question-${question._id}`}
-                              value={editingQuestion.question}
-                              onChange={(e) => setEditingQuestion({ ...editingQuestion, question: e.target.value })}
-                              className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
-                            />
-                          </div>
-                          <div>
-                            <label htmlFor={`edit-type-${question._id}`} className="block text-sm font-medium text-gray-700">
-                              Question Type
+                            <label htmlFor={`edit-type-${question._id}`} className="block text-sm font-semibold text-gray-700 mb-2">
+                              Response Type
                             </label>
                             <select
                               id={`edit-type-${question._id}`}
                               value={editingQuestion.questionType}
                               onChange={(e) => setEditingQuestion({ ...editingQuestion, questionType: e.target.value })}
-                              className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
+                              className="w-full px-4 py-2.5 border-2 border-gray-200 rounded-xl shadow-sm focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100 transition-all duration-200"
                             >
-                              <option value="TEXT">Text</option>
-                              <option value="NUMERIC">Numeric</option>
-                              <option value="YES_NO">Yes/No</option>
+                              <option value="TEXT">📝 Text Response</option>
+                              <option value="NUMERIC">🔢 Number</option>
+                              <option value="YES_NO">✅ Yes/No</option>
                             </select>
                           </div>
+                          
                           <div className="flex items-center">
-                            <input
-                              id={`edit-required-${question._id}`}
-                              type="checkbox"
-                              checked={editingQuestion.required}
-                              onChange={(e) => setEditingQuestion({ ...editingQuestion, required: e.target.checked })}
-                              className="h-4 w-4 text-indigo-600 border-gray-300 rounded focus:ring-indigo-500"
-                            />
-                            <label htmlFor={`edit-required-${question._id}`} className="ml-2 block text-sm font-medium text-gray-700">
-                              Required
+                            <label className="flex items-center space-x-3 cursor-pointer">
+                              <input
+                                id={`edit-required-${question._id}`}
+                                type="checkbox"
+                                checked={editingQuestion.required}
+                                onChange={(e) => setEditingQuestion({ ...editingQuestion, required: e.target.checked })}
+                                className="w-4 h-4 text-indigo-600 border-gray-300 rounded focus:ring-indigo-500"
+                              />
+                              <span className="text-sm font-medium text-gray-700">Required</span>
                             </label>
                           </div>
-                          <div className="flex space-x-2">
-                            <button
-                              onClick={() => saveQuestion(question._id)}
-                              className="inline-flex items-center px-3 py-1.5 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
-                            >
-                              Save
-                            </button>
-                            <button
-                              onClick={cancelEditing}
-                              className="inline-flex items-center px-3 py-1.5 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
-                            >
-                              Cancel
-                            </button>
+                        </div>
+                        
+                        <div className="flex space-x-3 pt-4">
+                          <button
+                            onClick={() => saveQuestion(question._id)}
+                            disabled={isUpdating}
+                            className="inline-flex items-center px-4 py-2 border border-transparent rounded-lg shadow-sm text-sm font-medium text-white bg-green-600 hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500 disabled:opacity-50 transition-colors"
+                          >
+                            <Save className="w-4 h-4 mr-2" />
+                            {isUpdating ? 'Saving...' : 'Save'}
+                          </button>
+                          <button
+                            onClick={cancelEditing}
+                            className="inline-flex items-center px-4 py-2 border border-gray-300 rounded-lg shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-colors"
+                          >
+                            <X className="w-4 h-4 mr-2" />
+                            Cancel
+                          </button>
+                        </div>
+                      </div>
+                    ) : deleteConfirmationId === question._id ? (
+                      // Delete confirmation
+                      <div className="bg-red-50 border-2 border-red-200 rounded-xl p-4">
+                        <div className="flex items-start space-x-3">
+                          <AlertCircle className="w-5 h-5 text-red-500 mt-0.5" />
+                          <div className="flex-1">
+                            <p className="text-sm font-semibold text-red-800">Confirm Deletion</p>
+                            <p className="mt-1 text-sm text-red-700">"{question.question}"</p>
+                            <div className="mt-4 flex space-x-3">
+                              <button
+                                onClick={() => confirmDelete(question._id)}
+                                disabled={isDeleting}
+                                className="inline-flex items-center px-4 py-2 border border-transparent rounded-lg shadow-sm text-sm font-medium text-white bg-red-600 hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500 disabled:opacity-50 transition-colors"
+                              >
+                                <Trash2 className="w-4 h-4 mr-2" />
+                                {isDeleting ? 'Deleting...' : 'Yes, Delete'}
+                              </button>
+                              <button
+                                onClick={cancelDelete}
+                                className="inline-flex items-center px-4 py-2 border border-gray-300 rounded-lg shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-colors"
+                              >
+                                Cancel
+                              </button>
+                            </div>
                           </div>
                         </div>
-                      ) : deleteConfirmationId === question._id ? (
-                        // Delete confirmation
-                        <div className="bg-red-50 p-4 rounded-md">
-                          <p className="text-sm font-medium text-red-800">Are you sure you want to delete this question?</p>
-                          <p className="mt-1 text-sm text-red-700">{question.question}</p>
-                          <div className="mt-3 flex space-x-2">
-                            <button
-                              onClick={() => confirmDelete(question._id)}
-                              className="inline-flex items-center px-3 py-1.5 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-red-600 hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500"
-                            >
-                              Yes, delete
-                            </button>
-                            <button
-                              onClick={cancelDelete}
-                              className="inline-flex items-center px-3 py-1.5 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
-                            >
-                              Cancel
-                            </button>
+                      </div>
+                    ) : (
+                      // View mode
+                      <div className="flex items-start justify-between">
+                        <div className="flex items-start space-x-4 flex-1">
+                          <div className="flex-shrink-0">
+                            <div className="w-8 h-8 bg-indigo-100 rounded-full flex items-center justify-center text-sm font-semibold text-indigo-600">
+                              {index + 1}
+                            </div>
                           </div>
-                        </div>
-                      ) : (
-                        // View mode
-                        <div className="flex justify-between items-center">
-                          <div>
-                            <p className="text-sm font-medium text-gray-900">{question.question}</p>
-                            <div className="flex mt-1">
-                              <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800 mr-2">
-                                {question.questionType}
+                          <div className="flex-1 min-w-0">
+                            <p className="text-sm font-medium text-gray-900 leading-relaxed mb-3">
+                              {question.question}
+                            </p>
+                            <div className="flex items-center space-x-3">
+                              <span className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-medium border ${getQuestionTypeColor(question.questionType)}`}>
+                                {getQuestionTypeIcon(question.questionType)}
+                                <span className="ml-1">{formatQuestionType(question.questionType)}</span>
                               </span>
                               {question.required && (
-                                <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800">
+                                <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-red-50 text-red-700 border border-red-200">
+                                  <AlertCircle className="w-3 h-3 mr-1" />
                                   Required
                                 </span>
                               )}
                             </div>
                           </div>
-                          <div className="flex space-x-2">
-                            <button
-                              onClick={() => startEditing(question)}
-                              className="inline-flex items-center px-3 py-1.5 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-indigo-600 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
-                            >
-                              Edit
-                            </button>
-                            <button
-                              onClick={() => showDeleteConfirmation(question._id)}
-                              className="inline-flex items-center px-3 py-1.5 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-red-600 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500"
-                            >
-                              Delete
-                            </button>
-                          </div>
                         </div>
-                      )}
-                    </li>
-                  ))}
-                  {(!job?.screeningQuestions || job.screeningQuestions.length === 0) && (
-                    <li className="px-4 py-4 text-sm text-gray-500">
-                      No screening questions added yet.
-                    </li>
-                  )}
-                </ul>
+                        <div className="flex space-x-2 ml-4">
+                          <button
+                            onClick={() => startEditing(question)}
+                            className="inline-flex items-center px-3 py-1.5 border border-gray-300 rounded-lg shadow-sm text-sm font-medium text-indigo-600 bg-white hover:bg-indigo-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-colors"
+                          >
+                            <Edit3 className="w-4 h-4 mr-1" />
+                            Edit
+                          </button>
+                          <button
+                            onClick={() => showDeleteConfirmation(question._id)}
+                            className="inline-flex items-center px-3 py-1.5 border border-gray-300 rounded-lg shadow-sm text-sm font-medium text-red-600 bg-white hover:bg-red-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500 transition-colors"
+                          >
+                            <Trash2 className="w-4 h-4 mr-1" />
+                            Delete
+                          </button>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                ))}
+                
+                {(!job?.screeningQuestions || job.screeningQuestions.length === 0) && (
+                  <div className="p-12 text-center">
+                    <div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                      <AlertCircle className="w-8 h-8 text-gray-400" />
+                    </div>
+                    <h3 className="text-lg font-medium text-gray-900 mb-2">No Questions Yet</h3>
+                    <p className="text-gray-500 max-w-sm mx-auto">
+                      Add screening questions to help filter and evaluate candidates during the application process.
+                    </p>
+                  </div>
+                )}
               </div>
             </div>
           </div>

@@ -1,104 +1,112 @@
-'use client';
+"use client";
 
-import { useState, useEffect } from 'react';
-import { useParams, useRouter } from 'next/navigation';
-import { useGetJobByIdQuery, useUpdateJobMutation } from '../../../../../store/services/jobsApi';
-import ProtectedLayout from '@/app/components/layout/ProtectedLayout';
-import DashboardLayout from '@/app/components/layout/DashboardLayout';
-import { Loader2, ArrowLeft, Save } from 'lucide-react';
-import { toast } from 'react-hot-toast';
-import { JobType } from '../../../../../models/Job';
-import dynamic from 'next/dynamic';
+import { useState, useEffect } from "react";
+import { useParams, useRouter } from "next/navigation";
+import {
+  useGetJobByIdQuery,
+  useUpdateJobMutation,
+} from "../../../../../store/services/jobsApi";
+import ProtectedLayout from "@/app/components/layout/ProtectedLayout";
+import DashboardLayout from "@/app/components/layout/DashboardLayout";
+import { Loader2, ArrowLeft, Save } from "lucide-react";
+import { toast } from "react-hot-toast";
+import { JobType } from "../../../../../models/Job";
+import dynamic from "next/dynamic";
+import RichTextEditor from "@/app/components/RichTextEditor";
 
-// Dynamically import the rich text editor to avoid SSR issues
-const RichTextEditor = dynamic(() => import('@/app/components/RichTextEditor'), {
-  ssr: false,
-  loading: () => <div className="h-64 w-full border border-gray-300 rounded-md flex items-center justify-center">Loading editor...</div>
-});
+// // Dynamically import the unified rich text editor
+// const UnifiedRichTextEditor = dynamic(() => import('@/app/components/UnifiedRichTextEditor'), {
+//   ssr: false,
+//   loading: () => <div className="h-64 w-full border border-gray-300 rounded-md flex items-center justify-center">Loading editor...</div>
+// });
 
 export default function EditJobPage() {
   const router = useRouter();
-        const params = useParams();
-        const id = params?.id as string;
-        
-        // const { user } = useSelector((state: RootState) => state.auth);
+  const params = useParams();
+  const id = params?.id as string;
+
   const { data: job, isLoading } = useGetJobByIdQuery(id);
   const [updateJob, { isLoading: isUpdating }] = useUpdateJobMutation();
-  
+
   // Form state
   const [formData, setFormData] = useState({
-    title: '',
-    country: '',
-    location: '',
+    title: "",
+    country: "",
+    location: "",
     salary: {
       min: 0,
       max: 0,
-      currency: 'USD'
+      currency: "USD",
     },
-    paymentTerms: '',
+    paymentTerms: "",
     positions: 1,
-    jobType: 'FULL_TIME' as JobType,
+    jobType: "FULL_TIME" as JobType,
     experienceLevel: {
       min: 0,
-      max: 0
+      max: 0,
     },
-    compensationDetails: '',
-    replacementTerms: '',
+    compensationDetails: "",
+    replacementTerms: "",
     commissionPercentage: 0,
     commissionAmount: 0,
-    description: '',
-    sourcingGuidelines: ''
+    description: "",
+    sourcingGuidelines: "",
   });
 
   // Populate form with job data when it loads
   useEffect(() => {
     if (job) {
       setFormData({
-        title: job.title || '',
-        country: job.country || '',
-        location: job.location || '',
+        title: job.title || "",
+        country: job.country || "",
+        location: job.location || "",
         salary: {
           min: job.salary?.min || 0,
           max: job.salary?.max || 0,
-          currency: job.salary?.currency || 'USD'
+          currency: job.salary?.currency || "USD",
         },
-        paymentTerms: job.paymentTerms || '',
+        paymentTerms: job.paymentTerms || "",
         positions: job.positions || 1,
-        jobType: job.jobType || 'FULL_TIME',
+        jobType: job.jobType || "FULL_TIME",
         experienceLevel: {
           min: job.experienceLevel?.min || 0,
-          max: job.experienceLevel?.max || 0
+          max: job.experienceLevel?.max || 0,
         },
-        compensationDetails: job.compensationDetails || '',
-        replacementTerms: job.replacementTerms || '',
+        compensationDetails: job.compensationDetails || "",
+        replacementTerms: job.replacementTerms || "",
         commissionPercentage: job.commissionPercentage || 0,
         commissionAmount: job.commissionAmount || 0,
-        description: job.description || '',
-        sourcingGuidelines: job.sourcingGuidelines || ''
+        description: job.description || "",
+        sourcingGuidelines: job.sourcingGuidelines || "",
       });
     }
   }, [job]);
 
   // Handle input changes
-  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
+  const handleInputChange = (
+    e: React.ChangeEvent<
+      HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement
+    >
+  ) => {
     const { name, value } = e.target;
-    
+
     // Handle nested properties
-    if (name.includes('.')) {
-      const [parent, child] = name.split('.');
+    if (name.includes(".")) {
+      const [parent, child] = name.split(".");
       setFormData({
         ...formData,
         [parent]: {
-          ...(typeof (formData as any)[parent] === 'object' && (formData as any)[parent] !== null
+          ...(typeof (formData as any)[parent] === "object" &&
+          (formData as any)[parent] !== null
             ? (formData as any)[parent]
-            : {} as Record<string, any>),
-          [child]: value
-        }
+            : ({} as Record<string, any>)),
+          [child]: value,
+        },
       });
     } else {
       setFormData({
         ...formData,
-        [name]: value
+        [name]: value,
       });
     }
   };
@@ -106,23 +114,24 @@ export default function EditJobPage() {
   // Handle number input changes
   const handleNumberChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
-    
+
     // Handle nested properties
-    if (name.includes('.')) {
-      const [parent, child] = name.split('.');
+    if (name.includes(".")) {
+      const [parent, child] = name.split(".");
       setFormData({
         ...formData,
         [parent]: {
-            ...(typeof (formData as any)[parent] === 'object' && (formData as any)[parent] !== null
-              ? (formData as any)[parent]
-              : {} as Record<string, any>),
-            [child]: value
-          }
+          ...(typeof (formData as any)[parent] === "object" &&
+          (formData as any)[parent] !== null
+            ? (formData as any)[parent]
+            : ({} as Record<string, any>)),
+          [child]: value,
+        },
       });
     } else {
       setFormData({
         ...formData,
-        [name]: parseFloat(value) || 0
+        [name]: parseFloat(value) || 0,
       });
     }
   };
@@ -131,7 +140,7 @@ export default function EditJobPage() {
   const handleEditorChange = (content: string, field: string) => {
     setFormData({
       ...formData,
-      [field]: content
+      [field]: content,
     });
   };
 
@@ -139,39 +148,41 @@ export default function EditJobPage() {
   useEffect(() => {
     const avgSalary = (formData.salary.min + formData.salary.max) / 2;
     const commission = (avgSalary * formData.commissionPercentage) / 100;
-    
-    setFormData(prev => ({
+
+    setFormData((prev) => ({
       ...prev,
-      commissionAmount: commission
+      commissionAmount: commission,
     }));
   }, [formData.salary.min, formData.salary.max, formData.commissionPercentage]);
 
   // Handle form submission
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    
+
     try {
-       updateJob({ 
-        id: params.id as string, 
-        job: formData 
+      await updateJob({
+        id: params.id as string,
+        job: formData,
       }).unwrap();
-      
-      toast.success('Job updated successfully');
+
+      toast.success("Job updated successfully");
       router.push(`/dashboard/company/jobs/${params.id}`);
     } catch (error) {
-      toast.error('Failed to update job');
-      console.error('Error updating job:', error);
+      toast.error("Failed to update job");
+      console.error("Error updating job:", error);
     }
   };
 
   return (
-    <ProtectedLayout allowedRoles={['COMPANY']}>
+    <ProtectedLayout allowedRoles={["COMPANY"]}>
       <DashboardLayout>
         <div className="py-6">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="mb-6">
               <button
-                onClick={ () => router.push(`/dashboard/company/jobs/${params.id}`)}
+                onClick={() =>
+                  router.push(`/dashboard/company/jobs/${params.id}`)
+                }
                 className="inline-flex items-center text-sm font-medium text-indigo-600 hover:text-indigo-900"
               >
                 <ArrowLeft className="mr-2 h-4 w-4" />
@@ -181,9 +192,11 @@ export default function EditJobPage() {
 
             <div className="bg-white shadow overflow-hidden sm:rounded-lg">
               <div className="px-4 py-5 sm:px-6">
-                <h3 className="text-lg leading-6 font-medium text-gray-900">Edit Job</h3>
+                <h3 className="text-lg leading-6 font-medium text-gray-900">
+                  Edit Job
+                </h3>
                 <p className="mt-1 max-w-2xl text-sm text-gray-500">
-                  Update the information for this job posting
+                  Update the information for this job posting. 
                 </p>
               </div>
 
@@ -198,7 +211,10 @@ export default function EditJobPage() {
                       <div className="grid grid-cols-6 gap-6">
                         {/* Job Title */}
                         <div className="col-span-6 sm:col-span-4">
-                          <label htmlFor="title" className="block text-sm font-medium text-gray-700">
+                          <label
+                            htmlFor="title"
+                            className="block text-sm font-medium text-gray-700"
+                          >
                             Job Title*
                           </label>
                           <input
@@ -214,7 +230,10 @@ export default function EditJobPage() {
 
                         {/* Country */}
                         <div className="col-span-6 sm:col-span-3">
-                          <label htmlFor="country" className="block text-sm font-medium text-gray-700">
+                          <label
+                            htmlFor="country"
+                            className="block text-sm font-medium text-gray-700"
+                          >
                             Country*
                           </label>
                           <input
@@ -230,7 +249,10 @@ export default function EditJobPage() {
 
                         {/* Location */}
                         <div className="col-span-6 sm:col-span-3">
-                          <label htmlFor="location" className="block text-sm font-medium text-gray-700">
+                          <label
+                            htmlFor="location"
+                            className="block text-sm font-medium text-gray-700"
+                          >
                             Location*
                           </label>
                           <input
@@ -246,7 +268,10 @@ export default function EditJobPage() {
 
                         {/* Salary Min */}
                         <div className="col-span-6 sm:col-span-2">
-                          <label htmlFor="salary.min" className="block text-sm font-medium text-gray-700">
+                          <label
+                            htmlFor="salary.min"
+                            className="block text-sm font-medium text-gray-700"
+                          >
                             Min Salary*
                           </label>
                           <input
@@ -262,7 +287,10 @@ export default function EditJobPage() {
 
                         {/* Salary Max */}
                         <div className="col-span-6 sm:col-span-2">
-                          <label htmlFor="salary.max" className="block text-sm font-medium text-gray-700">
+                          <label
+                            htmlFor="salary.max"
+                            className="block text-sm font-medium text-gray-700"
+                          >
                             Max Salary*
                           </label>
                           <input
@@ -278,7 +306,10 @@ export default function EditJobPage() {
 
                         {/* Currency */}
                         <div className="col-span-6 sm:col-span-2">
-                          <label htmlFor="salary.currency" className="block text-sm font-medium text-gray-700">
+                          <label
+                            htmlFor="salary.currency"
+                            className="block text-sm font-medium text-gray-700"
+                          >
                             Currency*
                           </label>
                           <select
@@ -300,7 +331,10 @@ export default function EditJobPage() {
 
                         {/* Positions */}
                         <div className="col-span-6 sm:col-span-2">
-                          <label htmlFor="positions" className="block text-sm font-medium text-gray-700">
+                          <label
+                            htmlFor="positions"
+                            className="block text-sm font-medium text-gray-700"
+                          >
                             Number of Positions*
                           </label>
                           <input
@@ -317,7 +351,10 @@ export default function EditJobPage() {
 
                         {/* Job Type */}
                         <div className="col-span-6 sm:col-span-2">
-                          <label htmlFor="jobType" className="block text-sm font-medium text-gray-700">
+                          <label
+                            htmlFor="jobType"
+                            className="block text-sm font-medium text-gray-700"
+                          >
                             Job Type*
                           </label>
                           <select
@@ -338,7 +375,10 @@ export default function EditJobPage() {
 
                         {/* Experience Min */}
                         <div className="col-span-6 sm:col-span-2">
-                          <label htmlFor="experienceLevel.min" className="block text-sm font-medium text-gray-700">
+                          <label
+                            htmlFor="experienceLevel.min"
+                            className="block text-sm font-medium text-gray-700"
+                          >
                             Min Experience (years)*
                           </label>
                           <input
@@ -355,7 +395,10 @@ export default function EditJobPage() {
 
                         {/* Experience Max */}
                         <div className="col-span-6 sm:col-span-2">
-                          <label htmlFor="experienceLevel.max" className="block text-sm font-medium text-gray-700">
+                          <label
+                            htmlFor="experienceLevel.max"
+                            className="block text-sm font-medium text-gray-700"
+                          >
                             Max Experience (years)*
                           </label>
                           <input
@@ -372,7 +415,10 @@ export default function EditJobPage() {
 
                         {/* Commission Percentage */}
                         <div className="col-span-6 sm:col-span-2">
-                          <label htmlFor="commissionPercentage" className="block text-sm font-medium text-gray-700">
+                          <label
+                            htmlFor="commissionPercentage"
+                            className="block text-sm font-medium text-gray-700"
+                          >
                             Commission Percentage*
                           </label>
                           <input
@@ -390,7 +436,10 @@ export default function EditJobPage() {
 
                         {/* Commission Amount (Auto-calculated) */}
                         <div className="col-span-6 sm:col-span-2">
-                          <label htmlFor="commissionAmount" className="block text-sm font-medium text-gray-700">
+                          <label
+                            htmlFor="commissionAmount"
+                            className="block text-sm font-medium text-gray-700"
+                          >
                             Commission Amount
                           </label>
                           <input
@@ -405,7 +454,10 @@ export default function EditJobPage() {
 
                         {/* Payment Terms */}
                         <div className="col-span-6">
-                          <label htmlFor="paymentTerms" className="block text-sm font-medium text-gray-700">
+                          <label
+                            htmlFor="paymentTerms"
+                            className="block text-sm font-medium text-gray-700"
+                          >
                             Payment Terms
                           </label>
                           <textarea
@@ -420,7 +472,10 @@ export default function EditJobPage() {
 
                         {/* Replacement Terms */}
                         <div className="col-span-6">
-                          <label htmlFor="replacementTerms" className="block text-sm font-medium text-gray-700">
+                          <label
+                            htmlFor="replacementTerms"
+                            className="block text-sm font-medium text-gray-700"
+                          >
                             Replacement Terms
                           </label>
                           <textarea
@@ -433,25 +488,28 @@ export default function EditJobPage() {
                           />
                         </div>
 
-                        {/* Job Description */}
+                        {/* Job Description with Unified Editor */}
                         <div className="col-span-6">
-                          <label htmlFor="description" className="block text-sm font-medium text-gray-700 mb-1">
-                            Job Description*
-                          </label>
                           <RichTextEditor
                             value={formData.description}
-                            onChange={(content) => handleEditorChange(content, 'description')}
+                            onChange={(content) =>
+                              handleEditorChange(content, "description")
+                            }
+                            label="Job Description"
+                            required={true}
+                            placeholder="Enter the job description with all requirements, responsibilities, and details..."
                           />
                         </div>
 
-                        {/* Sourcing Guidelines */}
+                        {/* Sourcing Guidelines with Unified Editor */}
                         <div className="col-span-6">
-                          <label htmlFor="sourcingGuidelines" className="block text-sm font-medium text-gray-700 mb-1">
-                            Sourcing Guidelines
-                          </label>
                           <RichTextEditor
                             value={formData.sourcingGuidelines}
-                            onChange={(content) => handleEditorChange(content, 'sourcingGuidelines')}
+                            onChange={(content) =>
+                              handleEditorChange(content, "sourcingGuidelines")
+                            }
+                            label="Sourcing Guidelines"
+                            placeholder="Provide specific guidelines for recruiters on how to source candidates for this role..."
                           />
                         </div>
                       </div>
@@ -460,7 +518,7 @@ export default function EditJobPage() {
                       <button
                         type="submit"
                         disabled={isUpdating}
-                        className="inline-flex justify-center py-2 px-4 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                        className="inline-flex justify-center py-2 px-4 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 disabled:opacity-50 disabled:cursor-not-allowed"
                       >
                         {isUpdating ? (
                           <>
