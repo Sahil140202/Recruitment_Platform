@@ -14,7 +14,7 @@ const generateOTP = (): string => {
 export async function POST(req: NextRequest) {
   try {
     await connectDb();
-    const { name, email, password, phone, role } = await req.json();
+    const { name, email, password, phone, role, companyName, companySize, designation } = await req.json();
 
     console.log(`Registration with OTP attempt for email: ${email}`);
 
@@ -36,8 +36,17 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    // Company email validation for COMPANY role
+    // Company-specific validation
     if (role === UserRole.COMPANY) {
+      if (!companyName || !companySize || !designation) {
+        console.log('Missing company-specific fields');
+        return NextResponse.json(
+          { error: 'Company name, company size, and designation are required for company registration' },
+          { status: 400 }
+        );
+      }
+
+      // Company email validation for COMPANY role
       const personalEmailDomains = [
         'gmail.com',
         'yahoo.com',
@@ -93,24 +102,29 @@ export async function POST(req: NextRequest) {
       await OTPVerification.deleteOne({ _id: existingOTP._id });
     }
 
-    // DON'T hash password here - let the User model handle it
-    // const hashedPassword = await bcrypt.hash(password, 12); // REMOVE THIS LINE
-
     // Generate OTP
     const otp = generateOTP();
     const hashedOTP = await bcrypt.hash(otp, 10);
+
+    // Prepare user data object
+    const userData = {
+      name,
+      email,
+      password, // Store plain password, let User model hash it
+      phone,
+      role,
+      ...(role === UserRole.COMPANY && {
+        companyName,
+        companySize,
+        designation,
+      }),
+    };
 
     // Create OTP verification record
     const otpVerification = new OTPVerification({
       email,
       otp: hashedOTP,
-      userData: {
-        name,
-        email,
-        password, // Store plain password, let User model hash it
-        phone,
-        role,
-      },
+      userData,
       expiresAt: new Date(Date.now() + 10 * 60 * 1000), // 10 minutes
       verified: false,
       attempts: 0,

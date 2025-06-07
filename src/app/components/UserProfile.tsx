@@ -9,6 +9,10 @@ interface UpdateProfileFormData {
   name: string;
   email: string;
   phone: string;
+  // Company-specific fields
+  companyName?: string;
+  companySize?: string;
+  designation?: string;
 }
 
 interface ChangePasswordFormData {
@@ -16,6 +20,15 @@ interface ChangePasswordFormData {
   newPassword: string;
   confirmPassword: string;
 }
+
+const COMPANY_SIZES = [
+  '1-10 employees',
+  '11-50 employees',
+  '51-200 employees',
+  '201-500 employees',
+  '501-1000 employees',
+  '1000+ employees'
+];
 
 export default function UserProfile() {
   const dispatch = useDispatch();
@@ -25,7 +38,13 @@ export default function UserProfile() {
   const [profileData, setProfileData] = useState<UpdateProfileFormData>({
     name: user?.name || '',
     email: user?.email || '',
-    phone: ''
+    phone: '',
+    // Initialize company fields
+    ...(user?.role === 'COMPANY' && {
+      companyName: '',
+      companySize: '',
+      designation: ''
+    })
   });
   
   // Password change states
@@ -58,7 +77,13 @@ export default function UserProfile() {
           setProfileData({
             name: userData.name,
             email: userData.email,
-            phone: userData.phone || ''
+            phone: userData.phone || '',
+            // Include company fields if user is COMPANY role
+            ...(userData.role === 'COMPANY' && {
+              companyName: userData.companyName || '',
+              companySize: userData.companySize || '',
+              designation: userData.designation || ''
+            })
           });
         }
       } catch (err) {
@@ -97,7 +122,12 @@ export default function UserProfile() {
             user: {
               ...user,
               name: updatedUserData.name,
-              email: updatedUserData.email
+              email: updatedUserData.email,
+              ...(updatedUserData.role === 'COMPANY' && {
+                companyName: updatedUserData.companyName,
+                companySize: updatedUserData.companySize,
+                designation: updatedUserData.designation
+              })
             },
             token
           }));
@@ -193,6 +223,13 @@ export default function UserProfile() {
               </span>
             </div>
             <p className="text-indigo-100 mt-2">{profileData.email}</p>
+            {/* Show company info in header if available */}
+            {user.role === 'COMPANY' && profileData.companyName && (
+              <div className="mt-3 text-indigo-100">
+                <p className="text-sm">{profileData.designation} at {profileData.companyName}</p>
+                <p className="text-xs text-indigo-200">{profileData.companySize}</p>
+              </div>
+            )}
           </div>
         </div>
       </div>
@@ -261,6 +298,7 @@ export default function UserProfile() {
             </div>
             
             <form onSubmit={handleProfileUpdate} className="space-y-6">
+              {/* Personal Information Section */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-6">
                 <div className="space-y-2">
                   <label className="block text-sm font-medium text-gray-700">
@@ -341,6 +379,91 @@ export default function UserProfile() {
                   </div>
                 </div>
               </div>
+
+              {/* Company Information Section - Only for COMPANY role */}
+              {user.role === 'COMPANY' && (
+                <>
+                  <div className="pt-6 border-t border-gray-200">
+                    <div className="bg-indigo-50 p-5 rounded-lg mb-6">
+                      <h3 className="text-lg font-medium text-indigo-800 mb-2">Company Information</h3>
+                      <p className="text-indigo-600 text-sm">Update your company details and professional information.</p>
+                    </div>
+                    
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-6">
+                      <div className="space-y-2">
+                        <label className="block text-sm font-medium text-gray-700">
+                          Company Name
+                        </label>
+                        <div className="relative rounded-md shadow-sm">
+                          <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                            <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-gray-400" viewBox="0 0 20 20" fill="currentColor">
+                              <path fillRule="evenodd" d="M4 4a2 2 0 012-2h8a2 2 0 012 2v12a1 1 0 110 2h-3a1 1 0 01-1-1v-2a1 1 0 00-1-1H9a1 1 0 00-1 1v2a1 1 0 01-1 1H4a1 1 0 110-2V4zm3 1h2v2H7V5zm2 4H7v2h2V9zm2-4h2v2h-2V5zm2 4h-2v2h2V9z" clipRule="evenodd" />
+                            </svg>
+                          </div>
+                          <input
+                            type="text"
+                            value={profileData.companyName || ''}
+                            onChange={(e) => setProfileData({...profileData, companyName: e.target.value})}
+                            className="block w-full pl-10 pr-3 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition duration-150"
+                            required
+                          />
+                        </div>
+                      </div>
+                      
+                      <div className="space-y-2">
+                        <label className="block text-sm font-medium text-gray-700">
+                          Company Size
+                        </label>
+                        <div className="relative rounded-md shadow-sm">
+                          <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                            <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-gray-400" viewBox="0 0 20 20" fill="currentColor">
+                              <path d="M9 6a3 3 0 11-6 0 3 3 0 016 0zM17 6a3 3 0 11-6 0 3 3 0 016 0zM12.93 17c.046-.327.07-.66.07-1a6.97 6.97 0 00-1.5-4.33A5 5 0 0119 16v1h-6.07zM6 11a5 5 0 015 5v1H1v-1a5 5 0 015-5z" />
+                            </svg>
+                          </div>
+                          <select
+                            value={profileData.companySize || ''}
+                            onChange={(e) => setProfileData({...profileData, companySize: e.target.value})}
+                            className="block w-full pl-10 pr-3 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition duration-150 appearance-none bg-white"
+                            required
+                          >
+                            <option value="">Select company size</option>
+                            {COMPANY_SIZES.map((size) => (
+                              <option key={size} value={size}>{size}</option>
+                            ))}
+                          </select>
+                          <div className="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none">
+                            <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-gray-400" viewBox="0 0 20 20" fill="currentColor">
+                              <path fillRule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clipRule="evenodd" />
+                            </svg>
+                          </div>
+                        </div>
+                      </div>
+                      
+                      <div className="space-y-2 md:col-span-2">
+                        <label className="block text-sm font-medium text-gray-700">
+                          Job Title / Designation
+                        </label>
+                        <div className="relative rounded-md shadow-sm">
+                          <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                            <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-gray-400" viewBox="0 0 20 20" fill="currentColor">
+                              <path fillRule="evenodd" d="M6 6V5a3 3 0 013-3h2a3 3 0 013 3v1h2a2 2 0 012 2v3.57A22.952 22.952 0 0110 13a22.95 22.95 0 01-8-1.43V8a2 2 0 012-2h2zm2-1a1 1 0 011-1h2a1 1 0 011 1v1H8V5zm1 5a1 1 0 011-1h.01a1 1 0 110 2H10a1 1 0 01-1-1z" clipRule="evenodd" />
+                              <path d="M2 13.692V16a2 2 0 002 2h12a2 2 0 002-2v-2.308A24.974 24.974 0 0110 15c-2.796 0-5.487-.46-8-1.308z" />
+                            </svg>
+                          </div>
+                          <input
+                            type="text"
+                            value={profileData.designation || ''}
+                            onChange={(e) => setProfileData({...profileData, designation: e.target.value})}
+                            className="block w-full pl-10 pr-3 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition duration-150"
+                            placeholder="e.g., HR Manager, CEO, Talent Acquisition Specialist"
+                            required
+                          />
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </>
+              )}
               
               <div className="pt-5">
                 <button

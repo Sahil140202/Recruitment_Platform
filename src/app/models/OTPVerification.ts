@@ -10,6 +10,10 @@ export interface IOTPVerification extends Document {
     password: string;
     phone: string;
     role: string;
+    // Company-specific fields (optional)
+    companyName?: string;
+    companySize?: string;
+    designation?: string;
   };
   expiresAt: Date;
   verified: boolean;
@@ -34,6 +38,10 @@ const OTPVerificationSchema = new Schema<IOTPVerification>({
     password: { type: String, required: true },
     phone: { type: String, required: true },
     role: { type: String, required: true },
+    // Company-specific fields (optional)
+    companyName: { type: String, required: false },
+    companySize: { type: String, required: false },
+    designation: { type: String, required: false },
   },
   expiresAt: {
     type: Date,

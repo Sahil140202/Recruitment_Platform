@@ -43,6 +43,9 @@ export async function GET(req: NextRequest) {
       phone: user.phone,
       role: user.role,
       isPrimary: user.isPrimary,
+      companyName: user.companyName,
+      designation: user.designation,
+      companySize: user.companySize,
     });
     
   } catch (error) {
@@ -78,7 +81,7 @@ export async function PUT(req: NextRequest) {
       );
     }
     
-    const { name, email, phone } = await req.json();
+    const { name, email, phone, companyName, designation, companySize } = await req.json();
     
     // Validation
     if (!name || !email) {
@@ -103,14 +106,20 @@ export async function PUT(req: NextRequest) {
       }
     }
     
+    // Prepare update object
+    const updateData = {
+      name,
+      email,
+      phone: phone || '',
+      companyName: companyName || '',
+      designation: designation || '',
+      companySize: companySize || '',
+    };
+    
     // Update user
     const updatedUser = await User.findByIdAndUpdate(
       decoded.userId,
-      { 
-        name, 
-        email, 
-        phone: phone || '',
-      },
+      updateData,
       { new: true }
     ).select('-password');
     
@@ -128,6 +137,9 @@ export async function PUT(req: NextRequest) {
       phone: updatedUser.phone,
       role: updatedUser.role,
       isPrimary: updatedUser.isPrimary,
+      companyName: updatedUser.companyName,
+      designation: updatedUser.designation,
+      companySize: updatedUser.companySize,
     });
     
   } catch (error) {

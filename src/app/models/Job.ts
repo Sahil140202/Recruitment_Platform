@@ -71,7 +71,8 @@ export interface IJob extends Document {
   createdAt: Date;
   updatedAt: Date;
   // Added property for team member name
-  postedByName?: string;
+  postedByName?: string;        // Name of the user who posted the job
+  postedByCompany?: string;
 }
 
 const CommissionSchema = new Schema<IJobCommission>({

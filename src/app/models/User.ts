@@ -16,8 +16,18 @@ export interface IUser extends Document {
   phone: string;
   role: UserRole;
   isPrimary: boolean;
-  isActive: boolean; // New field for activate/deactivate functionality
+  isActive: boolean;
   parentId?: mongoose.Types.ObjectId;
+  
+  // Email verification fields
+  emailVerified: boolean;
+  emailVerifiedAt?: Date;
+  
+  // Company-specific fields
+  companyName?: string;
+  companySize?: string;
+  designation?: string;
+  
   createdAt: Date;
   updatedAt: Date;
   comparePassword(candidatePassword: string): Promise<boolean>;
@@ -35,12 +45,21 @@ const UserSchema = new Schema<IUser>(
       required: true 
     },
     isPrimary: { type: Boolean, default: true },
-    isActive: { type: Boolean, default: true }, // New field with default true
+    isActive: { type: Boolean, default: true },
     parentId: { 
       type: mongoose.Schema.Types.ObjectId, 
       ref: 'User',
       required: false
-    }
+    },
+    
+    // Email verification fields
+    emailVerified: { type: Boolean, default: false },
+    emailVerifiedAt: { type: Date, required: false },
+    
+    // Company-specific fields (optional, only for COMPANY role)
+    companyName: { type: String, required: false },
+    companySize: { type: String, required: false },
+    designation: { type: String, required: false }
   },
   { timestamps: true }
 );

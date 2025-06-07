@@ -9,6 +9,9 @@ interface ServerUser {
   email: string;
   role: UserRole;
   isPrimary: boolean;
+  companyName?: string;
+  companySize?: string;
+  designation?: string;
 }
 
 // Client-side user without MongoDB _id
@@ -18,6 +21,9 @@ interface ClientUser {
   email: string;
   role: UserRole;
   isPrimary: boolean;
+  companyName?: string;
+  companySize?: string;
+  designation?: string;
 }
 
 // Use ClientUser for the auth state since we're on the client side

@@ -12,6 +12,9 @@ interface RegisterRequest {
   password: string;
   phone: string;
   role: string;
+  companyName?: string;
+  companySize?: string;
+  designation?: string;
 }
 
 interface UserResponse {
@@ -21,6 +24,9 @@ interface UserResponse {
     email: string;
     role: string;
     isPrimary: boolean;
+    companyName?: string;
+    companySize?: string;
+    designation?: string;
   };
   token: string;
 }
@@ -37,6 +43,9 @@ interface RegisterWithOTPRequest {
   password: string;
   phone: string;
   role: string;
+  companyName?: string;
+  companySize?: string;
+  designation?: string;
 }
 
 interface VerifyOTPRequest {

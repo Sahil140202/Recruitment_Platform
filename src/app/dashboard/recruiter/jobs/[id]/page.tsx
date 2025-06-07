@@ -118,15 +118,13 @@ export default function RecruiterJobDetailsPage() {
                     <dl>
                       {/* First Line - Company */}
                       <div className="bg-gray-50 px-4 py-4 sm:grid sm:grid-cols-6 sm:gap-4 sm:px-6">
-
                         <dt className="text-sm font-medium text-gray-500 flex items-center sm:col-span-1">
-  <Building className="mr-2 h-4 w-4 text-gray-400" />
-  Company
-</dt>
-<dd className="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">
-  {job.postedByName || "Company"}
-</dd>
-
+                          <Building className="mr-2 h-4 w-4 text-gray-400" />
+                          Company
+                        </dt>
+                        <dd className="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">
+                          {job.postedByCompany || "Company"}
+                        </dd>
                       </div>
 
                       {/* Second Line - Location and Posted Date */}
@@ -200,46 +198,46 @@ export default function RecruiterJobDetailsPage() {
                       </div>
 
                       {/* Sixth Line - Replacement Terms */}
-<div className="bg-white px-4 py-4 sm:grid sm:grid-cols-6 sm:gap-4 sm:px-6">
-  <dt className="text-sm font-medium text-gray-500 sm:col-span-1">
-    Replacement Terms
-  </dt>
-  <dd className="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-5">
-    {job.replacementTerms || "Not specified"}
-  </dd>
-</div>
+                      <div className="bg-white px-4 py-4 sm:grid sm:grid-cols-6 sm:gap-4 sm:px-6">
+                        <dt className="text-sm font-medium text-gray-500 sm:col-span-1">
+                          Replacement Terms
+                        </dt>
+                        <dd className="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-5">
+                          {job.replacementTerms || "Not specified"}
+                        </dd>
+                      </div>
 
-{/* Description */}
-<div className="bg-gray-50 px-4 py-4 sm:grid sm:grid-cols-6 sm:gap-4 sm:px-6">
-  <dt className="text-sm font-medium text-gray-500 sm:col-span-1">
-    Description
-  </dt>
-  <dd className="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-5">
-    <div
-      className="prose max-w-none"
-      dangerouslySetInnerHTML={{
-        __html: job.description,
-      }}
-    />
-  </dd>
-</div>
+                      {/* Description */}
+                      <div className="bg-gray-50 px-4 py-4 sm:grid sm:grid-cols-6 sm:gap-4 sm:px-6">
+                        <dt className="text-sm font-medium text-gray-500 sm:col-span-1">
+                          Description
+                        </dt>
+                        <dd className="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-5">
+                          <div
+                            className="prose max-w-none"
+                            dangerouslySetInnerHTML={{
+                              __html: job.description,
+                            }}
+                          />
+                        </dd>
+                      </div>
 
-{/* Sourcing Guidelines */}
-{job.sourcingGuidelines && (
-  <div className="bg-white px-4 py-4 sm:grid sm:grid-cols-6 sm:gap-4 sm:px-6">
-    <dt className="text-sm font-medium text-gray-500 sm:col-span-1">
-      Sourcing Guidelines
-    </dt>
-    <dd className="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-5">
-      <div
-        className="prose max-w-none"
-        dangerouslySetInnerHTML={{
-          __html: job.sourcingGuidelines,
-        }}
-      />
-    </dd>
-  </div>
-)}
+                      {/* Sourcing Guidelines */}
+                      {job.sourcingGuidelines && (
+                        <div className="bg-white px-4 py-4 sm:grid sm:grid-cols-6 sm:gap-4 sm:px-6">
+                          <dt className="text-sm font-medium text-gray-500 sm:col-span-1">
+                            Sourcing Guidelines
+                          </dt>
+                          <dd className="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-5">
+                            <div
+                              className="prose max-w-none"
+                              dangerouslySetInnerHTML={{
+                                __html: job.sourcingGuidelines,
+                              }}
+                            />
+                          </dd>
+                        </div>
+                      )}
 
                     </dl>
                   </div>

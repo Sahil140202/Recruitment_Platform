@@ -91,11 +91,22 @@ export async function GET(
     // Transform job based on user role FIRST - this handles commission adjustments for recruiters
     let transformedJob = transformJobForUser(job, userData.role);
 
-    // If this job was not posted by the current user and user is primary company user,
-    // add postedByName for context
-    if (job.postedBy.toString() !== userData.userId && userData.role === UserRole.COMPANY) {
-      const jobPoster = await User.findById(job.postedBy).select('name');
-      transformedJob.postedByName = jobPoster?.name || 'Team Member';
+    // Get job poster details for company name and user name
+    const jobPoster = await User.findById(job.postedBy).select('name companyName');
+    
+    if (jobPoster) {
+      // For recruiters, show the company name
+      if (userData.role === UserRole.RECRUITER) {
+        transformedJob.postedByCompany = jobPoster.companyName || 'Company';
+        transformedJob.postedByName = jobPoster.name || 'Unknown';
+      }
+      
+      // If this job was not posted by the current user and user is primary company user,
+      // add postedByName for context
+      if (job.postedBy.toString() !== userData.userId && userData.role === UserRole.COMPANY) {
+        transformedJob.postedByName = jobPoster.name || 'Team Member';
+        transformedJob.postedByCompany = jobPoster.companyName || 'Company';
+      }
     }
 
     return NextResponse.json(transformedJob);

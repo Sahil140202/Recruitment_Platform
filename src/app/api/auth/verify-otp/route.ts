@@ -1,7 +1,7 @@
 // src/app/api/auth/verify-otp/route.ts
 import { NextRequest, NextResponse } from "next/server";
 import connectDb from "./../../../lib/db";
-import User from "./../../../models/User";
+import User, { UserRole } from "./../../../models/User";
 import OTPVerification from "./../../../models/OTPVerification";
 import { generateToken } from "./../../../lib/auth";
 import { sendWelcomeEmail } from "./../../../lib/emailService";
@@ -83,19 +83,33 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    // Create user with the stored data
+    // Create user with the stored data INCLUDING company-specific fields
+    const userData = otpRecord.userData;
+    console.log(`Creating user with data: ${JSON.stringify(userData)}`);
+    
     const user = new User({
-      name: otpRecord.userData.name,
-      email: otpRecord.userData.email,
-      password: otpRecord.userData.password, // Plain password - will be hashed by pre-save middleware
-      phone: otpRecord.userData.phone,
-      role: otpRecord.userData.role,
+      name: userData.name,
+      email: userData.email,
+      password: userData.password, // Plain password - will be hashed by pre-save middleware
+      phone: userData.phone,
+      role: userData.role,
       isPrimary: true,
       emailVerified: true, // Mark as verified since OTP was successful
       emailVerifiedAt: new Date(),
+      
+      // Include company-specific fields if role is COMPANY
+      companyName: userData.companyName,
+      companySize: userData.companySize,
+      designation: userData.designation,
     });
 
     await user.save();
+
+    // Log successful creation with company details
+    console.log(`User registered and verified successfully: ${email}`);
+    if (userData.role === UserRole.COMPANY) {
+      console.log(`Company details saved - Name: ${userData.companyName}, Size: ${userData.companySize}, Designation: ${userData.designation}`);
+    }
 
     // Mark OTP as verified and clean up
     await OTPVerification.updateOne({ _id: otpRecord._id }, { verified: true });
@@ -110,25 +124,39 @@ export async function POST(req: NextRequest) {
       role: user.role,
     });
 
-    const userData = {
+    // Build response user data - FIXED: Include emailVerified and company fields
+    const responseUserData = {
       id: user._id,
       name: user.name,
       email: user.email,
       role: user.role,
       isPrimary: user.isPrimary,
-      emailVerified: user.emailVerified,
+      emailVerified: user.emailVerified, // This was missing!
+      // Include company details in response for COMPANY role
+      ...(user.role === UserRole.COMPANY && {
+        companyName: user.companyName,
+      companySize: user.companySize,
+      designation: user.designation,
+      }),
     };
+
+    // Debug log to verify company data is included
+    if (user.role === UserRole.COMPANY) {
+      console.log('Response includes company data:', {
+        companyName: user.companyName,
+        companySize: user.companySize,
+        designation: user.designation
+      });
+    }
 
     // Send welcome email (don't wait for it)
     sendWelcomeEmail(user.email, user.name).catch((error) => {
       console.error("Failed to send welcome email:", error);
     });
 
-    console.log(`User registered and verified successfully: ${email}`);
-
     const response = NextResponse.json({
       message: "Account created and verified successfully",
-      user: userData,
+      user: responseUserData,
       token,
     });
 
