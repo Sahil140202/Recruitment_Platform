@@ -91,6 +91,21 @@ export const resumesApi = createApi({
           ]
         : [{ type: 'Resume', id: 'ALL_SUBMISSIONS' }],
     }),
+    deleteResume: builder.mutation<
+  { message: string },
+  string
+>({
+  query: (id) => ({
+    url: `/${id}`,
+    method: 'DELETE',
+  }),
+  invalidatesTags: (_result, _error, id) => [
+    { type: 'Resume', id },
+    { type: 'Resume', id: 'LIST' },
+    { type: 'Resume', id: 'ALL_SUBMISSIONS' },
+    { type: 'Resume', id: 'RECRUITER_SUBMISSIONS' }
+  ],
+}),
     addResumeNote: builder.mutation<
       IResume,
       { id: string; note: string }
@@ -112,5 +127,6 @@ export const {
   useUploadResumeMutation,
   useUpdateResumeStatusMutation,
   useAddResumeNoteMutation,
-  useGetAllSubmissionsQuery
+  useGetAllSubmissionsQuery,
+  useDeleteResumeMutation
 } = resumesApi;

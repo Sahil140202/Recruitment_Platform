@@ -176,7 +176,7 @@ export default function Sidebar() {
       { path: '/dashboard/internal', label: 'Dashboard', icon: 'dashboard' },
       { path: '/dashboard/internal/jobs', label: 'Jobs', icon: 'briefcase' },
       { path: '/dashboard/internal/submissions', label: 'Submissions', icon: 'user-circle' },
-      { path: '/dashboard/internal/reports', label: 'Reports', icon: 'chart-bar' }
+      // { path: '/dashboard/internal/reports', label: 'Reports', icon: 'chart-bar' }
     ]
   };
 

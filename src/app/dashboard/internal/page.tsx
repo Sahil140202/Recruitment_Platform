@@ -82,13 +82,13 @@ export default function InternalDashboardPage() {
                       </div>
                     </div>
                   </div>
-                  <div className="bg-gray-50 px-4 py-4 sm:px-6">
+                  {/* <div className="bg-gray-50 px-4 py-4 sm:px-6">
                     <div className="text-sm">
-                      <Link href="/dashboard/admin/users" className="font-medium text-indigo-600 hover:text-indigo-500">
+                      {/* <Link href="/dashboard/admin/users" className="font-medium text-indigo-600 hover:text-indigo-500">
                         View all users<span className="sr-only"> Total users</span>
-                      </Link>
-                    </div>
-                  </div>
+                      </Link> */}
+                    {/* </div> */}
+                  {/* </div> */}
                 </div>
 
                 {/* Companies */}
@@ -108,13 +108,13 @@ export default function InternalDashboardPage() {
                       </div>
                     </div>
                   </div>
-                  <div className="bg-gray-50 px-4 py-4 sm:px-6">
+                  {/* <div className="bg-gray-50 px-4 py-4 sm:px-6">
                     <div className="text-sm">
                       <Link href="/dashboard/internal/users?role=COMPANY" className="font-medium text-indigo-600 hover:text-indigo-500">
                         View all companies<span className="sr-only"> Companies</span>
                       </Link>
                     </div>
-                  </div>
+                  </div> */}
                 </div>
 
                 {/* Recruiters */}
@@ -134,13 +134,13 @@ export default function InternalDashboardPage() {
                       </div>
                     </div>
                   </div>
-                  <div className="bg-gray-50 px-4 py-4 sm:px-6">
+                  {/* <div className="bg-gray-50 px-4 py-4 sm:px-6">
                     <div className="text-sm">
                       <Link href="/dashboard/internal/users?role=RECRUITER" className="font-medium text-indigo-600 hover:text-indigo-500">
                         View all recruiters<span className="sr-only"> Recruiters</span>
                       </Link>
                     </div>
-                  </div>
+                  </div> */}
                 </div>
 
                 {/* Internal Team */}
@@ -160,13 +160,13 @@ export default function InternalDashboardPage() {
                       </div>
                     </div>
                   </div>
-                  <div className="bg-gray-50 px-4 py-4 sm:px-6">
+                  {/* <div className="bg-gray-50 px-4 py-4 sm:px-6">
                     <div className="text-sm">
                       <Link href="/dashboard/internal/users?role=INTERNAL" className="font-medium text-indigo-600 hover:text-indigo-500">
                         View team members<span className="sr-only"> Internal Team</span>
                       </Link>
                     </div>
-                  </div>
+                  </div> */}
                 </div>
               </div>
             </div>
@@ -200,7 +200,7 @@ export default function InternalDashboardPage() {
                     </p>
                     <div className="mt-4">
                       <Link
-                        href="/dashboard/internal/applications"
+                        href="/dashboard/internal/submissions"
                         className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
                       >
                         View Applications
@@ -209,7 +209,7 @@ export default function InternalDashboardPage() {
                   </div>
                 </div>
 
-                <div className="bg-white overflow-hidden shadow rounded-lg">
+                {/* <div className="bg-white overflow-hidden shadow rounded-lg">
                   <div className="px-4 py-5 sm:p-6">
                     <h3 className="text-lg font-medium text-gray-900">User Management</h3>
                     <p className="mt-1 text-sm text-gray-500">
@@ -224,7 +224,7 @@ export default function InternalDashboardPage() {
                       </Link>
                     </div>
                   </div>
-                </div>
+                </div> */}
               </div>
             </div>
 
