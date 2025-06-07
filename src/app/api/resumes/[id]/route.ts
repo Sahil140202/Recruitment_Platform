@@ -91,3 +91,55 @@ export async function GET(
     return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
   }
 }
+
+export async function DELETE(
+  req: NextRequest,
+  { params }: { params: Promise<{ id: string }> }
+) {
+  try {
+    const userData = authenticateRequest(req);
+    if (!userData) return unauthorized();
+
+    // Only admins can delete resumes
+    if (userData.role !== UserRole.ADMIN) {
+      return NextResponse.json(
+        { error: 'Only administrators can delete resumes' },
+        { status: 403 }
+      );
+    }
+
+    await connectDb();
+
+    const { id } = await params;
+
+    const resume = await Resume.findById(id);
+    if (!resume) {
+      return NextResponse.json({ error: 'Resume not found' }, { status: 404 });
+    }
+
+    // Delete the physical file if it exists
+    // if (resume.filePath) {
+    //   try {
+    //     const fullPath = path.join(process.cwd(), 'uploads', resume.filePath);
+    //     await unlink(fullPath);
+    //   } catch (fileError) {
+    //     console.warn('Could not delete physical file:', fileError);
+    //     // Continue with database deletion even if file deletion fails
+    //   }
+    // }
+
+    // Delete the resume from database
+    await Resume.findByIdAndDelete(id);
+
+    return NextResponse.json(
+      { message: 'Resume deleted successfully' },
+      { status: 200 }
+    );
+  } catch (error) {
+    console.error('Delete resume error:', error);
+    return NextResponse.json(
+      { error: 'Internal server error' },
+      { status: 500 }
+    );
+  }
+}

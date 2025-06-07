@@ -25,6 +25,29 @@ interface UserResponse {
   token: string;
 }
 
+interface OTPResponse {
+  message: string;
+  email: string;
+  expiresIn: number;
+}
+
+interface RegisterWithOTPRequest {
+  name: string;
+  email: string;
+  password: string;
+  phone: string;
+  role: string;
+}
+
+interface VerifyOTPRequest {
+  email: string;
+  otp: string;
+}
+
+interface ResendOTPRequest {
+  email: string;
+}
+
 export const authApi = createApi({
   reducerPath: 'authApi',
   baseQuery: fetchBaseQuery({
@@ -55,7 +78,32 @@ export const authApi = createApi({
         body: userData,
       }),
     }),
+    registerWithOTP: builder.mutation<OTPResponse, RegisterWithOTPRequest>({
+      query: (credentials) => ({
+        url: '/register-with-otp',
+        method: 'POST',
+        body: credentials,
+      }),
+    }),
+    
+    verifyOTP: builder.mutation<UserResponse, VerifyOTPRequest>({
+      query: (data) => ({
+        url: '/verify-otp',
+        method: 'POST',
+        body: data,
+      }),
+    }),
+    
+    resendOTP: builder.mutation<OTPResponse, ResendOTPRequest>({
+      query: (data) => ({
+        url: '/resend-otp',
+        method: 'POST',
+        body: data,
+      }),
+    }),
   }),
 });
 
-export const { useLoginMutation, useRegisterMutation } = authApi;
+export const { useLoginMutation, useRegisterMutation, useRegisterWithOTPMutation,
+  useVerifyOTPMutation,
+  useResendOTPMutation, } = authApi;

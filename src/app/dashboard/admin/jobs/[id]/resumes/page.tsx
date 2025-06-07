@@ -3,11 +3,11 @@
 
 import { useState } from "react";
 import { useRouter, useParams } from "next/navigation";
-import { useGetResumesByJobIdQuery } from "../../../../../store/services/resumesApi";
+import { useGetResumesByJobIdQuery, useDeleteResumeMutation  } from "../../../../../store/services/resumesApi";
 import { ResumeStatus } from "@/app/constants/resumeStatus";
 import ResumeStatusBadge from "@/app/components/company/ResumeStatusBadge";
 import ResumeDetailModal from "@/app/components/company/ResumeDetailModal";
-import { Loader2, ArrowLeft, FileQuestion } from "lucide-react";
+import { Loader2, ArrowLeft, FileQuestion, Trash2  } from "lucide-react";
 import ErrorAlert from "@/app/components/ui/ErrorAlert";
 import ProtectedLayout from "@/app/components/layout/ProtectedLayout";
 import DashboardLayout from "@/app/components/layout/DashboardLayout";
@@ -18,6 +18,8 @@ export default function AdminJobResumesPage() {
   const jobId = params.id as string;
   const [selectedResumeId, setSelectedResumeId] = useState<string | null>(null);
 
+  const [deleteResume, { isLoading: isDeleting }] = useDeleteResumeMutation();
+const [resumeToDelete, setResumeToDelete] = useState<string | null>(null);
   const {
     data: resumesData,
     isLoading,
@@ -53,6 +55,18 @@ export default function AdminJobResumesPage() {
   const handleCloseModal = () => {
     setSelectedResumeId(null);
   };
+
+  const handleDeleteResume = async (resumeId: string) => {
+  if (window.confirm('Are you sure you want to delete this resume? This action cannot be undone.')) {
+    try {
+      await deleteResume(resumeId).unwrap();
+      // Success message could be added here
+    } catch (error) {
+      console.error('Failed to delete resume:', error);
+      // Error handling could be added here
+    }
+  }
+};
 
   if (isLoading) {
     return (
@@ -232,13 +246,23 @@ export default function AdminJobResumesPage() {
                         {new Date(resume.createdAt).toLocaleDateString()}
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
-                        <button
-                          onClick={() => handleViewResume(resume._id as string)}
-                          className="text-indigo-600 hover:text-indigo-900"
-                        >
-                          View Details
-                        </button>
-                      </td>
+  <div className="flex space-x-2 justify-end">
+    <button
+      onClick={() => handleViewResume(resume._id as string)}
+      className="text-indigo-600 hover:text-indigo-900"
+    >
+      View Details
+    </button>
+    <button
+      onClick={() => handleDeleteResume(resume._id as string)}
+      disabled={isDeleting}
+      className="text-red-600 hover:text-red-900 disabled:opacity-50 disabled:cursor-not-allowed"
+      title="Delete Resume"
+    >
+      <Trash2 className="h-4 w-4" />
+    </button>
+  </div>
+</td>
                     </tr>
                   ))}
                 </tbody>
