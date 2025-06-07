@@ -7,9 +7,12 @@ import jwt from 'jsonwebtoken';
 
 export async function GET(
   req: NextRequest,
-  { params }: { params: { path: string[] } }
+  { params }: { params: Promise<{ path: string[] }> }
 ) {
   try {
+    // Await the params Promise
+    const resolvedParams = await params;
+    
     let userData = null;
     
     // Try multiple authentication methods
@@ -52,7 +55,7 @@ export async function GET(
       );
     }
 
-    const filePath = params.path.join('/');
+    const filePath = resolvedParams.path.join('/');
     const fullPath = path.join(process.cwd(), 'uploads', filePath);
     
     // Security check: ensure the file is within the uploads directory
