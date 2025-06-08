@@ -283,14 +283,14 @@ export default function RecruiterDashboard() {
                         <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                           May 02, 2025
                         </td>
-                        <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                        {/* <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
                           <a
                             href="#"
                             className="text-indigo-600 hover:text-indigo-900"
                           >
                             View Details
                           </a>
-                        </td>
+                        </td> */}
                       </tr>
                       <tr>
                         <td className="px-6 py-4 whitespace-nowrap">
@@ -316,14 +316,14 @@ export default function RecruiterDashboard() {
                         <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                           Apr 28, 2025
                         </td>
-                        <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                        {/* <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
                           <a
                             href="#"
                             className="text-indigo-600 hover:text-indigo-900"
                           >
                             View Details
                           </a>
-                        </td>
+                        </td> */}
                       </tr>
                       <tr>
                         <td className="px-6 py-4 whitespace-nowrap">
@@ -349,14 +349,14 @@ export default function RecruiterDashboard() {
                         <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                           Apr 24, 2025
                         </td>
-                        <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                        {/* <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
                           <a
                             href="#"
                             className="text-indigo-600 hover:text-indigo-900"
                           >
                             View Details
                           </a>
-                        </td>
+                        </td> */}
                       </tr>
                     </tbody>
                   </table>
