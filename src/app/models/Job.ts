@@ -66,6 +66,7 @@ export interface IJob extends Document {
   commissionAmount: number;
   
   description: string;
+  companyDescription?: string; // Optional company description
   sourcingGuidelines: string;
   screeningQuestions: mongoose.Types.ObjectId[];
   createdAt: Date;
@@ -133,6 +134,7 @@ const JobSchema = new Schema<IJob>(
     commissionAmount: { type: Number },
     
     description: { type: String, required: true },
+    companyDescription: { type: String, default: '' }, // Optional field
     sourcingGuidelines: { type: String },
     screeningQuestions: [{ 
       type: mongoose.Schema.Types.ObjectId, 

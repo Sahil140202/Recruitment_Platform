@@ -96,7 +96,7 @@ export async function GET(
     
     if (jobPoster) {
       // For recruiters, show the company name
-      if (userData.role === UserRole.RECRUITER) {
+      if (userData.role === UserRole.RECRUITER || userData.role === UserRole.ADMIN || userData.role === UserRole.INTERNAL) {
         transformedJob.postedByCompany = jobPoster.companyName || 'Company';
         transformedJob.postedByName = jobPoster.name || 'Unknown';
       }
