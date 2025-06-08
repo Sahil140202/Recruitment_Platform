@@ -50,6 +50,7 @@ export default function EditJobPage() {
     commissionPercentage: 0,
     commissionAmount: 0,
     description: "",
+    companyDescription: "",
     sourcingGuidelines: "",
   });
 
@@ -77,6 +78,7 @@ export default function EditJobPage() {
         commissionPercentage: job.commissionPercentage || 0,
         commissionAmount: job.commissionAmount || 0,
         description: job.description || "",
+        companyDescription: job.companyDescription || "",
         sourcingGuidelines: job.sourcingGuidelines || "",
       });
     }
@@ -222,6 +224,24 @@ export default function EditJobPage() {
                             name="title"
                             id="title"
                             value={formData.title}
+                            onChange={handleInputChange}
+                            required
+                            className="mt-1 focus:ring-indigo-500 focus:border-indigo-500 block w-full shadow-sm sm:text-sm border-gray-300 rounded-md"
+                          />
+                        </div>
+
+                        <div className="col-span-6 sm:col-span-4">
+                          <label
+                            htmlFor="companyDescription"
+                            className="block text-sm font-medium text-gray-700"
+                          >
+                            Company Description*
+                          </label>
+                          <input
+                            type="text"
+                            name="companyDescription"
+                            id="companyDescription"
+                            value={formData.companyDescription}
                             onChange={handleInputChange}
                             required
                             className="mt-1 focus:ring-indigo-500 focus:border-indigo-500 block w-full shadow-sm sm:text-sm border-gray-300 rounded-md"

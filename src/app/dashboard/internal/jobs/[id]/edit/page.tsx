@@ -69,6 +69,7 @@ export default function InternalJobEditPage() {
     commissionPercentage: 0,
     commissionAmount: 0,
     description: "",
+    companyDescription: "",
     sourcingGuidelines: "",
     paymentTerms: "",
     replacementTerms: "",
@@ -153,6 +154,7 @@ export default function InternalJobEditPage() {
         commissionPercentage: commissionData.originalPercentage,
         commissionAmount: commissionData.originalAmount,
         description: job.description,
+        companyDescription: job.companyDescription || "",
         sourcingGuidelines: job.sourcingGuidelines || "",
         paymentTerms: job.paymentTerms || "",
         replacementTerms: job.replacementTerms || "",
@@ -508,6 +510,23 @@ export default function InternalJobEditPage() {
                       ))}
                     </select>
                   </div>
+
+                  <div>
+  <label
+    htmlFor="companyDescription"
+    className="block text-sm font-medium text-gray-700"
+  >
+    Company Description
+  </label>
+  <textarea
+    name="companyDescription"
+    id="companyDescription"
+    rows={4}
+    value={formData.companyDescription}
+    onChange={handleInputChange}
+    className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
+  />
+</div>
                 </div>
               </div>
 
