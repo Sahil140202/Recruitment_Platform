@@ -26,9 +26,11 @@ export const COMMISSION_CONFIG = {
 };
 
 export interface IJobCommission {
-  originalPercentage: number; // Set by company
-  recruiterPercentage: number; // Calculated and shown to recruiters
-  platformFeePercentage: number; // Platform's cut
+  type: 'percentage' | 'fixed'; // New field to track commission type
+  originalPercentage: number; // Set by company (for percentage-based)
+  fixedAmount: number; // New field for fixed commission amount
+  recruiterPercentage: number; // Calculated and shown to recruiters (for percentage-based)
+  platformFeePercentage: number; // Platform's cut (for percentage-based)
   reductionPercentage: number; // Configurable reduction percentage
   originalAmount: number; // Original commission amount
   recruiterAmount: number; // Amount shown to recruiters
@@ -77,12 +79,14 @@ export interface IJob extends Document {
 }
 
 const CommissionSchema = new Schema<IJobCommission>({
-  originalPercentage: { type: Number, required: true },
-  recruiterPercentage: { type: Number, required: true },
-  platformFeePercentage: { type: Number, required: true },
+  type: { type: String, enum: ['percentage', 'fixed'], default: 'percentage', required: true },
+  originalPercentage: { type: Number, default: 0 },
+  fixedAmount: { type: Number, default: 0 }, // New field
+  recruiterPercentage: { type: Number, default: 0 },
+  platformFeePercentage: { type: Number, default: 0 },
   reductionPercentage: { type: Number, default: COMMISSION_CONFIG.DEFAULT_REDUCTION_PERCENTAGE },
-  originalAmount: { type: Number, required: true },
-  recruiterAmount: { type: Number, required: true }
+  originalAmount: { type: Number, default: 0 },
+  recruiterAmount: { type: Number, default: 0 }
 });
 
 const JobSchema = new Schema<IJob>(
@@ -173,24 +177,60 @@ export class CommissionCalculator {
     return (salary * commissionPercentage) / 100;
   }
 
+  // New function to calculate fixed commission breakdown
+  static calculateFixedCommissionBreakdown(
+    fixedAmount: number,
+    reductionPercentage: number = COMMISSION_CONFIG.DEFAULT_REDUCTION_PERCENTAGE
+  ): { recruiterAmount: number; platformFeeAmount: number } {
+    if (fixedAmount <= 0) return { recruiterAmount: 0, platformFeeAmount: 0 };
+
+    const platformFeeAmount = (fixedAmount * reductionPercentage) / 100;
+    const recruiterAmount = fixedAmount - platformFeeAmount;
+
+    return {
+      recruiterAmount: Math.max(recruiterAmount, 0),
+      platformFeeAmount,
+    };
+  }
+
   static createCommissionStructure(
+    type: 'percentage' | 'fixed',
     originalPercentage: number,
+    fixedAmount: number,
     maxSalary: number,
     reductionPercentage: number = COMMISSION_CONFIG.DEFAULT_REDUCTION_PERCENTAGE
   ): IJobCommission {
-    const recruiterPercentage = this.calculateRecruiterCommission(originalPercentage, reductionPercentage);
-    const platformFeePercentage = this.calculatePlatformFee(originalPercentage, recruiterPercentage);
-    const originalAmount = this.calculateCommissionAmount(maxSalary, originalPercentage);
-    const recruiterAmount = this.calculateCommissionAmount(maxSalary, recruiterPercentage);
+    if (type === 'percentage') {
+      const recruiterPercentage = this.calculateRecruiterCommission(originalPercentage, reductionPercentage);
+      const platformFeePercentage = this.calculatePlatformFee(originalPercentage, recruiterPercentage);
+      const originalAmount = this.calculateCommissionAmount(maxSalary, originalPercentage);
+      const recruiterAmount = this.calculateCommissionAmount(maxSalary, recruiterPercentage);
 
-    return {
-      originalPercentage,
-      recruiterPercentage,
-      platformFeePercentage,
-      reductionPercentage,
-      originalAmount,
-      recruiterAmount
-    };
+      return {
+        type: 'percentage',
+        originalPercentage,
+        fixedAmount: 0,
+        recruiterPercentage,
+        platformFeePercentage,
+        reductionPercentage,
+        originalAmount,
+        recruiterAmount
+      };
+    } else {
+      // Fixed commission type
+      const { recruiterAmount } = this.calculateFixedCommissionBreakdown(fixedAmount, reductionPercentage);
+
+      return {
+        type: 'fixed',
+        originalPercentage: 0,
+        fixedAmount,
+        recruiterPercentage: 0,
+        platformFeePercentage: 0,
+        reductionPercentage,
+        originalAmount: fixedAmount,
+        recruiterAmount
+      };
+    }
   }
 }
 
@@ -202,17 +242,21 @@ JobSchema.pre('save', async function(next) {
   }
   
   // Handle commission calculation for new jobs or when commission data changes
-  if (this.isNew || this.isModified('commission.originalPercentage') || this.isModified('salary.max')) {
-    if (this.commission?.originalPercentage && this.salary?.max) {
+  if (this.isNew || this.isModified('commission') || this.isModified('salary.max')) {
+    if (this.commission) {
       const commissionData = CommissionCalculator.createCommissionStructure(
-        this.commission.originalPercentage,
-        this.salary.max,
-        this.commission.reductionPercentage
+        this.commission.type || 'percentage',
+        this.commission.originalPercentage || 0,
+        this.commission.fixedAmount || 0,
+        this.salary?.max || 0,
+        this.commission.reductionPercentage || COMMISSION_CONFIG.DEFAULT_REDUCTION_PERCENTAGE
       );
       this.commission = commissionData;
       
       // Update legacy fields for backward compatibility
-      this.commissionPercentage = this.commission.originalPercentage;
+      this.commissionPercentage = this.commission.type === 'percentage' 
+        ? this.commission.originalPercentage 
+        : 0;
       this.commissionAmount = this.commission.originalAmount;
     }
   }

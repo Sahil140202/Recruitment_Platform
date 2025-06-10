@@ -49,61 +49,61 @@ const ResumeDetailModal: React.FC<ResumeDetailModalProps> = ({
 
   // Helper function to get file URL through API with auth token
   const getFileUrl = (filename: string, isDownload: boolean = false) => {
-    if (!filename) return '';
-    
+    if (!filename) return "";
+
     // Remove any existing path prefixes if present
-    const cleanFilename = filename.split('/').pop() || filename;
-    
+    const cleanFilename = filename.split("/").pop() || filename;
+
     const baseUrl = `/api/files/${cleanFilename}`;
-    const token = localStorage.getItem('token') || '';
-    
+    const token = localStorage.getItem("token") || "";
+
     // For iframe preview, we need to include the token in the URL since iframe can't send custom headers
     if (!isDownload && token) {
       return `${baseUrl}?token=${encodeURIComponent(token)}`;
     }
-    
+
     return isDownload ? `${baseUrl}?download=true` : baseUrl;
   };
 
   // Helper function to handle file download with authentication
   const handleDownload = async () => {
     if (!resume?.resumeFile) return;
-    
+
     try {
       const downloadUrl = getFileUrl(resume.resumeFile, true);
-      
+
       // Fetch the file with authentication headers
       const response = await fetch(downloadUrl, {
-        method: 'GET',
+        method: "GET",
         headers: {
-          'Authorization': `Bearer ${localStorage.getItem('token') || ''}`,
+          Authorization: `Bearer ${localStorage.getItem("token") || ""}`,
           // Add any other auth headers your app uses
         },
-        credentials: 'include', // Include cookies if your auth uses them
+        credentials: "include", // Include cookies if your auth uses them
       });
-      
+
       if (!response.ok) {
         throw new Error(`Failed to download file: ${response.status}`);
       }
-      
+
       // Get the file blob
       const blob = await response.blob();
-      
+
       // Create download link
       const url = window.URL.createObjectURL(blob);
-      const link = document.createElement('a');
+      const link = document.createElement("a");
       link.href = url;
-      link.download = resume.resumeFile.split('/').pop() || 'resume';
+      link.download = resume.resumeFile.split("/").pop() || "resume";
       document.body.appendChild(link);
       link.click();
-      
+
       // Cleanup
       document.body.removeChild(link);
       window.URL.revokeObjectURL(url);
     } catch (error) {
-      console.error('Download failed:', error);
+      console.error("Download failed:", error);
       // You might want to show a toast notification here
-      alert('Failed to download file. Please try again.');
+      alert("Failed to download file. Please try again.");
     }
   };
 
@@ -199,6 +199,7 @@ const ResumeDetailModal: React.FC<ResumeDetailModalProps> = ({
       },
       { value: ResumeStatus.OFFERED, label: "Offered" },
       { value: ResumeStatus.REJECTED, label: "Rejected" },
+      { value: ResumeStatus.DUPLICATE, label: "Duplicate" },
     ];
     return options;
   };
@@ -309,7 +310,7 @@ const ResumeDetailModal: React.FC<ResumeDetailModalProps> = ({
                 </div>
                 <div className="sm:col-span-1">
                   <dt className="text-sm font-medium text-gray-500">
-                    Current CTC
+                    Current Annual CTC
                   </dt>
                   <dd className="mt-1 text-sm text-gray-900">
                     {resume.currentCTC}
@@ -317,7 +318,7 @@ const ResumeDetailModal: React.FC<ResumeDetailModalProps> = ({
                 </div>
                 <div className="sm:col-span-1">
                   <dt className="text-sm font-medium text-gray-500">
-                    Expected CTC
+                    Expected Annual CTC
                   </dt>
                   <dd className="mt-1 text-sm text-gray-900">
                     {resume.expectedCTC}
@@ -407,7 +408,9 @@ const ResumeDetailModal: React.FC<ResumeDetailModalProps> = ({
           </div>
           <div className="flex items-center">
             <span className="text-sm text-gray-500 truncate flex-grow">
-              {resume.resumeFile ? resume.resumeFile.split("/").pop() : 'No file'}
+              {resume.resumeFile
+                ? resume.resumeFile.split("/").pop()
+                : "No file"}
             </span>
             {resume.resumeFile && (
               <button

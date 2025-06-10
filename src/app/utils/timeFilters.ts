@@ -54,7 +54,8 @@ export const filterJobStatusData = (jobs: any[], timeFrame: string): any[] => {
       { name: 'Active', value: jobs?.filter(job => job.status === 'ACTIVE').length || 0 },
       { name: 'Closed', value: jobs?.filter(job => job.status === 'CLOSED').length || 0 },
       { name: 'Draft', value: jobs?.filter(job => job.status === 'DRAFT').length || 0 },
-      { name: 'Paused', value: jobs?.filter(job => job.status === 'PAUSED').length || 0 }
+      { name: 'Paused', value: jobs?.filter(job => job.status === 'PAUSED').length || 0 },
+      
     ];
   }
 
@@ -79,7 +80,8 @@ export const filterResumeStatusData = (resumes: any[], timeFrame: string): any[]
       { name: 'Submitted', value: resumes?.filter(resume => resume.status === 'SUBMITTED').length || 0 },
       { name: 'Shortlisted', value: resumes?.filter(resume => resume.status === 'SHORTLISTED').length || 0 },
       { name: 'Rejected', value: resumes?.filter(resume => resume.status === 'REJECTED').length || 0 },
-      { name: 'Hired', value: resumes?.filter(resume => resume.status === 'HIRED').length || 0 }
+      { name: 'Hired', value: resumes?.filter(resume => resume.status === 'HIRED').length || 0 },
+      { name: 'Duplicate', value: resumes?.filter(resume => resume.status === 'DUPLICATE').length || 0 }
     ];
   }
 
@@ -91,7 +93,8 @@ export const filterResumeStatusData = (resumes: any[], timeFrame: string): any[]
     { name: 'Submitted', value: filteredResumes.filter(resume => resume.status === 'SUBMITTED').length },
     { name: 'Shortlisted', value: filteredResumes.filter(resume => resume.status === 'SHORTLISTED').length },
     { name: 'Rejected', value: filteredResumes.filter(resume => resume.status === 'REJECTED').length },
-    { name: 'Hired', value: filteredResumes.filter(resume => resume.status === 'HIRED').length }
+    { name: 'Hired', value: filteredResumes.filter(resume => resume.status === 'HIRED').length },
+    { name: 'Duplicate', value: filteredResumes.filter(resume => resume.status === 'DUPLICATE').length }
   ];
 };
 

@@ -22,6 +22,7 @@ import {
   UserCheck,
   HandHeart,
   XCircle,
+  Copy,
 } from "lucide-react";
 import ErrorAlert from "@/app/components/ui/ErrorAlert";
 import { Suspense } from "react";
@@ -291,6 +292,14 @@ function RecruiterSubmissionsPageContent() {
               count={getStatusCount(ResumeStatus.HIRED)}
             />
 
+            {/* Duplicate - NEW */}
+            <StatCard
+              icon={<Copy className="h-6 w-6 text-amber-600" />}
+              bgColor="bg-amber-100"
+              title="Duplicate"
+              count={getStatusCount(ResumeStatus.DUPLICATE)}
+            />
+
             {/* Rejected */}
             <StatCard
               icon={<XCircle className="h-6 w-6 text-red-600" />}
@@ -349,6 +358,7 @@ function RecruiterSubmissionsPageContent() {
                     <option value="OFFERED">Offered</option>
                     <option value="OFFER_DECLINED">Offer Declined</option>
                     <option value="HIRED">Hired</option>
+                    <option value="DUPLICATE">Duplicate</option>
                     <option value="REJECTED">Rejected</option>
                   </select>
                 </div>
@@ -554,6 +564,15 @@ function RecruiterSubmissionsPageContent() {
                                 ).toLocaleDateString()}
                               </div>
                             )}
+                          {resume.status === "DUPLICATE" &&
+                            resume.duplicateAt && (
+                              <div className="text-xs text-gray-500 mt-1">
+                                <Clock className="inline-block h-3 w-3 mr-1" />
+                                {new Date(
+                                  resume.duplicateAt
+                                ).toLocaleDateString()}
+                              </div>
+                            )}
                         </td>
                         <td className="px-6 py-4 whitespace-nowrap">
                           <div className="text-xs text-gray-700">
@@ -610,7 +629,6 @@ function RecruiterSubmissionsPageContent() {
     </ProtectedLayout>
   );
 }
-
 
 export default function RecruiterSubmissionsPage() {
   return (

@@ -122,6 +122,9 @@ export async function PUT(
       case ResumeStatus.REJECTED:
         updateFields.rejectedAt = now;
         break;
+      case ResumeStatus.DUPLICATE:
+        updateFields.duplicatedAt = now;
+        break;
     }
 
     // Use findByIdAndUpdate to avoid validation on existing fields

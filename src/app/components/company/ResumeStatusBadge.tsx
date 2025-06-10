@@ -19,6 +19,7 @@ const ResumeStatusBadge: React.FC<ResumeStatusBadgeProps> = ({ status }) => {
     OFFER_DECLINED: "bg-rose-100 text-rose-800",
     HIRED: "bg-emerald-100 text-emerald-800",
     REJECTED: "bg-red-100 text-red-800",
+    DUPLICATE: "bg-gray-100 text-gray-800",
   };
 
   // Format status text for display
@@ -30,6 +31,8 @@ const ResumeStatusBadge: React.FC<ResumeStatusBadgeProps> = ({ status }) => {
         return "Selected in Final Interview";
       case "OFFER_DECLINED":
         return "Offer Declined";
+      case "DUPLICATE":
+        return "Duplicate";
       default:
         return status.charAt(0) + status.slice(1).toLowerCase();
     }

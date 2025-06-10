@@ -1,4 +1,4 @@
-//src/store/services/resumesApi.ts
+//src/store/services/resumesApi.ts - Updated with validation
 import { createApi, fetchBaseQuery } from '@reduxjs/toolkit/query/react';
 import { RootState } from './../index';
 import { IResume, ResumeStatus } from '../../models/Resume';
@@ -9,10 +9,35 @@ interface ResumesResponse {
   jobPostedBy?: string;
 }
 
+// Validation types
+interface ValidationError {
+  field: string;
+  message: string;
+  details?: any;
+}
+
+interface ValidationWarning {
+  field: string;
+  message: string;
+  count?: number;
+}
+
+interface ValidationResult {
+  isValid: boolean;
+  errors: ValidationError[];
+  warnings: ValidationWarning[];
+}
+
+interface ValidateCandidateRequest {
+  email: string;
+  phone: string;
+  jobId: string;
+}
+
 export const resumesApi = createApi({
   reducerPath: 'resumesApi',
   baseQuery: fetchBaseQuery({
-    baseUrl: '/api/resumes',
+    baseUrl: '/api',
     prepareHeaders: (headers, { getState }) => {
       const state = getState() as RootState;
       const token = state.auth.token;
@@ -25,7 +50,7 @@ export const resumesApi = createApi({
   tagTypes: ['Resume'],
   endpoints: (builder) => ({
     getResumesByJobId: builder.query<IResume[] | ResumesResponse, string>({
-      query: (jobId) => `/job/${jobId}`,
+      query: (jobId) => `/resumes/job/${jobId}`,
       providesTags: (result) => {
         // Check if result is an array or an object with resumes property
         const resumes = Array.isArray(result) ? result : result?.resumes || [];
@@ -41,7 +66,7 @@ export const resumesApi = createApi({
       },
     }),
     getRecruiterSubmissions: builder.query<IResume[], void>({
-      query: () => '/my-submissions',
+      query: () => '/resumes/my-submissions',
       providesTags: (result) => result 
         ? [
             ...result.map(({ _id }) => ({ type: 'Resume' as const, id: _id as string })),
@@ -50,15 +75,25 @@ export const resumesApi = createApi({
         : [{ type: 'Resume', id: 'RECRUITER_SUBMISSIONS' }],
     }),
     getResumeById: builder.query<IResume, string>({
-      query: (id) => `/${id}`,
+      query: (id) => `/resumes/${id}`,
       providesTags: (_result, _error, id) => [{ type: 'Resume', id }],
     }),
+    
+    // NEW: Validate candidate for duplicate checking
+    validateCandidate: builder.mutation<ValidationResult, ValidateCandidateRequest>({
+      query: (data) => ({
+        url: '/validation/candidate',
+        method: 'POST',
+        body: data,
+      }),
+    }),
+    
     uploadResume: builder.mutation<
       IResume,
       FormData
     >({
       query: (formData) => ({
-        url: '/',
+        url: '/resumes',
         method: 'POST',
         body: formData,
       }),
@@ -72,7 +107,7 @@ export const resumesApi = createApi({
       { id: string; status: ResumeStatus }
     >({
       query: ({ id, status }) => ({
-        url: `/${id}/status`,
+        url: `/resumes/${id}/status`,
         method: 'PUT',
         body: { status },
       }),
@@ -83,7 +118,7 @@ export const resumesApi = createApi({
       ],
     }),
     getAllSubmissions: builder.query<IResume[], void>({
-      query: () => '/all-submissions',
+      query: () => '/resumes/all-submissions',
       providesTags: (result) => result 
         ? [
             ...result.map(({ _id }) => ({ type: 'Resume' as const, id: _id as string })),
@@ -92,26 +127,26 @@ export const resumesApi = createApi({
         : [{ type: 'Resume', id: 'ALL_SUBMISSIONS' }],
     }),
     deleteResume: builder.mutation<
-  { message: string },
-  string
->({
-  query: (id) => ({
-    url: `/${id}`,
-    method: 'DELETE',
-  }),
-  invalidatesTags: (_result, _error, id) => [
-    { type: 'Resume', id },
-    { type: 'Resume', id: 'LIST' },
-    { type: 'Resume', id: 'ALL_SUBMISSIONS' },
-    { type: 'Resume', id: 'RECRUITER_SUBMISSIONS' }
-  ],
-}),
+      { message: string },
+      string
+    >({
+      query: (id) => ({
+        url: `/resumes/${id}`,
+        method: 'DELETE',
+      }),
+      invalidatesTags: (_result, _error, id) => [
+        { type: 'Resume', id },
+        { type: 'Resume', id: 'LIST' },
+        { type: 'Resume', id: 'ALL_SUBMISSIONS' },
+        { type: 'Resume', id: 'RECRUITER_SUBMISSIONS' }
+      ],
+    }),
     addResumeNote: builder.mutation<
       IResume,
       { id: string; note: string }
     >({
       query: ({ id, note }) => ({
-        url: `/${id}/notes`,
+        url: `/resumes/${id}/notes`,
         method: 'POST',
         body: { note },
       }),
@@ -128,5 +163,6 @@ export const {
   useUpdateResumeStatusMutation,
   useAddResumeNoteMutation,
   useGetAllSubmissionsQuery,
-  useDeleteResumeMutation
+  useDeleteResumeMutation,
+  useValidateCandidateMutation // NEW: Export the validation mutation
 } = resumesApi;

@@ -86,6 +86,23 @@ export default function AdminJobsPage() {
     return `${job.experienceLevel.min} - ${job.experienceLevel.max} years`;
   };
 
+  // Function to format commission information
+  const formatCommission = (job: IJob) => {
+    if (job.commissionAmount && job.commissionAmount > 0) {
+      // Fixed commission
+      return `Fixed: ${
+        job.salary.currency
+      } ${job.commissionAmount.toLocaleString()}`;
+    } else if (job.commissionPercentage > 0) {
+      // Percentage commission
+      return `${job.commissionPercentage}% (${
+        job.salary.currency
+      } ${job.commissionAmount.toLocaleString()})`;
+    } else {
+      return "No commission set";
+    }
+  };
+
   if (isLoading) {
     return (
       <ProtectedLayout allowedRoles={["ADMIN", "INTERNAL"]}>
@@ -311,9 +328,7 @@ export default function AdminJobsPage() {
                               Exp: {formatExperience(job)}
                             </div>
                             <div className="text-sm text-gray-500">
-                              Commission: {job.commissionPercentage}% (
-                              {job.salary.currency}{" "}
-                              {job.commissionAmount.toLocaleString()})
+                              Commission: {formatCommission(job)}
                             </div>
                           </td>
                           <td className="px-6 py-4 whitespace-nowrap">

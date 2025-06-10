@@ -86,6 +86,36 @@ export default function InternalJobsPage() {
     return `${job.experienceLevel.min} - ${job.experienceLevel.max} years`;
   };
 
+  // Function to format commission
+  const formatCommission = (job: IJob) => {
+    // Check if commission type exists and is fixed
+    if (job.commission?.type === "fixed") {
+      const amount = job.commission.fixedAmount || job.commissionAmount;
+      return `${job.salary.currency} ${amount.toLocaleString()} (Fixed)`;
+    }
+    // Check if commission type is percentage
+    else if (job.commission?.type === "percentage") {
+      const percentage =
+        job.commission.originalPercentage || job.commissionPercentage;
+      const amount = job.commission.originalAmount || job.commissionAmount;
+      return `${percentage}% (${
+        job.salary.currency
+      } ${amount.toLocaleString()})`;
+    }
+    // Legacy fallback - determine based on commissionPercentage value
+    else {
+      if (job.commissionPercentage > 0) {
+        return `${job.commissionPercentage}% (${
+          job.salary.currency
+        } ${job.commissionAmount.toLocaleString()})`;
+      } else {
+        return `${
+          job.salary.currency
+        } ${job.commissionAmount.toLocaleString()} (Fixed)`;
+      }
+    }
+  };
+
   if (isLoading) {
     return (
       <ProtectedLayout allowedRoles={["ADMIN", "INTERNAL"]}>
@@ -107,13 +137,14 @@ export default function InternalJobsPage() {
               <h1 className="text-2xl font-semibold text-gray-900">
                 Jobs Management
               </h1>
-              {user?.role === UserRole.ADMIN && (
-                <Link
-                  href="/dashboard/admin/jobs/new"
+              {(user?.role === UserRole.ADMIN ||
+                user?.role === UserRole.INTERNAL) && (
+                <button
+                  onClick={() => router.push("/dashboard/internal/jobs/create")}
                   className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
                 >
                   Create New Job
-                </Link>
+                </button>
               )}
             </div>
           </div>
@@ -311,9 +342,7 @@ export default function InternalJobsPage() {
                               Exp: {formatExperience(job)}
                             </div>
                             <div className="text-sm text-gray-500">
-                              Commission: {job.commissionPercentage}% (
-                              {job.salary.currency}{" "}
-                              {job.commissionAmount.toLocaleString()})
+                              Commission: {formatCommission(job)}
                             </div>
                           </td>
                           <td className="px-6 py-4 whitespace-nowrap">

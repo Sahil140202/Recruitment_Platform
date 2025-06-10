@@ -9,7 +9,7 @@ export enum JobType {
   INTERNSHIP = 'INTERNSHIP'
 }
 
-export interface IJob  {
+export interface IJob {
   title: string;
   jobCode: string;
   postedBy: mongoose.Types.ObjectId;
@@ -33,11 +33,18 @@ export interface IJob  {
   replacementTerms: string;
   commissionPercentage: number;
   commissionAmount: number;
+  fixedCommissionAmount: number; // New fixed commission field
   description: string;
   sourcingGuidelines: string;
   screeningQuestions: mongoose.Types.ObjectId[];
   createdAt: Date;
   updatedAt: Date;
-  // Added property for team member name
   postedByName?: string;
+  
+  // Add company field
+  company?: {
+    _id: string;
+    name: string;
+    // add other company fields you need
+  };
 }

@@ -124,6 +124,11 @@ export default function JobResumesPage() {
     },
     { value: ResumeStatus.HIRED, label: "Hired", color: "text-emerald-600" },
     { value: ResumeStatus.REJECTED, label: "Rejected", color: "text-red-600" },
+    {
+      value: ResumeStatus.DUPLICATE,
+      label: "Duplicate",
+      color: "text-gray-600",
+    },
   ];
 
   if (isLoading) {

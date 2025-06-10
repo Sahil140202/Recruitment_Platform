@@ -13,9 +13,37 @@ const COMMISSION_CONFIG = {
   DEFAULT_REDUCTION_PERCENTAGE: 40,
   MIN_COMMISSION_PERCENTAGE: 1,
   MAX_COMMISSION_PERCENTAGE: 50,
+  MIN_FIXED_AMOUNT: 100, // Minimum fixed commission amount
 };
 
-// Function to calculate recruiter commission
+// Function to validate commission data
+function validateCommissionData(commission: any) {
+  if (!commission || typeof commission !== 'object') {
+    return { isValid: false, error: 'Commission data is required' };
+  }
+
+  const { type, originalPercentage, fixedAmount } = commission;
+
+  if (!type || !['percentage', 'fixed'].includes(type)) {
+    return { isValid: false, error: 'Commission type must be either "percentage" or "fixed"' };
+  }
+
+  if (type === 'percentage') {
+    if (typeof originalPercentage !== 'number' || originalPercentage < COMMISSION_CONFIG.MIN_COMMISSION_PERCENTAGE || originalPercentage > COMMISSION_CONFIG.MAX_COMMISSION_PERCENTAGE) {
+      return { isValid: false, error: `Commission percentage must be between ${COMMISSION_CONFIG.MIN_COMMISSION_PERCENTAGE}% and ${COMMISSION_CONFIG.MAX_COMMISSION_PERCENTAGE}%` };
+    }
+  }
+
+  if (type === 'fixed') {
+    if (typeof fixedAmount !== 'number' || fixedAmount < COMMISSION_CONFIG.MIN_FIXED_AMOUNT) {
+      return { isValid: false, error: `Fixed commission amount must be at least $${COMMISSION_CONFIG.MIN_FIXED_AMOUNT}` };
+    }
+  }
+
+  return { isValid: true };
+}
+
+// Function to calculate recruiter commission (for percentage type)
 const calculateRecruiterCommission = (
   originalCommission: number,
   reductionPercentage: number = COMMISSION_CONFIG.DEFAULT_REDUCTION_PERCENTAGE
@@ -28,46 +56,78 @@ const calculateRecruiterCommission = (
   return Math.max(recruiterCommission, COMMISSION_CONFIG.MIN_COMMISSION_PERCENTAGE);
 };
 
-// Function to calculate commission amount
+// Function to calculate fixed commission breakdown
+const calculateFixedCommissionBreakdown = (
+  fixedAmount: number,
+  reductionPercentage: number = COMMISSION_CONFIG.DEFAULT_REDUCTION_PERCENTAGE
+): { recruiterAmount: number; platformFeeAmount: number } => {
+  if (fixedAmount <= 0) return { recruiterAmount: 0, platformFeeAmount: 0 };
+
+  const platformFeeAmount = (fixedAmount * reductionPercentage) / 100;
+  const recruiterAmount = fixedAmount - platformFeeAmount;
+
+  return {
+    recruiterAmount: Math.max(recruiterAmount, 0),
+    platformFeeAmount,
+  };
+};
+
+// Function to calculate commission amount (for percentage type)
 const calculateCommissionAmount = (salary: number, percentage: number): number => {
   return (salary * percentage) / 100;
 };
 
-// Function to transform job data based on user role
-// const transformJobForUser = (job: any, userRole: string) => {
-//   const jobObj = job.toObject ? job.toObject() : job;
+// Function to create complete commission structure
+const createCommissionStructure = (
+  type: 'percentage' | 'fixed',
+  originalPercentage: number,
+  fixedAmount: number,
+  maxSalary: number,
+  reductionPercentage: number = COMMISSION_CONFIG.DEFAULT_REDUCTION_PERCENTAGE,
+  isAdminUser: boolean = false
+) => {
+  if (type === 'percentage') {
+    let recruiterPercentage;
+    let actualOriginalPercentage = originalPercentage;
 
-//   // If user is a recruiter, show reduced commission
-//   if (userRole === UserRole.RECRUITER) {
-//     // Get the original commission data
-//     const originalCommission = jobObj.commission || {};
-//     const originalPercentage = originalCommission.originalPercentage || jobObj.commissionPercentage || 0;
-//     const reductionPercentage = originalCommission.reductionPercentage || COMMISSION_CONFIG.DEFAULT_REDUCTION_PERCENTAGE;
-    
-//     // Calculate recruiter-visible commission
-//     const recruiterPercentage = calculateRecruiterCommission(originalPercentage, reductionPercentage);
-//     const recruiterAmount = calculateCommissionAmount(jobObj.salary?.max || 0, recruiterPercentage);
-    
-//     // Return job with recruiter-visible commission data
-//     return {
-//       ...jobObj,
-//       // Show recruiter commission as the main commission fields
-//       commissionPercentage: recruiterPercentage,
-//       commissionAmount: calculateCommissionAmount(
-//         jobObj.salary?.max || 0, 
-//         recruiterPercentage
-//       ),
-//       commission: {
-//         recruiterPercentage,
-//         recruiterAmount,
-//         // Hide company-specific data from recruiters
-//       },
-//     };
-//   }
+    // If admin sets recruiterPercentage directly, calculate backward
+    if (isAdminUser && originalPercentage === undefined) {
+      // This case would need to be handled differently based on your admin UI
+      recruiterPercentage = originalPercentage;
+    } else {
+      recruiterPercentage = calculateRecruiterCommission(originalPercentage, reductionPercentage);
+    }
 
-//   // For company users, admin, and internal users - show full commission data
-//   return jobObj;
-// };
+    const platformFeePercentage = actualOriginalPercentage - recruiterPercentage;
+    const originalAmount = calculateCommissionAmount(maxSalary, actualOriginalPercentage);
+    const recruiterAmount = calculateCommissionAmount(maxSalary, recruiterPercentage);
+
+    return {
+      type: 'percentage',
+      originalPercentage: actualOriginalPercentage,
+      fixedAmount: 0,
+      recruiterPercentage,
+      platformFeePercentage,
+      reductionPercentage,
+      originalAmount,
+      recruiterAmount,
+    };
+  } else {
+    // Fixed commission type
+    const { recruiterAmount, platformFeeAmount } = calculateFixedCommissionBreakdown(fixedAmount, reductionPercentage);
+
+    return {
+      type: 'fixed',
+      originalPercentage: 0,
+      fixedAmount,
+      recruiterPercentage: 0,
+      platformFeePercentage: 0,
+      reductionPercentage,
+      originalAmount: fixedAmount,
+      recruiterAmount,
+    };
+  }
+};
 
 export async function GET(req: NextRequest) {
   try {
@@ -148,132 +208,157 @@ export async function POST(req: NextRequest) {
     await connectDb();
     const jobData = await req.json();
 
+    // Validate commission data
+    if (jobData.commission) {
+      const validationResult = validateCommissionData(jobData.commission);
+      if (!validationResult.isValid) {
+        return NextResponse.json(
+          { error: validationResult.error },
+          { status: 400 }
+        );
+      }
+    }
+
+    // Validate salary data for commission calculations
+    if (jobData.salary) {
+      if (!jobData.salary.min || !jobData.salary.max || jobData.salary.min <= 0 || jobData.salary.max <= 0) {
+        return NextResponse.json(
+          { error: 'Valid salary range is required for commission calculations' },
+          { status: 400 }
+        );
+      }
+      
+      if (jobData.salary.min > jobData.salary.max) {
+        return NextResponse.json(
+          { error: 'Minimum salary cannot be greater than maximum salary' },
+          { status: 400 }
+        );
+      }
+    }
+
     // Create a unique job code if not provided
     if (!jobData.jobCode) {
       const date = new Date();
       jobData.jobCode = `JOB-${date.getFullYear()}${(date.getMonth() + 1).toString().padStart(2, '0')}${date.getDate().toString().padStart(2, '0')}-${Math.floor(1000 + Math.random() * 9000)}`;
     }
 
-    // Process commission data - Enhanced for admin control
+    // Process commission data - Enhanced for both percentage and fixed types
     if (jobData.commission) {
       const commission = jobData.commission;
+      const isAdminUser = userData.role === UserRole.ADMIN || userData.role === UserRole.INTERNAL;
+      const maxSalary = jobData.salary?.max || 0;
       
-      // If admin/internal user is creating the job, they can set custom reduction
-      if (userData.role === UserRole.ADMIN || userData.role === UserRole.INTERNAL) {
-        // Admin can set custom commission structure
-        const originalPercentage = commission.originalPercentage || commission.recruiterPercentage;
-        const reductionPercentage = commission.reductionPercentage !== undefined 
-          ? commission.reductionPercentage 
-          : COMMISSION_CONFIG.DEFAULT_REDUCTION_PERCENTAGE;
+      // Create commission structure based on type
+      const commissionStructure = createCommissionStructure(
+        commission.type,
+        commission.originalPercentage || 0,
+        commission.fixedAmount || 0,
+        maxSalary,
+        commission.reductionPercentage || COMMISSION_CONFIG.DEFAULT_REDUCTION_PERCENTAGE,
+        isAdminUser
+      );
+
+      // Special handling for admin users who can set custom reductions
+      if (isAdminUser && commission.reductionPercentage !== undefined) {
+        commissionStructure.reductionPercentage = commission.reductionPercentage;
         
-        // If admin sets recruiterPercentage directly, calculate backward
-        let recruiterPercentage;
-        if (commission.recruiterPercentage !== undefined && commission.originalPercentage === undefined) {
-          recruiterPercentage = commission.recruiterPercentage;
-          // Calculate what the original should be
-          const calculatedOriginal = recruiterPercentage / (1 - reductionPercentage / 100);
-          jobData.commission.originalPercentage = Math.min(calculatedOriginal, COMMISSION_CONFIG.MAX_COMMISSION_PERCENTAGE);
+        // Recalculate based on custom reduction
+        if (commission.type === 'percentage') {
+          commissionStructure.recruiterPercentage = calculateRecruiterCommission(
+            commissionStructure.originalPercentage, 
+            commission.reductionPercentage
+          );
+          commissionStructure.platformFeePercentage = commissionStructure.originalPercentage - commissionStructure.recruiterPercentage;
+          commissionStructure.recruiterAmount = calculateCommissionAmount(maxSalary, commissionStructure.recruiterPercentage);
         } else {
-          recruiterPercentage = calculateRecruiterCommission(originalPercentage, reductionPercentage);
+          const { recruiterAmount } = calculateFixedCommissionBreakdown(
+            commissionStructure.fixedAmount, 
+            commission.reductionPercentage
+          );
+          commissionStructure.recruiterAmount = recruiterAmount;
         }
-        
-        const platformFeePercentage = (commission.originalPercentage || originalPercentage) - recruiterPercentage;
-        
-        // Calculate amounts based on maximum salary
-        const maxSalary = jobData.salary?.max || 0;
-        const originalAmount = calculateCommissionAmount(maxSalary, commission.originalPercentage || originalPercentage);
-        const recruiterAmount = calculateCommissionAmount(maxSalary, recruiterPercentage);
-        
-        // Update commission object with calculated values
-        jobData.commission = {
-          originalPercentage: commission.originalPercentage || originalPercentage,
-          recruiterPercentage,
-          platformFeePercentage,
-          reductionPercentage,
-          originalAmount,
-          recruiterAmount,
-        };
-      } else {
-        // Company users get standard calculation
-        const originalPercentage = commission.originalPercentage;
-        const reductionPercentage = COMMISSION_CONFIG.DEFAULT_REDUCTION_PERCENTAGE;
-        const recruiterPercentage = calculateRecruiterCommission(originalPercentage, reductionPercentage);
-        const platformFeePercentage = originalPercentage - recruiterPercentage;
-        
-        const maxSalary = jobData.salary?.max || 0;
-        const originalAmount = calculateCommissionAmount(maxSalary, originalPercentage);
-        const recruiterAmount = calculateCommissionAmount(maxSalary, recruiterPercentage);
-        
-        jobData.commission = {
-          originalPercentage,
-          recruiterPercentage,
-          platformFeePercentage,
-          reductionPercentage,
-          originalAmount,
-          recruiterAmount,
-        };
       }
+
+      jobData.commission = commissionStructure;
       
       // Set legacy fields for backward compatibility
-      jobData.commissionPercentage = jobData.commission.originalPercentage;
-      jobData.commissionAmount = jobData.commission.originalAmount;
+      if (commission.type === 'percentage') {
+        jobData.commissionPercentage = commissionStructure.originalPercentage;
+        jobData.commissionAmount = commissionStructure.originalAmount;
+      } else {
+        jobData.commissionPercentage = 0; // No percentage for fixed commissions
+        jobData.commissionAmount = commissionStructure.originalAmount;
+      }
     } else if (jobData.commissionPercentage) {
-      // Handle legacy commission format
+      // Handle legacy commission format (percentage only)
       const originalPercentage = jobData.commissionPercentage;
-      const reductionPercentage = COMMISSION_CONFIG.DEFAULT_REDUCTION_PERCENTAGE;
-      const recruiterPercentage = calculateRecruiterCommission(originalPercentage, reductionPercentage);
-      const platformFeePercentage = originalPercentage - recruiterPercentage;
-      
       const maxSalary = jobData.salary?.max || 0;
-      const originalAmount = calculateCommissionAmount(maxSalary, originalPercentage);
-      const recruiterAmount = calculateCommissionAmount(maxSalary, recruiterPercentage);
+      const reductionPercentage = COMMISSION_CONFIG.DEFAULT_REDUCTION_PERCENTAGE;
       
-      // Create commission object
-      jobData.commission = {
+      const commissionStructure = createCommissionStructure(
+        'percentage',
         originalPercentage,
-        recruiterPercentage,
-        platformFeePercentage,
-        reductionPercentage,
-        originalAmount,
-        recruiterAmount,
-      };
+        0,
+        maxSalary,
+        reductionPercentage
+      );
       
-      jobData.commissionAmount = originalAmount;
+      jobData.commission = commissionStructure;
+      jobData.commissionAmount = commissionStructure.originalAmount;
     }
 
-    // Enhanced validation for admin users
-    if (jobData.commission?.originalPercentage) {
-      const { originalPercentage } = jobData.commission;
+    // Enhanced validation
+    if (jobData.commission) {
+      const { commission } = jobData;
       
-      if (originalPercentage < COMMISSION_CONFIG.MIN_COMMISSION_PERCENTAGE) {
-        return NextResponse.json(
-          { error: `Commission percentage must be at least ${COMMISSION_CONFIG.MIN_COMMISSION_PERCENTAGE}%` },
-          { status: 400 }
-        );
-      }
-      
-      if (originalPercentage > COMMISSION_CONFIG.MAX_COMMISSION_PERCENTAGE) {
-        return NextResponse.json(
-          { error: `Commission percentage cannot exceed ${COMMISSION_CONFIG.MAX_COMMISSION_PERCENTAGE}%` },
-          { status: 400 }
-        );
-      }
-    }
+      if (commission.type === 'percentage') {
+        if (commission.originalPercentage < COMMISSION_CONFIG.MIN_COMMISSION_PERCENTAGE) {
+          return NextResponse.json(
+            { error: `Commission percentage must be at least ${COMMISSION_CONFIG.MIN_COMMISSION_PERCENTAGE}%` },
+            { status: 400 }
+          );
+        }
+        
+        if (commission.originalPercentage > COMMISSION_CONFIG.MAX_COMMISSION_PERCENTAGE) {
+          return NextResponse.json(
+            { error: `Commission percentage cannot exceed ${COMMISSION_CONFIG.MAX_COMMISSION_PERCENTAGE}%` },
+            { status: 400 }
+          );
+        }
 
-    // Validate recruiter commission for admin users
-    if (userData.role === UserRole.ADMIN || userData.role === UserRole.INTERNAL) {
-      if (jobData.commission?.recruiterPercentage < COMMISSION_CONFIG.MIN_COMMISSION_PERCENTAGE) {
-        return NextResponse.json(
-          { error: `Recruiter commission percentage must be at least ${COMMISSION_CONFIG.MIN_COMMISSION_PERCENTAGE}%` },
-          { status: 400 }
-        );
+        // Validate recruiter commission for admin users
+        if (userData.role === UserRole.ADMIN || userData.role === UserRole.INTERNAL) {
+          if (commission.recruiterPercentage < COMMISSION_CONFIG.MIN_COMMISSION_PERCENTAGE) {
+            return NextResponse.json(
+              { error: `Recruiter commission percentage must be at least ${COMMISSION_CONFIG.MIN_COMMISSION_PERCENTAGE}%` },
+              { status: 400 }
+            );
+          }
+        }
+      } else if (commission.type === 'fixed') {
+        if (commission.fixedAmount < COMMISSION_CONFIG.MIN_FIXED_AMOUNT) {
+          return NextResponse.json(
+            { error: `Fixed commission amount must be at least $${COMMISSION_CONFIG.MIN_FIXED_AMOUNT}` },
+            { status: 400 }
+          );
+        }
+
+        // Validate recruiter amount for admin users
+        if (userData.role === UserRole.ADMIN || userData.role === UserRole.INTERNAL) {
+          if (commission.recruiterAmount <= 0) {
+            return NextResponse.json(
+              { error: 'Recruiter commission amount must be greater than 0' },
+              { status: 400 }
+            );
+          }
+        }
       }
     }
 
     // Add the user ID as the poster
     jobData.postedBy = userData.userId;
 
-    // Create the job
+    // Create the job - the model's pre-save hook will handle final commission calculations
     const job = new Job(jobData);
     await job.save();
 

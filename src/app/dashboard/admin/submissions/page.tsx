@@ -22,6 +22,7 @@ import {
   FileQuestion,
   CheckCircle,
   AlertCircle,
+  Copy,
 } from "lucide-react";
 import ErrorAlert from "@/app/components/ui/ErrorAlert";
 import ResumeDetailModal from "@/app/components/company/ResumeDetailModal";
@@ -229,7 +230,7 @@ export default function AdminSubmissionsPage() {
           )}
 
           {/* Stats Section */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-5 mb-6">
             {/* Total submissions */}
             <StatCard
               icon={<FileText className="h-6 w-6 text-indigo-600" />}
@@ -260,6 +261,14 @@ export default function AdminSubmissionsPage() {
               bgColor="bg-indigo-100"
               title="Shortlisted"
               count={getStatusCount(ResumeStatus.SHORTLISTED)}
+            />
+
+            {/* Duplicate */}
+            <StatCard
+              icon={<Copy className="h-6 w-6 text-amber-600" />}
+              bgColor="bg-amber-100"
+              title="Duplicate"
+              count={getStatusCount(ResumeStatus.DUPLICATE)}
             />
 
             {/* On Hold */}
@@ -333,6 +342,7 @@ export default function AdminSubmissionsPage() {
                     <option value="SUBMITTED">Submitted</option>
                     <option value="REVIEWED">Reviewed</option>
                     <option value="SHORTLISTED">Shortlisted</option>
+                    <option value="DUPLICATE">Duplicate</option>
                     <option value="ONHOLD">On Hold</option>
                     <option value="INTERVIEWED">Interviewed</option>
                     <option value="HIRED">Hired</option>
@@ -457,20 +467,20 @@ export default function AdminSubmissionsPage() {
                           </div>
                         </td>
                         <td className="px-6 py-4 whitespace-nowrap">
-  <div className="text-sm text-gray-900 flex items-center">
-    {resume.jobTitle || "Unknown Job"}
-    <Eye 
-      className="ml-2 h-4 w-4 text-indigo-500 cursor-pointer hover:text-indigo-700" 
-      onClick={(e) => {
-        e.stopPropagation();
-        handleOpenModal(resume._id as string);
-      }}
-    />
-  </div>
-  <div className="text-sm text-gray-500">
-    {resume.qualification}
-  </div>
-</td>
+                          <div className="text-sm text-gray-900 flex items-center">
+                            {resume.jobTitle || "Unknown Job"}
+                            <Eye
+                              className="ml-2 h-4 w-4 text-indigo-500 cursor-pointer hover:text-indigo-700"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                handleOpenModal(resume._id as string);
+                              }}
+                            />
+                          </div>
+                          <div className="text-sm text-gray-500">
+                            {resume.qualification}
+                          </div>
+                        </td>
                         <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                           {resume.submittedByName || "Unknown Recruiter"}
                         </td>
@@ -506,6 +516,9 @@ export default function AdminSubmissionsPage() {
                                 </option>
                                 <option value={ResumeStatus.SHORTLISTED}>
                                   Set as Shortlisted
+                                </option>
+                                <option value={ResumeStatus.DUPLICATE}>
+                                  Set as Duplicate
                                 </option>
                                 <option value={ResumeStatus.ONHOLD}>
                                   Set as On Hold
@@ -552,6 +565,15 @@ export default function AdminSubmissionsPage() {
                                   <Clock className="inline-block h-3 w-3 mr-1" />
                                   {new Date(
                                     resume.rejectedAt
+                                  ).toLocaleDateString()}
+                                </div>
+                              )}
+                            {resume.status === ResumeStatus.DUPLICATE &&
+                              resume.duplicateAt && (
+                                <div className="text-xs text-gray-500 mt-1">
+                                  <Clock className="inline-block h-3 w-3 mr-1" />
+                                  {new Date(
+                                    resume.duplicateAt
                                   ).toLocaleDateString()}
                                 </div>
                               )}
@@ -603,12 +625,12 @@ export default function AdminSubmissionsPage() {
       </DashboardLayout>
 
       {/* Resume Detail Modal */}
-{isModalOpen && selectedResumeForModal && (
-  <ResumeDetailModal
-    resumeId={selectedResumeForModal}
-    onClose={handleCloseModal}
-  />
-)}
+      {isModalOpen && selectedResumeForModal && (
+        <ResumeDetailModal
+          resumeId={selectedResumeForModal}
+          onClose={handleCloseModal}
+        />
+      )}
     </ProtectedLayout>
   );
 }

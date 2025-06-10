@@ -3,15 +3,18 @@
 
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { useGetResumeByIdQuery, useUpdateResumeStatusMutation } from "@/app/store/services/resumesApi";
-import { ResumeStatus } from "../../constants/resumeStatus";
-import { 
-  ArrowLeft, 
-  User, 
-  Phone, 
-  Mail, 
-  MapPin, 
-  Briefcase, 
+import {
+  useGetResumeByIdQuery,
+  useUpdateResumeStatusMutation,
+} from "@/app/store/services/resumesApi";
+import { ResumeStatus } from "@/app/models/Resume";
+import {
+  ArrowLeft,
+  User,
+  Phone,
+  Mail,
+  MapPin,
+  Briefcase,
   Calendar,
   FileText,
   Clock,
@@ -23,13 +26,20 @@ import {
   Download,
   Loader2,
   MessageSquare,
-  Award
+  Award,
+  Copy, // Added for duplicate icon
 } from "lucide-react";
 import ProtectedLayout from "@/app/components/layout/ProtectedLayout";
 import DashboardLayout from "@/app/components/layout/DashboardLayout";
 import { format } from "date-fns";
 
-export default function AdminResumeView({ resumeId, onClose }: { resumeId: string; onClose: () => void }) {
+export default function AdminResumeView({
+  resumeId,
+  onClose,
+}: {
+  resumeId: string;
+  onClose: () => void;
+}) {
   const router = useRouter();
   const { data: resume, isLoading, error } = useGetResumeByIdQuery(resumeId);
   const [updateResumeStatus] = useUpdateResumeStatusMutation();
@@ -46,6 +56,8 @@ export default function AdminResumeView({ resumeId, onClose }: { resumeId: strin
         return "bg-green-100 text-green-800";
       case "REJECTED":
         return "bg-red-100 text-red-800";
+      case "DUPLICATE":
+        return "bg-orange-100 text-orange-800";
       default:
         return "bg-gray-100 text-gray-800";
     }
@@ -57,6 +69,8 @@ export default function AdminResumeView({ resumeId, onClose }: { resumeId: strin
         return <CheckCircle className="h-5 w-5 text-green-500" />;
       case "REJECTED":
         return <XCircle className="h-5 w-5 text-red-500" />;
+      case "DUPLICATE":
+        return <Copy className="h-5 w-5 text-orange-500" />;
       case "INTERVIEWED":
       case "REVIEWED":
         return <Clock className="h-5 w-5 text-yellow-500" />;
@@ -92,13 +106,18 @@ export default function AdminResumeView({ resumeId, onClose }: { resumeId: strin
               <div className="bg-white shadow rounded-lg p-6">
                 <div className="text-center">
                   <AlertCircle className="mx-auto h-12 w-12 text-red-500" />
-                  <h3 className="mt-2 text-lg font-medium text-gray-900">Error Loading Submission</h3>
+                  <h3 className="mt-2 text-lg font-medium text-gray-900">
+                    Error Loading Submission
+                  </h3>
                   <p className="mt-1 max-w-2xl text-sm text-gray-500">
-                    The submission details could not be loaded. You may not have permission to view this submission.
+                    The submission details could not be loaded. You may not have
+                    permission to view this submission.
                   </p>
                   <div className="mt-6">
                     <button
-                      onClick={() => router.push("/dashboard/admin/submissions")}
+                      onClick={() =>
+                        router.push("/dashboard/admin/submissions")
+                      }
                       className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
                     >
                       <ArrowLeft className="mr-2 h-4 w-4" />
@@ -147,7 +166,11 @@ export default function AdminResumeView({ resumeId, onClose }: { resumeId: strin
                     </div>
                     <div className="flex items-center">
                       {getStatusIcon(resume.status)}
-                      <span className={`ml-2 inline-flex items-center px-3 py-1 rounded-full text-sm font-medium ${getStatusColor(resume.status)}`}>
+                      <span
+                        className={`ml-2 inline-flex items-center px-3 py-1 rounded-full text-sm font-medium ${getStatusColor(
+                          resume.status
+                        )}`}
+                      >
                         {resume.status}
                       </span>
                     </div>
@@ -159,7 +182,9 @@ export default function AdminResumeView({ resumeId, onClose }: { resumeId: strin
                   <div className="lg:col-span-2">
                     <div className="bg-white shadow overflow-hidden sm:rounded-lg">
                       <div className="px-4 py-5 sm:px-6">
-                        <h3 className="text-lg leading-6 font-medium text-gray-900">Candidate Information</h3>
+                        <h3 className="text-lg leading-6 font-medium text-gray-900">
+                          Candidate Information
+                        </h3>
                       </div>
                       <div className="border-t border-gray-200">
                         <dl>
@@ -168,21 +193,27 @@ export default function AdminResumeView({ resumeId, onClose }: { resumeId: strin
                               <User className="h-4 w-4 mr-2" />
                               Full Name
                             </dt>
-                            <dd className="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">{resume.candidateName}</dd>
+                            <dd className="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">
+                              {resume.candidateName}
+                            </dd>
                           </div>
                           <div className="bg-white px-4 py-4 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
                             <dt className="text-sm font-medium text-gray-500 flex items-center">
                               <Mail className="h-4 w-4 mr-2" />
                               Email
                             </dt>
-                            <dd className="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">{resume.email}</dd>
+                            <dd className="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">
+                              {resume.email}
+                            </dd>
                           </div>
                           <div className="bg-gray-50 px-4 py-4 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
                             <dt className="text-sm font-medium text-gray-500 flex items-center">
                               <Phone className="h-4 w-4 mr-2" />
                               Phone
                             </dt>
-                            <dd className="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">{resume.phone}</dd>
+                            <dd className="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">
+                              {resume.phone}
+                            </dd>
                           </div>
                           {resume.alternativePhone && (
                             <div className="bg-white px-4 py-4 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
@@ -190,45 +221,62 @@ export default function AdminResumeView({ resumeId, onClose }: { resumeId: strin
                                 <Phone className="h-4 w-4 mr-2" />
                                 Alternative Phone
                               </dt>
-                              <dd className="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">{resume.alternativePhone}</dd>
+                              <dd className="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">
+                                {resume.alternativePhone}
+                              </dd>
                             </div>
                           )}
-                          <div className={`${resume.alternativePhone ? 'bg-gray-50' : 'bg-white'} px-4 py-4 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6`}>
+                          <div
+                            className={`${
+                              resume.alternativePhone
+                                ? "bg-gray-50"
+                                : "bg-white"
+                            } px-4 py-4 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6`}
+                          >
                             <dt className="text-sm font-medium text-gray-500 flex items-center">
                               <MapPin className="h-4 w-4 mr-2" />
                               Location
                             </dt>
-                            <dd className="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">{resume.location}, {resume.country}</dd>
+                            <dd className="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">
+                              {resume.location}, {resume.country}
+                            </dd>
                           </div>
                           <div className="bg-gray-50 px-4 py-4 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
                             <dt className="text-sm font-medium text-gray-500 flex items-center">
                               <School className="h-4 w-4 mr-2" />
                               Qualification
                             </dt>
-                            <dd className="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">{resume.qualification}</dd>
+                            <dd className="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">
+                              {resume.qualification}
+                            </dd>
                           </div>
                           <div className="bg-white px-4 py-4 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
                             <dt className="text-sm font-medium text-gray-500 flex items-center">
                               <DollarSign className="h-4 w-4 mr-2" />
-                              Current CTC
+                              Current Annual CTC
                             </dt>
-                            <dd className="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">{resume.currentCTC}</dd>
+                            <dd className="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">
+                              {resume.currentCTC}
+                            </dd>
                           </div>
                           <div className="bg-gray-50 px-4 py-4 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
                             <dt className="text-sm font-medium text-gray-500 flex items-center">
                               <DollarSign className="h-4 w-4 mr-2" />
-                              Expected CTC
+                              Expected Annual CTC
                             </dt>
-                            <dd className="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">{resume.expectedCTC}</dd>
+                            <dd className="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">
+                              {resume.expectedCTC}
+                            </dd>
                           </div>
                           <div className="bg-white px-4 py-4 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
                             <dt className="text-sm font-medium text-gray-500 flex items-center">
                               <Clock className="h-4 w-4 mr-2" />
                               Notice Period
                             </dt>
-                            <dd className="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">{resume.noticePeriod} days</dd>
+                            <dd className="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">
+                              {resume.noticePeriod} days
+                            </dd>
                           </div>
-                          
 
                           {resume.remarks && (
                             <div className="bg-gray-50 px-4 py-4 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
@@ -241,10 +289,13 @@ export default function AdminResumeView({ resumeId, onClose }: { resumeId: strin
                               </dd>
                             </div>
                           )}
-                          
 
                           {/* Resume file section */}
-                          <div className={`${resume.remarks ? 'bg-white' : 'bg-gray-50'} px-4 py-4 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6`}>
+                          <div
+                            className={`${
+                              resume.remarks ? "bg-white" : "bg-gray-50"
+                            } px-4 py-4 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6`}
+                          >
                             <dt className="text-sm font-medium text-gray-500 flex items-center">
                               <FileText className="h-4 w-4 mr-2" />
                               Resume File
@@ -252,10 +303,12 @@ export default function AdminResumeView({ resumeId, onClose }: { resumeId: strin
                             <dd className="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">
                               <div className="flex items-center">
                                 <div className="flex-1 truncate">
-                                  {resume.resumeFile ? resume.resumeFile : 'No file uploaded'}
+                                  {resume.resumeFile
+                                    ? resume.resumeFile
+                                    : "No file uploaded"}
                                 </div>
                                 {resume.resumeFile && (
-                                  <a 
+                                  <a
                                     href={`/api/resumes/${resume._id}/download`}
                                     className="ml-4 flex-shrink-0 font-medium text-indigo-600 hover:text-indigo-500"
                                   >
@@ -268,38 +321,52 @@ export default function AdminResumeView({ resumeId, onClose }: { resumeId: strin
                         </dl>
                       </div>
                     </div>
-                    
+
                     {/* Screening Questions */}
-                    {resume.screeningAnswers && resume.screeningAnswers.length > 0 && (
-                      <div className="bg-white shadow overflow-hidden sm:rounded-lg mt-6">
-                        <div className="px-4 py-5 sm:px-6">
-                          <h3 className="text-lg leading-6 font-medium text-gray-900">Screening Questions</h3>
+                    {resume.screeningAnswers &&
+                      resume.screeningAnswers.length > 0 && (
+                        <div className="bg-white shadow overflow-hidden sm:rounded-lg mt-6">
+                          <div className="px-4 py-5 sm:px-6">
+                            <h3 className="text-lg leading-6 font-medium text-gray-900">
+                              Screening Questions
+                            </h3>
+                          </div>
+                          <div className="border-t border-gray-200">
+                            <dl>
+                              {resume.screeningAnswers.map((answer, index) => (
+                                <div
+                                  key={index}
+                                  className={
+                                    index % 2 === 0
+                                      ? "bg-gray-50 px-4 py-4 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6"
+                                      : "bg-white px-4 py-4 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6"
+                                  }
+                                >
+                                  <dt className="text-sm font-medium text-gray-500">
+                                    {typeof answer.questionId === "object" &&
+                                    "question" in answer.questionId
+                                      ? (answer.questionId
+                                          .question as React.ReactNode)
+                                      : `Question ${index + 1}`}
+                                  </dt>
+                                  <dd className="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">
+                                    {answer.answer || "No answer provided"}
+                                  </dd>
+                                </div>
+                              ))}
+                            </dl>
+                          </div>
                         </div>
-                        <div className="border-t border-gray-200">
-                          <dl>
-                            {resume.screeningAnswers.map((answer, index) => (
-                              <div key={index} className={index % 2 === 0 ? 'bg-gray-50 px-4 py-4 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6' : 'bg-white px-4 py-4 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6'}>
-                                <dt className="text-sm font-medium text-gray-500">
-                                  {typeof answer.questionId === 'object' && 'question' in answer.questionId
-                                    ? (answer.questionId.question as React.ReactNode)
-                                    : `Question ${index + 1}`}
-                                </dt>
-                                <dd className="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">
-                                  {answer.answer || 'No answer provided'}
-                                </dd>
-                              </div>
-                            ))}
-                          </dl>
-                        </div>
-                      </div>
-                    )}
+                      )}
                   </div>
-                  
+
                   {/* Job Information Sidebar */}
                   <div className="lg:col-span-1">
                     <div className="bg-white shadow overflow-hidden sm:rounded-lg">
                       <div className="px-4 py-5 sm:px-6">
-                        <h3 className="text-lg leading-6 font-medium text-gray-900">Job Details</h3>
+                        <h3 className="text-lg leading-6 font-medium text-gray-900">
+                          Job Details
+                        </h3>
                       </div>
                       <div className="border-t border-gray-200">
                         {resume.jobTitle && (
@@ -309,50 +376,35 @@ export default function AdminResumeView({ resumeId, onClose }: { resumeId: strin
                                 <Briefcase className="h-4 w-4 mr-1" />
                                 Job Title
                               </dt>
-                              <dd className="text-sm text-gray-900">{resume.jobTitle}</dd>
+                              <dd className="text-sm text-gray-900">
+                                {resume.jobTitle}
+                              </dd>
                             </div>
                             <div className="bg-white px-4 py-4 sm:px-6">
                               <dt className="text-sm font-medium text-gray-500 flex items-center mb-1">
                                 <Calendar className="h-4 w-4 mr-1" />
                                 Posted Date
                               </dt>
-                              <dd className="text-sm text-gray-900">{formatDate(resume.submittedAt)}</dd>
+                              <dd className="text-sm text-gray-900">
+                                {formatDate(resume.submittedAt)}
+                              </dd>
                             </div>
                             <div className="bg-gray-50 px-4 py-4 sm:px-6">
                               <dt className="text-sm font-medium text-gray-500 flex items-center mb-1">
                                 <MapPin className="h-4 w-4 mr-1" />
                                 Location
                               </dt>
-                              <dd className="text-sm text-gray-900">{resume.location}, {resume.country}</dd>
+                              <dd className="text-sm text-gray-900">
+                                {resume.location}, {resume.country}
+                              </dd>
                             </div>
-                            {/* <div className="bg-white px-4 py-4 sm:px-6">
-                              <dt className="text-sm font-medium text-gray-500 flex items-center mb-1">
-                                <DollarSign className="h-4 w-4 mr-1" />
-                                Salary Range
-                              </dt>
-                              <dd className="text-sm text-gray-900">
-                                {resume.currentCTC.currency} {resume.salary.min.toLocaleString()} - {resume.salary.max.toLocaleString()}
-                              </dd>
-                            </div> */}
-                            {/* <div className="bg-gray-50 px-4 py-4 sm:px-6">
-                              <dt className="text-sm font-medium text-gray-500 flex items-center mb-1">
-                                <Award className="h-4 w-4 mr-1" />
-                                Commission
-                              </dt>
-                              <dd className="text-sm text-gray-900">{resume.commissionPercentage}%</dd>
-                            </div> */}
-                            {/* <div className="bg-white px-4 py-4 sm:px-6">
-                              <dt className="text-sm font-medium text-gray-500 flex items-center mb-1">
-                                <Clock className="h-4 w-4 mr-1" />
-                                Experience
-                              </dt>
-                              <dd className="text-sm text-gray-900">
-                                {resume.experienceLevel.min} - {resume.experienceLevel.max} Years
-                              </dd>
-                            </div> */}
                             <div className="bg-gray-50 px-4 py-4 sm:px-6">
                               <button
-                                onClick={() => router.push(`/dashboard/admin/jobs/${resume.jobId}`)}
+                                onClick={() =>
+                                  router.push(
+                                    `/dashboard/admin/jobs/${resume.jobId}`
+                                  )
+                                }
                                 className="w-full inline-flex justify-center items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
                               >
                                 View Full Job Details
@@ -362,18 +414,23 @@ export default function AdminResumeView({ resumeId, onClose }: { resumeId: strin
                         )}
                       </div>
                     </div>
-                    
+
                     {/* Submission Timeline */}
                     <div className="bg-white shadow overflow-hidden sm:rounded-lg mt-6">
                       <div className="px-4 py-5 sm:px-6">
-                        <h3 className="text-lg leading-6 font-medium text-gray-900">Submission Timeline</h3>
+                        <h3 className="text-lg leading-6 font-medium text-gray-900">
+                          Submission Timeline
+                        </h3>
                       </div>
                       <div className="border-t border-gray-200">
                         <div className="flow-root px-4 py-5 sm:px-6">
                           <ul role="list" className="-mb-8">
                             <li>
                               <div className="relative pb-8">
-                                <span className="absolute top-4 left-4 -ml-px h-full w-0.5 bg-gray-200" aria-hidden="true"></span>
+                                <span
+                                  className="absolute top-4 left-4 -ml-px h-full w-0.5 bg-gray-200"
+                                  aria-hidden="true"
+                                ></span>
                                 <div className="relative flex space-x-3">
                                   <div>
                                     <span className="h-8 w-8 rounded-full bg-blue-500 flex items-center justify-center ring-8 ring-white">
@@ -382,7 +439,12 @@ export default function AdminResumeView({ resumeId, onClose }: { resumeId: strin
                                   </div>
                                   <div className="min-w-0 flex-1 pt-1.5 flex justify-between space-x-4">
                                     <div>
-                                      <p className="text-sm text-gray-500">Resume <span className="font-medium text-gray-900">Submitted</span></p>
+                                      <p className="text-sm text-gray-500">
+                                        Resume{" "}
+                                        <span className="font-medium text-gray-900">
+                                          Submitted
+                                        </span>
+                                      </p>
                                     </div>
                                     <div className="text-right text-sm whitespace-nowrap text-gray-500">
                                       {formatDate(resume.submittedAt)}
@@ -391,14 +453,17 @@ export default function AdminResumeView({ resumeId, onClose }: { resumeId: strin
                                 </div>
                               </div>
                             </li>
-                            
 
-                            {resume.status !== 'SUBMITTED' && (
+                            {resume.status !== "SUBMITTED" && (
                               <li>
                                 <div className="relative pb-8">
-                                  {resume.status !== 'REVIEWED' && (
-                                    <span className="absolute top-4 left-4 -ml-px h-full w-0.5 bg-gray-200" aria-hidden="true"></span>
-                                  )}
+                                  {resume.status !== "REVIEWED" &&
+                                    resume.status !== "DUPLICATE" && (
+                                      <span
+                                        className="absolute top-4 left-4 -ml-px h-full w-0.5 bg-gray-200"
+                                        aria-hidden="true"
+                                      ></span>
+                                    )}
                                   <div className="relative flex space-x-3">
                                     <div>
                                       <span className="h-8 w-8 rounded-full bg-purple-500 flex items-center justify-center ring-8 ring-white">
@@ -407,23 +472,31 @@ export default function AdminResumeView({ resumeId, onClose }: { resumeId: strin
                                     </div>
                                     <div className="min-w-0 flex-1 pt-1.5 flex justify-between space-x-4">
                                       <div>
-                                        <p className="text-sm text-gray-500">Resume <span className="font-medium text-gray-900">Reviewed</span></p>
+                                        <p className="text-sm text-gray-500">
+                                          Resume{" "}
+                                          <span className="font-medium text-gray-900">
+                                            Reviewed
+                                          </span>
+                                        </p>
                                       </div>
                                       <div className="text-right text-sm whitespace-nowrap text-gray-500">
-                                        {resume.reviewedAt ? formatDate(resume.reviewedAt) : 'Date not recorded'}
+                                        {resume.reviewedAt
+                                          ? formatDate(resume.reviewedAt)
+                                          : "Date not recorded"}
                                       </div>
                                     </div>
                                   </div>
                                 </div>
                               </li>
                             )}
-                            
 
-
-                            {resume.status === 'INTERVIEWED' && (
+                            {resume.status === "INTERVIEWED" && (
                               <li>
                                 <div className="relative pb-8">
-                                  <span className="absolute top-4 left-4 -ml-px h-full w-0.5 bg-gray-200" aria-hidden="true"></span>
+                                  <span
+                                    className="absolute top-4 left-4 -ml-px h-full w-0.5 bg-gray-200"
+                                    aria-hidden="true"
+                                  ></span>
                                   <div className="relative flex space-x-3">
                                     <div>
                                       <span className="h-8 w-8 rounded-full bg-yellow-500 flex items-center justify-center ring-8 ring-white">
@@ -432,20 +505,25 @@ export default function AdminResumeView({ resumeId, onClose }: { resumeId: strin
                                     </div>
                                     <div className="min-w-0 flex-1 pt-1.5 flex justify-between space-x-4">
                                       <div>
-                                        <p className="text-sm text-gray-500">Candidate <span className="font-medium text-gray-900">Interviewed</span></p>
+                                        <p className="text-sm text-gray-500">
+                                          Candidate{" "}
+                                          <span className="font-medium text-gray-900">
+                                            Interviewed
+                                          </span>
+                                        </p>
                                       </div>
                                       <div className="text-right text-sm whitespace-nowrap text-gray-500">
-                                        {resume.interviewedAt ? formatDate(resume.interviewedAt) : 'Date not recorded'}
+                                        {resume.interviewedAt
+                                          ? formatDate(resume.interviewedAt)
+                                          : "Date not recorded"}
                                       </div>
                                     </div>
                                   </div>
                                 </div>
                               </li>
                             )}
-                            
 
-
-                            {resume.status === 'HIRED' && (
+                            {resume.status === "HIRED" && (
                               <li>
                                 <div className="relative">
                                   <div className="relative flex space-x-3">
@@ -456,20 +534,25 @@ export default function AdminResumeView({ resumeId, onClose }: { resumeId: strin
                                     </div>
                                     <div className="min-w-0 flex-1 pt-1.5 flex justify-between space-x-4">
                                       <div>
-                                        <p className="text-sm text-gray-500">Candidate <span className="font-medium text-gray-900">Hired</span></p>
+                                        <p className="text-sm text-gray-500">
+                                          Candidate{" "}
+                                          <span className="font-medium text-gray-900">
+                                            Hired
+                                          </span>
+                                        </p>
                                       </div>
                                       <div className="text-right text-sm whitespace-nowrap text-gray-500">
-                                        {resume.hiredAt ? formatDate(resume.hiredAt) : 'Date not recorded'}
+                                        {resume.hiredAt
+                                          ? formatDate(resume.hiredAt)
+                                          : "Date not recorded"}
                                       </div>
                                     </div>
                                   </div>
                                 </div>
                               </li>
                             )}
-                            
 
-
-                            {resume.status === 'REJECTED' && (
+                            {resume.status === "REJECTED" && (
                               <li>
                                 <div className="relative">
                                   <div className="relative flex space-x-3">
@@ -480,10 +563,46 @@ export default function AdminResumeView({ resumeId, onClose }: { resumeId: strin
                                     </div>
                                     <div className="min-w-0 flex-1 pt-1.5 flex justify-between space-x-4">
                                       <div>
-                                        <p className="text-sm text-gray-500">Application <span className="font-medium text-gray-900">Rejected</span></p>
+                                        <p className="text-sm text-gray-500">
+                                          Application{" "}
+                                          <span className="font-medium text-gray-900">
+                                            Rejected
+                                          </span>
+                                        </p>
                                       </div>
                                       <div className="text-right text-sm whitespace-nowrap text-gray-500">
-                                        {resume.rejectedAt ? formatDate(resume.rejectedAt) : 'Date not recorded'}
+                                        {resume.rejectedAt
+                                          ? formatDate(resume.rejectedAt)
+                                          : "Date not recorded"}
+                                      </div>
+                                    </div>
+                                  </div>
+                                </div>
+                              </li>
+                            )}
+
+                            {resume.status === "DUPLICATE" && (
+                              <li>
+                                <div className="relative">
+                                  <div className="relative flex space-x-3">
+                                    <div>
+                                      <span className="h-8 w-8 rounded-full bg-orange-500 flex items-center justify-center ring-8 ring-white">
+                                        <Copy className="h-5 w-5 text-white" />
+                                      </span>
+                                    </div>
+                                    <div className="min-w-0 flex-1 pt-1.5 flex justify-between space-x-4">
+                                      <div>
+                                        <p className="text-sm text-gray-500">
+                                          Application{" "}
+                                          <span className="font-medium text-gray-900">
+                                            Marked as Duplicate
+                                          </span>
+                                        </p>
+                                      </div>
+                                      <div className="text-right text-sm whitespace-nowrap text-gray-500">
+                                        {resume.duplicateAt
+                                          ? formatDate(resume.duplicateAt)
+                                          : "Date not recorded"}
                                       </div>
                                     </div>
                                   </div>
@@ -499,7 +618,9 @@ export default function AdminResumeView({ resumeId, onClose }: { resumeId: strin
               </>
             ) : (
               <div className="flex justify-center items-center h-64">
-                <p className="text-gray-500">No submission details available.</p>
+                <p className="text-gray-500">
+                  No submission details available.
+                </p>
               </div>
             )}
           </div>

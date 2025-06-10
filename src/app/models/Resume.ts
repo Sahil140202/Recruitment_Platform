@@ -1,4 +1,4 @@
-// src/app/models/Resume.ts
+// src/app/models/Resume.ts - Updated with indexes
 import mongoose, { Schema, Document, Model } from 'mongoose';
 
 export enum ResumeStatus {
@@ -12,7 +12,8 @@ export enum ResumeStatus {
   OFFERED = 'OFFERED',
   OFFER_DECLINED = 'OFFER_DECLINED',
   HIRED = 'HIRED',
-  REJECTED = 'REJECTED'
+  REJECTED = 'REJECTED',
+  DUPLICATE = 'DUPLICATE'
 }
 
 export interface IResume extends Document {
@@ -49,6 +50,7 @@ export interface IResume extends Document {
   offerDeclinedAt: Date | null;
   hiredAt: Date | null;
   rejectedAt: Date | null;
+  duplicateAt: Date | null;
         
   screeningAnswers: {
     questionId: mongoose.Types.ObjectId;
@@ -77,8 +79,17 @@ const ResumeSchema = new Schema<IResume>(
       required: true
     },
     candidateName: { type: String, required: true },
-    email: { type: String, required: true },
-    phone: { type: String, required: true },
+    email: { 
+      type: String, 
+      required: true,
+      lowercase: true,
+      trim: true
+    },
+    phone: { 
+      type: String, 
+      required: true,
+      trim: true
+    },
     alternativePhone: { type: String },
     country: { type: String, required: true },
     location: { type: String, required: true },
@@ -110,6 +121,7 @@ const ResumeSchema = new Schema<IResume>(
     offerDeclinedAt: { type: Date, default: null },
     hiredAt: { type: Date, default: null },
     rejectedAt: { type: Date, default: null },
+    duplicateAt: { type: Date, default: null },
               
     screeningAnswers: [{
       questionId: {
@@ -131,6 +143,17 @@ const ResumeSchema = new Schema<IResume>(
   },
   { timestamps: true }
 );
+
+// Add compound indexes to prevent duplicate applications for the same job
+ResumeSchema.index({ email: 1, jobId: 1 }, { unique: true });
+ResumeSchema.index({ phone: 1, jobId: 1 }, { unique: true });
+
+// Add individual indexes for faster queries
+ResumeSchema.index({ email: 1 });
+ResumeSchema.index({ phone: 1 });
+ResumeSchema.index({ jobId: 1 });
+ResumeSchema.index({ status: 1 });
+ResumeSchema.index({ submittedBy: 1 });
 
 // Fix for "cannot read properties of undefined (reading 'Resume')"
 let ResumeModel: Model<IResume>;

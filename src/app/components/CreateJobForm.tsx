@@ -6,6 +6,9 @@ import { JobStatus } from "../constants/jobStatus";
 import { JobType } from "../constants/jobType";
 import { toast } from "react-hot-toast";
 import { useRouter } from "next/navigation";
+import { useSelector } from "react-redux";
+// Update the import path below if your RichTextEditor is in a different folder
+import RichTextEditor from "./RichTextEditor";
 
 // Commission configuration
 const COMMISSION_CONFIG = {
@@ -36,7 +39,9 @@ interface JobFormData {
   compensationDetails: string;
   replacementTerms: string;
   commission: {
+    type: "percentage" | "fixed"; // New field to track commission type
     originalPercentage: number;
+    fixedAmount: number; // New field for fixed commission amount
     recruiterPercentage: number;
     platformFeePercentage: number;
     reductionPercentage: number;
@@ -51,9 +56,42 @@ interface JobFormData {
   sourcingGuidelines: string;
 }
 
-export default function CreateJobForm() {
+// Props interface for the component
+interface CreateJobFormProps {
+  redirectPath?: string;
+  onSuccess?: () => void;
+  cancelPath?: string;
+}
+
+// Helper function to get redirect path based on user role
+const getRedirectPath = (userRole: string | undefined): string => {
+  switch (userRole?.toLowerCase()) {
+    case "internal":
+      return "/dashboard/internal/jobs";
+    case "company":
+      return "/dashboard/company/jobs";
+    default:
+      return "/dashboard/company/jobs"; // fallback
+  }
+};
+
+export default function CreateJobForm({
+  redirectPath,
+  onSuccess,
+  cancelPath,
+}: CreateJobFormProps) {
   const router = useRouter();
   const [createJob, { isLoading, isSuccess, error }] = useCreateJobMutation();
+
+  // Get user role from your auth state
+  const user = useSelector((state: any) => state.auth?.user);
+  const userRole = user?.role || user?.userType || user?.type;
+
+  // Determine dynamic redirect path
+  const dynamicRedirectPath = redirectPath || getRedirectPath(userRole);
+
+  // Use cancelPath prop or default to dynamicRedirectPath
+  const finalCancelPath = cancelPath || dynamicRedirectPath;
 
   const [formData, setFormData] = useState<JobFormData>({
     title: "",
@@ -76,7 +114,9 @@ export default function CreateJobForm() {
     compensationDetails: "",
     replacementTerms: "",
     commission: {
+      type: "percentage", // Default to percentage
       originalPercentage: 0,
+      fixedAmount: 0, // New field
       recruiterPercentage: 0,
       platformFeePercentage: 0,
       reductionPercentage: COMMISSION_CONFIG.DEFAULT_REDUCTION_PERCENTAGE,
@@ -114,6 +154,22 @@ export default function CreateJobForm() {
     return (salary * percentage) / 100;
   };
 
+  // New function to calculate fixed commission breakdown
+  const calculateFixedCommissionBreakdown = (
+    fixedAmount: number,
+    reductionPercentage: number = COMMISSION_CONFIG.DEFAULT_REDUCTION_PERCENTAGE
+  ): { recruiterAmount: number; platformFeeAmount: number } => {
+    if (fixedAmount <= 0) return { recruiterAmount: 0, platformFeeAmount: 0 };
+
+    const platformFeeAmount = (fixedAmount * reductionPercentage) / 100;
+    const recruiterAmount = fixedAmount - platformFeeAmount;
+
+    return {
+      recruiterAmount: Math.max(recruiterAmount, 0),
+      platformFeeAmount,
+    };
+  };
+
   // Handle form input changes
   const handleChange = (
     e: React.ChangeEvent<
@@ -143,6 +199,15 @@ export default function CreateJobForm() {
     }
   };
 
+  // Handle rich text editor changes
+  const handleRichTextChange =
+    (field: keyof JobFormData) => (content: string) => {
+      setFormData({
+        ...formData,
+        [field]: content,
+      });
+    };
+
   // Handle number inputs
   const handleNumberChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
@@ -167,6 +232,28 @@ export default function CreateJobForm() {
     }
   };
 
+  // Handle commission type change
+  const handleCommissionTypeChange = (
+    e: React.ChangeEvent<HTMLInputElement>
+  ) => {
+    const commissionType = e.target.value as "percentage" | "fixed";
+
+    setFormData({
+      ...formData,
+      commission: {
+        ...formData.commission,
+        type: commissionType,
+        // Reset the opposite field when switching types
+        originalPercentage:
+          commissionType === "percentage"
+            ? formData.commission.originalPercentage
+            : 0,
+        fixedAmount:
+          commissionType === "fixed" ? formData.commission.fixedAmount : 0,
+      },
+    });
+  };
+
   // Handle commission percentage change
   const handleCommissionChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const originalPercentage = parseFloat(e.target.value) || 0;
@@ -183,9 +270,30 @@ export default function CreateJobForm() {
         originalPercentage,
         recruiterPercentage,
         platformFeePercentage,
+        fixedAmount: 0, // Reset fixed amount when using percentage
       },
       // Update legacy field for backward compatibility
       commissionPercentage: originalPercentage,
+    });
+  };
+
+  // Handle fixed commission amount change
+  const handleFixedCommissionChange = (
+    e: React.ChangeEvent<HTMLInputElement>
+  ) => {
+    const fixedAmount = parseFloat(e.target.value) || 0;
+
+    setFormData({
+      ...formData,
+      commission: {
+        ...formData.commission,
+        fixedAmount,
+        originalPercentage: 0, // Reset percentage when using fixed amount
+        recruiterPercentage: 0,
+        platformFeePercentage: 0,
+      },
+      // Update legacy field for backward compatibility
+      commissionPercentage: 0,
     });
   };
 
@@ -199,27 +307,39 @@ export default function CreateJobForm() {
       ),
       100
     );
-    const recruiterPercentage = calculateRecruiterCommission(
-      formData.commission.originalPercentage,
-      reductionPercentage
-    );
-    const platformFeePercentage =
-      formData.commission.originalPercentage - recruiterPercentage;
 
-    setFormData({
-      ...formData,
-      commission: {
-        ...formData.commission,
-        reductionPercentage,
-        recruiterPercentage,
-        platformFeePercentage,
-      },
-    });
+    if (formData.commission.type === "percentage") {
+      const recruiterPercentage = calculateRecruiterCommission(
+        formData.commission.originalPercentage,
+        reductionPercentage
+      );
+      const platformFeePercentage =
+        formData.commission.originalPercentage - recruiterPercentage;
+
+      setFormData({
+        ...formData,
+        commission: {
+          ...formData.commission,
+          reductionPercentage,
+          recruiterPercentage,
+          platformFeePercentage,
+        },
+      });
+    } else {
+      // For fixed amount, just update the reduction percentage
+      setFormData({
+        ...formData,
+        commission: {
+          ...formData.commission,
+          reductionPercentage,
+        },
+      });
+    }
   };
 
-  // Calculate commission amounts based on salary and percentages
+  // Calculate commission amounts based on salary and percentages or fixed amount
   useEffect(() => {
-    if (formData.salary.max > 0) {
+    if (formData.commission.type === "percentage" && formData.salary.max > 0) {
       const originalAmount = calculateCommissionAmount(
         formData.salary.max,
         formData.commission.originalPercentage
@@ -239,11 +359,33 @@ export default function CreateJobForm() {
         // Update legacy field
         commissionAmount: originalAmount,
       }));
+    } else if (
+      formData.commission.type === "fixed" &&
+      formData.commission.fixedAmount > 0
+    ) {
+      const { recruiterAmount } = calculateFixedCommissionBreakdown(
+        formData.commission.fixedAmount,
+        formData.commission.reductionPercentage
+      );
+
+      setFormData((prev) => ({
+        ...prev,
+        commission: {
+          ...prev.commission,
+          originalAmount: formData.commission.fixedAmount,
+          recruiterAmount,
+        },
+        // Update legacy field
+        commissionAmount: formData.commission.fixedAmount,
+      }));
     }
   }, [
     formData.salary.max,
     formData.commission.originalPercentage,
     formData.commission.recruiterPercentage,
+    formData.commission.fixedAmount,
+    formData.commission.reductionPercentage,
+    formData.commission.type,
   ]);
 
   // Handle form submission
@@ -256,22 +398,52 @@ export default function CreateJobForm() {
         jobType: formData.jobType as JobType,
       }).unwrap();
       toast.success("Job created successfully!");
-      router.push("/dashboard/company/jobs");
+
+      // Call custom onSuccess callback if provided
+      if (onSuccess) {
+        onSuccess();
+      } else {
+        // Use the dynamic redirect path
+        router.push(dynamicRedirectPath);
+      }
     } catch (err) {
       toast.error("Failed to create job");
       console.error("Error creating job:", err);
     }
   };
 
-  // Effect for successful job creation
+  // Effect for successful job creation (fallback)
   useEffect(() => {
-    if (isSuccess) {
-      router.push("/dashboard/company/jobs");
+    if (isSuccess && !onSuccess) {
+      router.push(dynamicRedirectPath);
     }
-  }, [isSuccess, router]);
+  }, [isSuccess, router, dynamicRedirectPath, onSuccess]);
 
   // List of common currencies
-  const currencies = ["USD", "EUR", "GBP", "INR", "CAD", "AUD", "SGD", "AED", "SAR" , "JPY", "CNY", "RUB", "BRL", "ZAR", "MXN", "NZD" , "KWD" , "CNH" , "JOD" , "TRY" , "Rp" , "PHP" , ];
+  const currencies = [
+    "USD",
+    "EUR",
+    "GBP",
+    "INR",
+    "CAD",
+    "AUD",
+    "SGD",
+    "AED",
+    "SAR",
+    "JPY",
+    "CNY",
+    "RUB",
+    "BRL",
+    "ZAR",
+    "MXN",
+    "NZD",
+    "KWD",
+    "CNH",
+    "JOD",
+    "TRY",
+    "Rp",
+    "PHP",
+  ];
 
   // List of job types
   const jobTypes = [
@@ -311,7 +483,7 @@ export default function CreateJobForm() {
           <h3 className="text-lg font-medium text-gray-800 mb-4">
             Job Details
           </h3>
-          
+
           {/* Row 1: Job Title & Job Code */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-4">
             <div>
@@ -548,40 +720,97 @@ export default function CreateJobForm() {
           </div>
         </div>
 
-        {/* Commission Details - Second Frame */}
+        {/* Commission Details - Updated Second Frame */}
         <div className="bg-gray-50 p-4 rounded-md mb-6">
           <h3 className="text-lg font-medium text-gray-800 mb-4">
             Commission Details
           </h3>
-          
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-4">
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
-                Commission Percentage (%)*
+
+          {/* Commission Type Selection */}
+          <div className="mb-6">
+            <label className="block text-sm font-medium text-gray-700 mb-2">
+              Commission Type*
+            </label>
+            <div className="flex space-x-6">
+              <label className="inline-flex items-center">
+                <input
+                  type="radio"
+                  name="commission.type"
+                  value="percentage"
+                  checked={formData.commission.type === "percentage"}
+                  onChange={handleCommissionTypeChange}
+                  className="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300"
+                />
+                <span className="ml-2 text-sm text-gray-700">
+                  Percentage-based
+                </span>
               </label>
-              <input
-                type="number"
-                name="commission.originalPercentage"
-                value={formData.commission.originalPercentage || ""}
-                onChange={handleCommissionChange}
-                required
-                min={COMMISSION_CONFIG.MIN_COMMISSION_PERCENTAGE}
-                max={COMMISSION_CONFIG.MAX_COMMISSION_PERCENTAGE}
-                step="0.1"
-                className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
-              />
+
+              <label className="inline-flex items-center">
+                <input
+                  type="radio"
+                  name="commission.type"
+                  value="fixed"
+                  checked={formData.commission.type === "fixed"}
+                  onChange={handleCommissionTypeChange}
+                  className="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300"
+                />
+                <span className="ml-2 text-sm text-gray-700">Fixed Amount</span>
+              </label>
             </div>
+          </div>
+
+          {/* Commission Input Fields */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-4">
+            {formData.commission.type === "percentage" ? (
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">
+                  Commission Percentage (%)*
+                </label>
+                <input
+                  type="number"
+                  name="commission.originalPercentage"
+                  value={formData.commission.originalPercentage || ""}
+                  onChange={handleCommissionChange}
+                  required
+                  min={COMMISSION_CONFIG.MIN_COMMISSION_PERCENTAGE}
+                  max={COMMISSION_CONFIG.MAX_COMMISSION_PERCENTAGE}
+                  step="0.1"
+                  className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
+                />
+              </div>
+            ) : (
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">
+                  Fixed Commission Amount*
+                </label>
+                <input
+                  type="number"
+                  name="commission.fixedAmount"
+                  value={formData.commission.fixedAmount || ""}
+                  onChange={handleFixedCommissionChange}
+                  required
+                  min="0"
+                  step="0.01"
+                  className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
+                />
+              </div>
+            )}
 
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">
-                Commission Amount
+                Total Commission Amount
               </label>
               <input
                 type="number"
                 value={formData.commission.originalAmount || ""}
                 readOnly
                 className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm bg-gray-100 text-gray-600"
-                placeholder="Auto-calculated based on max salary and percentage"
+                placeholder={
+                  formData.commission.type === "percentage"
+                    ? "Auto-calculated based on max salary and percentage"
+                    : "Fixed amount entered above"
+                }
               />
             </div>
           </div>
@@ -617,53 +846,43 @@ export default function CreateJobForm() {
           </div>
         </div>
 
-        {/* Job Descriptions */}
+        {/* Job Descriptions - Updated with Rich Text Editor */}
         <div className="bg-gray-50 p-4 rounded-md mb-6">
           <h3 className="text-lg font-medium text-gray-800 mb-4">
             Job Descriptions
           </h3>
 
-          <div className="space-y-4">
+          <div className="space-y-6">
+            {/* Job Description with Rich Text Editor */}
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
-                Job Description*
-              </label>
-              <textarea
-                name="description"
+              <RichTextEditor
+                label="Job Description"
                 value={formData.description}
-                onChange={handleChange}
-                required
-                rows={6}
+                onChange={handleRichTextChange("description")}
+                required={true}
                 placeholder="Describe the role, responsibilities, and requirements..."
-                className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
               />
             </div>
 
+            {/* Company Description with Rich Text Editor */}
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
-                Company Description
-              </label>
-              <textarea
-                name="companyDescription"
+              <RichTextEditor
+                label="Company Description"
                 value={formData.companyDescription}
-                onChange={handleChange}
-                rows={4}
+                onChange={handleRichTextChange("companyDescription")}
+                required={false}
                 placeholder="Brief description of your company..."
-                className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
               />
             </div>
 
+            {/* Sourcing Guidelines with Rich Text Editor */}
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
-                Sourcing Guidelines
-              </label>
-              <textarea
-                name="sourcingGuidelines"
+              <RichTextEditor
+                label="Sourcing Guidelines"
                 value={formData.sourcingGuidelines}
-                onChange={handleChange}
-                rows={4}
+                onChange={handleRichTextChange("sourcingGuidelines")}
+                required={false}
                 placeholder="Specific instructions for recruiters on candidate sourcing..."
-                className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
               />
             </div>
           </div>
@@ -673,7 +892,7 @@ export default function CreateJobForm() {
         <div className="flex justify-end space-x-4">
           <button
             type="button"
-            onClick={() => router.push("/dashboard/company/jobs")}
+            onClick={() => router.push(finalCancelPath)}
             className="px-6 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
           >
             Cancel

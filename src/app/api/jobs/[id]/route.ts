@@ -9,6 +9,33 @@ import { UserRole } from './../../../models/User';
 import mongoose from 'mongoose';
 import { transformJobForUser } from '@/app/lib/jobUtils';
 
+// Helper function to validate commission data
+function validateCommissionData(commission: any) {
+  if (!commission || typeof commission !== 'object') {
+    return { isValid: false, error: 'Commission data is required' };
+  }
+
+  const { type, originalPercentage, fixedAmount } = commission;
+
+  if (!type || !['percentage', 'fixed'].includes(type)) {
+    return { isValid: false, error: 'Commission type must be either "percentage" or "fixed"' };
+  }
+
+  if (type === 'percentage') {
+    if (typeof originalPercentage !== 'number' || originalPercentage <= 0 || originalPercentage > 50) {
+      return { isValid: false, error: 'Commission percentage must be between 1 and 50' };
+    }
+  }
+
+  if (type === 'fixed') {
+    if (typeof fixedAmount !== 'number' || fixedAmount <= 0) {
+      return { isValid: false, error: 'Fixed commission amount must be greater than 0' };
+    }
+  }
+
+  return { isValid: true };
+}
+
 // Helper function to check if user has access to the job
 async function hasAccessToJob(userData: JwtPayload, job: { status: string; postedBy: { toString: () => any; }; }) {
   // Admin and internal users have access to all jobs
@@ -180,24 +207,64 @@ export async function PUT(
       return forbidden();
     }
 
+    // Validate commission data if it's being updated
+    if (jobData.commission) {
+      const validationResult = validateCommissionData(jobData.commission);
+      if (!validationResult.isValid) {
+        return NextResponse.json(
+          { error: validationResult.error },
+          { status: 400 }
+        );
+      }
+    }
+
+    // Validate salary data for commission calculations
+    if (jobData.salary) {
+      if (!jobData.salary.min || !jobData.salary.max || jobData.salary.min <= 0 || jobData.salary.max <= 0) {
+        return NextResponse.json(
+          { error: 'Valid salary range is required for commission calculations' },
+          { status: 400 }
+        );
+      }
+      
+      if (jobData.salary.min > jobData.salary.max) {
+        return NextResponse.json(
+          { error: 'Minimum salary cannot be greater than maximum salary' },
+          { status: 400 }
+        );
+      }
+    }
+
     // Import and register ScreeningQuestion model before using it
     await import('./../../../models/ScreeningQuestion');
     
-    // Update the job - only populate if needed
+    // Update the job - the pre-save hook will handle commission calculations
     const updatedJob = await Job.findByIdAndUpdate(
       id,
       { $set: jobData },
-      { new: true }
+      { new: true, runValidators: true }
     );
     
     // Populate only if needed
-    if (updatedJob.screeningQuestions && updatedJob.screeningQuestions.length > 0) {
+    if (updatedJob && updatedJob.screeningQuestions && updatedJob.screeningQuestions.length > 0) {
       await updatedJob.populate('screeningQuestions');
     }
 
-    return NextResponse.json(updatedJob);
+    // Transform the updated job for the response based on user role
+    const transformedJob = transformJobForUser(updatedJob, userData.role);
+
+    return NextResponse.json(transformedJob);
   } catch (error) {
     console.error('Update job error:', error);
+    
+    // Handle validation errors
+    if (typeof error === 'object' && error !== null && 'name' in error && (error as any).name === 'ValidationError') {
+      return NextResponse.json(
+        { error: 'Validation failed', details: (error as any).message },
+        { status: 400 }
+      );
+    }
+    
     return NextResponse.json(
       { error: 'Internal server error' },
       { status: 500 }

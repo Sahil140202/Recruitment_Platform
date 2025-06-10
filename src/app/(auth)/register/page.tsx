@@ -1,83 +1,105 @@
+"use client";
 
-'use client';
+import { useState, useEffect } from "react";
+import { useRouter } from "next/navigation";
+import Link from "next/link";
+import {
+  useRegisterWithOTPMutation,
+  useVerifyOTPMutation,
+  useResendOTPMutation,
+} from "./../../store/services/authApi";
+import { setCredentials } from "./../../store/slices/authSlice";
+import { useDispatch } from "react-redux";
+import { UserRole } from "@/app/constants/userRoles";
+import { motion, AnimatePresence } from "framer-motion";
+import {
+  User,
+  Mail,
+  Phone,
+  Briefcase,
+  Lock,
+  ArrowRight,
+  EyeOff,
+  Eye,
+  CheckCircle,
+  Shield,
+  Clock,
+  RefreshCw,
+  Building,
+  Users,
+  FileText,
+  Check,
+  Home,
+} from "lucide-react";
 
-import { useState, useEffect } from 'react';
-import { useRouter } from 'next/navigation';
-import Link from 'next/link';
-import { useRegisterWithOTPMutation, useVerifyOTPMutation, useResendOTPMutation } from './../../store/services/authApi';
-import { setCredentials } from './../../store/slices/authSlice';
-import { useDispatch } from 'react-redux';
-import { UserRole } from '@/app/constants/userRoles';
-import { motion, AnimatePresence } from 'framer-motion';
-import { User, Mail, Phone, Briefcase, Lock, ArrowRight, EyeOff, Eye, CheckCircle, Shield, Clock, RefreshCw, Building, Users, FileText, Check } from 'lucide-react';
-
-type RegistrationStep = 'form' | 'otp';
+type RegistrationStep = "form" | "otp";
 
 const companySizeOptions = [
-  { value: '1-10', label: '1-10 employees' },
-  { value: '10-50', label: '10-50 employees' },
-  { value: '50-100', label: '50-100 employees' },
-  { value: '100-200', label: '100-200 employees' },
-  { value: '200-500', label: '200-500 employees' },
-  { value: '500-1000', label: '500-1000 employees' },
-  { value: '1000+', label: '1000+ employees' }
+  { value: "1-10", label: "1-10 employees" },
+  { value: "10-50", label: "10-50 employees" },
+  { value: "50-100", label: "50-100 employees" },
+  { value: "100-200", label: "100-200 employees" },
+  { value: "200-500", label: "200-500 employees" },
+  { value: "500-1000", label: "500-1000 employees" },
+  { value: "1000+", label: "1000+ employees" },
 ];
 
 export default function RegisterPage() {
   // Form data
-  const [name, setName] = useState('');
-  const [email, setEmail] = useState('');
-  const [phone, setPhone] = useState('');
-  const [password, setPassword] = useState('');
-  const [confirmPassword, setConfirmPassword] = useState('');
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [phone, setPhone] = useState("");
+  const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
   const [role, setRole] = useState<UserRole>(UserRole.COMPANY);
-  
+
   // Company-specific fields
-  const [companyName, setCompanyName] = useState('');
-  const [companySize, setCompanySize] = useState('');
-  const [designation, setDesignation] = useState('');
-  
+  const [companyName, setCompanyName] = useState("");
+  const [companySize, setCompanySize] = useState("");
+  const [designation, setDesignation] = useState("");
+
   // Agreement and verification
   const [agreedToTerms, setAgreedToTerms] = useState(false);
   const [isAuthorizedRep, setIsAuthorizedRep] = useState(false);
   const [recaptchaVerified, setRecaptchaVerified] = useState(false);
-  
+
   // UI state
-  const [error, setError] = useState('');
+  const [error, setError] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
-  const [currentStep, setCurrentStep] = useState<RegistrationStep>('form');
-  
+  const [currentStep, setCurrentStep] = useState<RegistrationStep>("form");
+
   // OTP state
-  const [otp, setOtp] = useState('');
+  const [otp, setOtp] = useState("");
   const [otpTimer, setOtpTimer] = useState(0);
   const [canResend, setCanResend] = useState(false);
-  
+
   // API hooks
-  const [registerWithOTP, { isLoading: isRegistering }] = useRegisterWithOTPMutation();
+  const [registerWithOTP, { isLoading: isRegistering }] =
+    useRegisterWithOTPMutation();
   const [verifyOTP, { isLoading: isVerifying }] = useVerifyOTPMutation();
   const [resendOTP, { isLoading: isResending }] = useResendOTPMutation();
-  
+
   const dispatch = useDispatch();
   const router = useRouter();
 
   // List of personal email domains to block for company registration
   const personalEmailDomains = [
-    'gmail.com',
-    'yahoo.com',
-    'hotmail.com',
-    'outlook.com',
-    'live.com',
-    'aol.com',
-    'icloud.com',
-    'protonmail.com',
-    'yandex.com',
-    'mail.com',
-    'rediffmail.com'
+    "gmail.com",
+    "yahoo.com",
+    "hotmail.com",
+    "outlook.com",
+    "live.com",
+    "aol.com",
+    "icloud.com",
+    "protonmail.com",
+    "yandex.com",
+    "mail.com",
+    "rediffmail.com",
   ];
 
   const validateCompanyEmail = (email: string): boolean => {
-    const domain = email.split('@')[1]?.toLowerCase();
+    const domain = email.split("@")[1]?.toLowerCase();
     return !personalEmailDomains.includes(domain);
   };
 
@@ -107,51 +129,55 @@ export default function RegisterPage() {
   const formatTime = (seconds: number) => {
     const minutes = Math.floor(seconds / 60);
     const remainingSeconds = seconds % 60;
-    return `${minutes}:${remainingSeconds.toString().padStart(2, '0')}`;
+    return `${minutes}:${remainingSeconds.toString().padStart(2, "0")}`;
   };
 
   const handleInitialRegistration = async (e: React.FormEvent) => {
     e.preventDefault();
-    setError('');
+    setError("");
 
     if (password !== confirmPassword) {
-      setError('Passwords do not match');
+      setError("Passwords do not match");
       return;
     }
 
     // Validate company email for COMPANY role
     if (role === UserRole.COMPANY && !validateCompanyEmail(email)) {
-      setError('Please use a company email address. Personal email domains (gmail.com, yahoo.com, etc.) are not allowed for company registration.');
+      setError(
+        "Please use a company email address. Personal email domains (gmail.com, yahoo.com, etc.) are not allowed for company registration."
+      );
       return;
     }
 
     // Company-specific validations
     if (role === UserRole.COMPANY) {
       if (!companyName.trim()) {
-        setError('Company name is required');
+        setError("Company name is required");
         return;
       }
       if (!companySize) {
-        setError('Please select company size');
+        setError("Please select company size");
         return;
       }
       if (!designation.trim()) {
-        setError('Designation/Job title is required');
+        setError("Designation/Job title is required");
         return;
       }
       if (!isAuthorizedRep) {
-        setError('Please confirm that you are an authorized representative of the organization');
+        setError(
+          "Please confirm that you are an authorized representative of the organization"
+        );
         return;
       }
     }
 
     if (!agreedToTerms) {
-      setError('Please agree to the Terms of Service & Privacy Policy');
+      setError("Please agree to the Terms of Service & Privacy Policy");
       return;
     }
 
     if (!recaptchaVerified) {
-      setError('Please complete the reCAPTCHA verification');
+      setError("Please complete the reCAPTCHA verification");
       return;
     }
 
@@ -174,19 +200,19 @@ export default function RegisterPage() {
       // Set timer for OTP expiration (10 minutes = 600 seconds)
       setOtpTimer(600);
       setCanResend(false);
-      setCurrentStep('otp');
-      setError('');
+      setCurrentStep("otp");
+      setError("");
     } catch (err: any) {
-      setError(err.data?.error || 'Registration failed. Please try again.');
+      setError(err.data?.error || "Registration failed. Please try again.");
     }
   };
 
   const handleOTPVerification = async (e: React.FormEvent) => {
     e.preventDefault();
-    setError('');
+    setError("");
 
     if (!otp || otp.length !== 6) {
-      setError('Please enter a valid 6-digit OTP');
+      setError("Please enter a valid 6-digit OTP");
       return;
     }
 
@@ -205,82 +231,100 @@ export default function RegisterPage() {
         isPrimary: result.user.isPrimary,
       };
 
-      dispatch(setCredentials({
-        user: clientUser,
-        token: result.token,
-      }));
+      dispatch(
+        setCredentials({
+          user: clientUser,
+          token: result.token,
+        })
+      );
 
       // Redirect based on role
       switch (result.user.role) {
-        case 'COMPANY':
-          router.push('/dashboard/company');
+        case "COMPANY":
+          router.push("/dashboard/company");
           break;
-        case 'RECRUITER':
-          router.push('/dashboard/recruiter');
+        case "RECRUITER":
+          router.push("/dashboard/recruiter");
           break;
-        case 'ADMIN':
-          router.push('/dashboard/admin');
+        case "ADMIN":
+          router.push("/dashboard/admin");
           break;
-        case 'INTERNAL':
-          router.push('/dashboard/internal');
+        case "INTERNAL":
+          router.push("/dashboard/internal");
           break;
         default:
-          router.push('/');
+          router.push("/");
       }
     } catch (err: any) {
-      setError(err.data?.error || 'OTP verification failed. Please try again.');
+      setError(err.data?.error || "OTP verification failed. Please try again.");
     }
   };
 
   const handleResendOTP = async () => {
-    setError('');
-    
+    setError("");
+
     try {
       await resendOTP({ email }).unwrap();
       setOtpTimer(600); // Reset timer to 10 minutes
       setCanResend(false);
-      setOtp(''); // Clear current OTP input
+      setOtp(""); // Clear current OTP input
     } catch (err: any) {
-      setError(err.data?.error || 'Failed to resend OTP. Please try again.');
+      setError(err.data?.error || "Failed to resend OTP. Please try again.");
     }
   };
 
   const getEmailPlaceholder = () => {
-    return role === UserRole.COMPANY 
-      ? 'Company Email Address (e.g., you@yourcompany.com)' 
-      : 'Email Address';
+    return role === UserRole.COMPANY
+      ? "Company Email Address (e.g., you@yourcompany.com)"
+      : "Email Address";
   };
 
   const containerVariants = {
     hidden: { opacity: 0 },
-    visible: { 
+    visible: {
       opacity: 1,
-      transition: { 
+      transition: {
         staggerChildren: 0.1,
-        delayChildren: 0.1
-      }
-    }
+        delayChildren: 0.1,
+      },
+    },
   };
 
   const itemVariants = {
     hidden: { y: 20, opacity: 0 },
-    visible: { 
-      y: 0, 
+    visible: {
+      y: 0,
       opacity: 1,
-      transition: { duration: 0.4 }
-    }
+      transition: { duration: 0.4 },
+    },
   };
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-gray-900 to-indigo-950 py-12 px-4 sm:px-6 lg:px-8">
-      <motion.div 
+      {/* Back to Home Button */}
+      <motion.div
+        initial={{ opacity: 0, x: -20 }}
+        animate={{ opacity: 1, x: 0 }}
+        transition={{ duration: 0.5 }}
+        className="absolute top-6 left-6"
+      >
+        <Link
+          href="/"
+          className="inline-flex items-center px-4 py-2 text-sm font-medium text-gray-300 bg-gray-800/50 border border-gray-600 rounded-lg hover:bg-gray-700/50 hover:text-white transition-all duration-200 backdrop-blur-sm"
+        >
+          <Home className="w-4 h-4 mr-2" />
+          Back to Home
+        </Link>
+      </motion.div>
+
+      <motion.div
         initial={{ opacity: 0, y: 30 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.6 }}
         className="max-w-md w-full bg-gray-800 p-8 rounded-2xl shadow-2xl border border-gray-700"
       >
         <AnimatePresence mode="wait">
-          {currentStep === 'form' ? (
+          {currentStep === "form" ? (
             <motion.div
               key="form"
               variants={containerVariants}
@@ -301,9 +345,9 @@ export default function RegisterPage() {
                 </p>
               </motion.div>
 
-              <motion.form 
+              <motion.form
                 variants={containerVariants}
-                className="mt-8 space-y-5" 
+                className="mt-8 space-y-5"
                 onSubmit={handleInitialRegistration}
               >
                 <motion.div variants={itemVariants} className="relative">
@@ -332,13 +376,13 @@ export default function RegisterPage() {
                     value={role}
                     onChange={(e) => {
                       setRole(e.target.value as UserRole);
-                      setEmail(''); // Clear email when role changes
-                      setError(''); // Clear any existing errors
+                      setEmail(""); // Clear email when role changes
+                      setError(""); // Clear any existing errors
                       // Reset company fields when switching away from company
                       if (e.target.value !== UserRole.COMPANY) {
-                        setCompanyName('');
-                        setCompanySize('');
-                        setDesignation('');
+                        setCompanyName("");
+                        setCompanySize("");
+                        setDesignation("");
                         setIsAuthorizedRep(false);
                       }
                     }}
@@ -425,7 +469,8 @@ export default function RegisterPage() {
                   </div>
                   {role === UserRole.COMPANY && (
                     <div className="text-xs text-gray-400">
-                      * Company email required (gmail.com, yahoo.com, etc. not allowed)
+                      * Company email required (gmail.com, yahoo.com, etc. not
+                      allowed)
                     </div>
                   )}
                 </motion.div>
@@ -515,8 +560,13 @@ export default function RegisterPage() {
                         />
                       </div>
                       <div className="ml-3 text-sm">
-                        <label htmlFor="authorized-rep" className="text-gray-300">
-                          I confirm that I am a representative of the organization who is legally authorized to sign the agreement on behalf of the organization
+                        <label
+                          htmlFor="authorized-rep"
+                          className="text-gray-300"
+                        >
+                          I confirm that I am a representative of the
+                          organization who is legally authorized to sign the
+                          agreement on behalf of the organization
                         </label>
                       </div>
                     </div>
@@ -537,13 +587,22 @@ export default function RegisterPage() {
                       />
                     </div>
                     <div className="ml-3 text-sm">
-                      <label htmlFor="terms-agreement" className="text-gray-300">
-                        I agree to the{' '}
-                        <Link href="/terms" className="text-indigo-400 hover:text-indigo-300">
+                      <label
+                        htmlFor="terms-agreement"
+                        className="text-gray-300"
+                      >
+                        I agree to the{" "}
+                        <Link
+                          href="/terms"
+                          className="text-indigo-400 hover:text-indigo-300"
+                        >
                           Terms of Service
-                        </Link>
-                        {' '}&{' '}
-                        <Link href="/privacy" className="text-indigo-400 hover:text-indigo-300">
+                        </Link>{" "}
+                        &{" "}
+                        <Link
+                          href="/privacy"
+                          className="text-indigo-400 hover:text-indigo-300"
+                        >
                           Privacy Policy
                         </Link>
                       </label>
@@ -572,21 +631,28 @@ export default function RegisterPage() {
                           </label>
                         </div>
                       </div>
-                      <div className="text-xs text-gray-400">
-                        reCAPTCHA
-                      </div>
+                      <div className="text-xs text-gray-400">reCAPTCHA</div>
                     </div>
                   </div>
                 </motion.div>
 
                 {error && (
-                  <motion.div 
+                  <motion.div
                     initial={{ opacity: 0, y: -10 }}
                     animate={{ opacity: 1, y: 0 }}
                     className="px-3 py-2 text-sm bg-red-900/50 text-red-200 rounded-md border border-red-800 flex items-center"
                   >
-                    <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 mr-2 text-red-400" viewBox="0 0 20 20" fill="currentColor">
-                      <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clipRule="evenodd" />
+                    <svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      className="h-5 w-5 mr-2 text-red-400"
+                      viewBox="0 0 20 20"
+                      fill="currentColor"
+                    >
+                      <path
+                        fillRule="evenodd"
+                        d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z"
+                        clipRule="evenodd"
+                      />
                     </svg>
                     {error}
                   </motion.div>
@@ -602,9 +668,13 @@ export default function RegisterPage() {
                   >
                     {isRegistering ? (
                       <motion.span
-                        animate={{ 
+                        animate={{
                           rotate: 360,
-                          transition: { duration: 1, repeat: Infinity, ease: "linear" }
+                          transition: {
+                            duration: 1,
+                            repeat: Infinity,
+                            ease: "linear",
+                          },
                         }}
                         className="w-5 h-5 border-2 border-white border-t-transparent rounded-full mr-2"
                       />
@@ -613,20 +683,20 @@ export default function RegisterPage() {
                         <CheckCircle className="h-5 w-5 text-indigo-300 group-hover:text-indigo-200" />
                       </span>
                     )}
-                    {isRegistering ? 'Sending Verification...' : 'Create Account'}
-                    {!isRegistering && (
-                      <ArrowRight className="ml-2 h-4 w-4" />
-                    )}
+                    {isRegistering
+                      ? "Sending Verification..."
+                      : "Create Account"}
+                    {!isRegistering && <ArrowRight className="ml-2 h-4 w-4" />}
                   </motion.button>
                 </motion.div>
               </motion.form>
 
-              <motion.div 
+              <motion.div
                 variants={itemVariants}
                 className="text-center pt-4 border-t border-gray-700"
               >
                 <p className="text-sm text-gray-400">
-                  Already have an account?{' '}
+                  Already have an account?{" "}
                   <Link
                     href="/login"
                     className="font-medium text-indigo-400 hover:text-indigo-300 transition-colors duration-200"
@@ -653,13 +723,14 @@ export default function RegisterPage() {
                   Verify Your Email
                 </h2>
                 <p className="mt-2 text-center text-sm text-gray-300">
-                  We've sent a 6-digit code to <span className="font-medium text-indigo-400">{email}</span>
+                  We've sent a 6-digit code to{" "}
+                  <span className="font-medium text-indigo-400">{email}</span>
                 </p>
               </motion.div>
 
-              <motion.form 
+              <motion.form
                 variants={containerVariants}
-                className="mt-8 space-y-5" 
+                className="mt-8 space-y-5"
                 onSubmit={handleOTPVerification}
               >
                 <motion.div variants={itemVariants} className="relative">
@@ -676,14 +747,16 @@ export default function RegisterPage() {
                     placeholder="000000"
                     value={otp}
                     onChange={(e) => {
-                      const value = e.target.value.replace(/\D/g, '').slice(0, 6);
+                      const value = e.target.value
+                        .replace(/\D/g, "")
+                        .slice(0, 6);
                       setOtp(value);
                     }}
                   />
                 </motion.div>
 
                 {otpTimer > 0 && (
-                  <motion.div 
+                  <motion.div
                     variants={itemVariants}
                     className="flex items-center justify-center text-sm text-gray-400"
                   >
@@ -693,13 +766,22 @@ export default function RegisterPage() {
                 )}
 
                 {error && (
-                  <motion.div 
+                  <motion.div
                     initial={{ opacity: 0, y: -10 }}
                     animate={{ opacity: 1, y: 0 }}
                     className="px-3 py-2 text-sm bg-red-900/50 text-red-200 rounded-md border border-red-800 flex items-center"
                   >
-                    <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 mr-2 text-red-400" viewBox="0 0 20 20" fill="currentColor">
-                      <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clipRule="evenodd" />
+                    <svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      className="h-5 w-5 mr-2 text-red-400"
+                      viewBox="0 0 20 20"
+                      fill="currentColor"
+                    >
+                      <path
+                        fillRule="evenodd"
+                        d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z"
+                        clipRule="evenodd"
+                      />
                     </svg>
                     {error}
                   </motion.div>
@@ -715,9 +797,13 @@ export default function RegisterPage() {
                   >
                     {isVerifying ? (
                       <motion.span
-                        animate={{ 
+                        animate={{
                           rotate: 360,
-                          transition: { duration: 1, repeat: Infinity, ease: "linear" }
+                          transition: {
+                            duration: 1,
+                            repeat: Infinity,
+                            ease: "linear",
+                          },
                         }}
                         className="w-5 h-5 border-2 border-white border-t-transparent rounded-full mr-2"
                       />
@@ -726,10 +812,8 @@ export default function RegisterPage() {
                         <Shield className="h-5 w-5 text-green-300 group-hover:text-green-200" />
                       </span>
                     )}
-                    {isVerifying ? 'Verifying...' : 'Verify Account'}
-                    {!isVerifying && (
-                      <ArrowRight className="ml-2 h-4 w-4" />
-                    )}
+                    {isVerifying ? "Verifying..." : "Verify Account"}
+                    {!isVerifying && <ArrowRight className="ml-2 h-4 w-4" />}
                   </motion.button>
                 </motion.div>
 
@@ -743,20 +827,25 @@ export default function RegisterPage() {
                     >
                       {isResending ? (
                         <motion.span
-                          animate={{ 
+                          animate={{
                             rotate: 360,
-                            transition: { duration: 1, repeat: Infinity, ease: "linear" }
+                            transition: {
+                              duration: 1,
+                              repeat: Infinity,
+                              ease: "linear",
+                            },
                           }}
                           className="w-4 h-4 border-2 border-indigo-400 border-t-transparent rounded-full mr-2"
                         />
                       ) : (
                         <RefreshCw className="h-4 w-4 mr-2" />
                       )}
-                      {isResending ? 'Sending...' : 'Resend Code'}
+                      {isResending ? "Sending..." : "Resend Code"}
                     </button>
                   ) : (
                     <p className="text-sm text-gray-400">
-                      Didn't receive the code? Wait {formatTime(otpTimer)} to resend
+                      Didn't receive the code? Wait {formatTime(otpTimer)} to
+                      resend
                     </p>
                   )}
                 </motion.div>
@@ -765,11 +854,11 @@ export default function RegisterPage() {
                   <button
                     type="button"
                     onClick={() => {
-                      setCurrentStep('form');
-                      setOtp('');
+                      setCurrentStep("form");
+                      setOtp("");
                       setOtpTimer(0);
                       setCanResend(false);
-                      setError('');
+                      setError("");
                     }}
                     className="text-sm font-medium text-gray-400 hover:text-gray-300 transition-colors duration-200"
                   >

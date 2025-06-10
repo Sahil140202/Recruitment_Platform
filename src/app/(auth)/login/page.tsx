@@ -1,52 +1,58 @@
-'use client';
+"use client";
 
-import { useState, useEffect } from 'react';
-import { useRouter, useSearchParams } from 'next/navigation';
-import Link from 'next/link';
-import { useLoginMutation } from '../../store/services/authApi';
-import { setCredentials } from '../../store/slices/authSlice';
-import { useDispatch, useSelector } from 'react-redux';
-import { RootState } from './../../store/index';
-import { UserRole } from '@/app/constants/userRoles';
-import { motion } from 'framer-motion';
-import { Eye, EyeOff, User, Lock, ArrowRight } from 'lucide-react';
+import { useState, useEffect } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import Link from "next/link";
+import { useLoginMutation } from "../../store/services/authApi";
+import { setCredentials } from "../../store/slices/authSlice";
+import { useDispatch, useSelector } from "react-redux";
+import { RootState } from "./../../store/index";
+import { UserRole } from "@/app/constants/userRoles";
+import { motion } from "framer-motion";
+import { Eye, EyeOff, User, Lock, ArrowRight, Home } from "lucide-react";
 import { Suspense } from "react";
 
 function LoginContent() {
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
-  const [error, setError] = useState('');
+  const [error, setError] = useState("");
   const [login, { isLoading }] = useLoginMutation();
   const dispatch = useDispatch();
   const router = useRouter();
   const searchParams = useSearchParams();
-  const fromPath = searchParams.get('from') || '';
-  const { isAuthenticated, user } = useSelector((state: RootState) => state.auth);
+  const fromPath = searchParams.get("from") || "";
+  const { isAuthenticated, user } = useSelector(
+    (state: RootState) => state.auth
+  );
 
   // Redirect if already authenticated
   useEffect(() => {
     if (isAuthenticated && user) {
       // Redirect to appropriate dashboard or the original requested page
-      if (fromPath && !fromPath.includes('/login') && !fromPath.includes('/register')) {
+      if (
+        fromPath &&
+        !fromPath.includes("/login") &&
+        !fromPath.includes("/register")
+      ) {
         router.push(fromPath);
       } else {
         // Redirect based on user role
         switch (user.role) {
-          case 'COMPANY':
-            router.push('/dashboard/company');
+          case "COMPANY":
+            router.push("/dashboard/company");
             break;
-          case 'RECRUITER':
-            router.push('/dashboard/recruiter');
+          case "RECRUITER":
+            router.push("/dashboard/recruiter");
             break;
-          case 'ADMIN':
-            router.push('/dashboard/admin');
+          case "ADMIN":
+            router.push("/dashboard/admin");
             break;
-          case 'INTERNAL':
-            router.push('/dashboard/internal');
+          case "INTERNAL":
+            router.push("/dashboard/internal");
             break;
           default:
-            router.push('/');
+            router.push("/");
         }
       }
     }
@@ -54,11 +60,11 @@ function LoginContent() {
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
-    setError('');
+    setError("");
 
     try {
       const result = await login({ email, password }).unwrap();
-      
+
       // Transform the user data to match ClientUser interface
       // Remove _id and ensure we have the correct structure
       const clientUser = {
@@ -69,14 +75,16 @@ function LoginContent() {
         isPrimary: result.user.isPrimary,
       };
 
-      dispatch(setCredentials({
-        user: clientUser,
-        token: result.token,
-      }));
-      
+      dispatch(
+        setCredentials({
+          user: clientUser,
+          token: result.token,
+        })
+      );
+
       // Redirection will be handled by the useEffect above
     } catch (err: any) {
-      setError(err.data?.error || 'Login failed. Please try again.');
+      setError(err.data?.error || "Login failed. Please try again.");
     }
   };
 
@@ -90,14 +98,16 @@ function LoginContent() {
           transition={{ duration: 0.5 }}
           className="text-center"
         >
-          <motion.div 
-            animate={{ 
+          <motion.div
+            animate={{
               rotate: 360,
-              transition: { duration: 1.5, repeat: Infinity, ease: "linear" }
+              transition: { duration: 1.5, repeat: Infinity, ease: "linear" },
             }}
             className="mx-auto mb-4 w-12 h-12 border-4 border-indigo-400 border-t-transparent rounded-full"
           />
-          <p className="text-indigo-300 font-medium">Redirecting you to your dashboard...</p>
+          <p className="text-indigo-300 font-medium">
+            Redirecting you to your dashboard...
+          </p>
         </motion.div>
       </div>
     );
@@ -105,27 +115,43 @@ function LoginContent() {
 
   const containerVariants = {
     hidden: { opacity: 0 },
-    visible: { 
+    visible: {
       opacity: 1,
-      transition: { 
+      transition: {
         staggerChildren: 0.2,
-        delayChildren: 0.1
-      }
-    }
+        delayChildren: 0.1,
+      },
+    },
   };
 
   const itemVariants = {
     hidden: { y: 20, opacity: 0 },
-    visible: { 
-      y: 0, 
+    visible: {
+      y: 0,
       opacity: 1,
-      transition: { duration: 0.4 }
-    }
+      transition: { duration: 0.4 },
+    },
   };
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-gray-900 to-indigo-950 py-12 px-4 sm:px-6 lg:px-8">
-      <motion.div 
+      {/* Back to Home Button - Positioned absolutely */}
+      <motion.div
+        initial={{ opacity: 0, x: -20 }}
+        animate={{ opacity: 1, x: 0 }}
+        transition={{ duration: 0.5 }}
+        className="absolute top-6 left-6"
+      >
+        <Link
+          href="/"
+          className="inline-flex items-center px-4 py-2 text-sm font-medium text-gray-300 bg-gray-800/50 border border-gray-600 rounded-lg hover:bg-gray-700/50 hover:text-white transition-all duration-200 backdrop-blur-sm"
+        >
+          <Home className="w-4 h-4 mr-2" />
+          Back to Home
+        </Link>
+      </motion.div>
+
+      <motion.div
         initial={{ opacity: 0, y: 30 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.6 }}
@@ -151,9 +177,9 @@ function LoginContent() {
             )}
           </motion.div>
 
-          <motion.form 
+          <motion.form
             variants={itemVariants}
-            className="mt-8 space-y-6" 
+            className="mt-8 space-y-6"
             onSubmit={handleLogin}
           >
             <div className="space-y-4">
@@ -203,13 +229,22 @@ function LoginContent() {
             </div>
 
             {error && (
-              <motion.div 
+              <motion.div
                 initial={{ opacity: 0, y: -10 }}
                 animate={{ opacity: 1, y: 0 }}
                 className="px-3 py-2 text-sm bg-red-900/50 text-red-200 rounded-md border border-red-800 flex items-center"
               >
-                <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 mr-2 text-red-400" viewBox="0 0 20 20" fill="currentColor">
-                  <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clipRule="evenodd" />
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  className="h-5 w-5 mr-2 text-red-400"
+                  viewBox="0 0 20 20"
+                  fill="currentColor"
+                >
+                  <path
+                    fillRule="evenodd"
+                    d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z"
+                    clipRule="evenodd"
+                  />
                 </svg>
                 {error}
               </motion.div>
@@ -223,13 +258,19 @@ function LoginContent() {
                   type="checkbox"
                   className="h-4 w-4 text-indigo-500 focus:ring-indigo-400 border-gray-600 rounded bg-gray-700"
                 />
-                <label htmlFor="remember-me" className="ml-2 block text-sm text-gray-300">
+                <label
+                  htmlFor="remember-me"
+                  className="ml-2 block text-sm text-gray-300"
+                >
                   Remember me
                 </label>
               </div>
 
               <div className="text-sm">
-                <Link href="/forgot-password" className="font-medium text-indigo-400 hover:text-indigo-300 transition-colors duration-200">
+                <Link
+                  href="/forgot-password"
+                  className="font-medium text-indigo-400 hover:text-indigo-300 transition-colors duration-200"
+                >
                   Forgot password?
                 </Link>
               </div>
@@ -245,9 +286,13 @@ function LoginContent() {
               >
                 {isLoading ? (
                   <motion.span
-                    animate={{ 
+                    animate={{
                       rotate: 360,
-                      transition: { duration: 1, repeat: Infinity, ease: "linear" }
+                      transition: {
+                        duration: 1,
+                        repeat: Infinity,
+                        ease: "linear",
+                      },
                     }}
                     className="w-5 h-5 border-2 border-white border-t-transparent rounded-full mr-2"
                   />
@@ -256,20 +301,18 @@ function LoginContent() {
                     <Lock className="h-5 w-5 text-indigo-300 group-hover:text-indigo-200" />
                   </span>
                 )}
-                {isLoading ? 'Signing in...' : 'Sign in'}
-                {!isLoading && (
-                  <ArrowRight className="ml-2 h-4 w-4" />
-                )}
+                {isLoading ? "Signing in..." : "Sign in"}
+                {!isLoading && <ArrowRight className="ml-2 h-4 w-4" />}
               </motion.button>
             </div>
           </motion.form>
 
-          <motion.div 
+          <motion.div
             variants={itemVariants}
             className="text-center pt-4 border-t border-gray-700"
           >
             <p className="text-sm text-gray-400">
-              Don&apos;t have an account?{' '}
+              Don&apos;t have an account?{" "}
               <Link
                 href="/register"
                 className="font-medium text-indigo-400 hover:text-indigo-300 transition-colors duration-200"
@@ -283,7 +326,6 @@ function LoginContent() {
     </div>
   );
 }
-
 
 export default function LoginPage() {
   return (

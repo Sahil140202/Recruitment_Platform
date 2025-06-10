@@ -1,7 +1,5 @@
-//src/app/dashboard/recruiter/jobs/[id]/page.tsx
 "use client";
 
-import { useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { useGetJobByIdQuery } from "../../../../store/services/jobsApi";
 import ProtectedLayout from "@/app/components/layout/ProtectedLayout";
@@ -25,7 +23,7 @@ export default function RecruiterJobDetailsPage() {
   const router = useRouter();
   const params = useParams();
   const id = params?.id as string;
-  
+
   // const { user } = useSelector((state: RootState) => state.auth);
   const { data: job, isLoading } = useGetJobByIdQuery(id);
 
@@ -34,31 +32,47 @@ export default function RecruiterJobDetailsPage() {
     return jobType.replace("_", " ");
   };
 
-  // Calculate actual commission value based on salary midpoint (same as listing page)
-  // Recruiter gets 40% less than the company's posted commission
+  // Calculate commission value based on new commission structure
   const getCommissionValue = (job: IJob) => {
-  // Use the recruiter percentage from the commission structure
-  const recruiterPercentage = job.commission?.recruiterPercentage || job.commissionPercentage || 0;
-  
-  // Calculate commission for minimum salary
-  const minCommission = (job.salary.min * recruiterPercentage) / 100;
-  
-  // Calculate commission for maximum salary  
-  const maxCommission = (job.salary.max * recruiterPercentage) / 100;
-  
-  // Format as range
-  return `${job.salary.currency} ${minCommission.toLocaleString(undefined, {
-    maximumFractionDigits: 0,
-  })} - ${maxCommission.toLocaleString(undefined, {
-    maximumFractionDigits: 0,
-  })}`;
-};
+    if (!job.commission) {
+      // Fallback to legacy commission calculation if new structure is not available
+      const recruiterPercentage = job.commissionPercentage
+        ? job.commissionPercentage * 0.6
+        : 0;
+      const minCommission = (job.salary.min * recruiterPercentage) / 100;
+      const maxCommission = (job.salary.max * recruiterPercentage) / 100;
 
-  // Get the actual percentage that recruiter receives
-  const getRecruiterCommissionPercentage = (job: IJob) => {
-    return (job.commissionPercentage * 0.6).toFixed(1); // 40% less means 60% of original
+      return `${job.salary.currency} ${minCommission.toLocaleString(undefined, {
+        maximumFractionDigits: 0,
+      })} - ${maxCommission.toLocaleString(undefined, {
+        maximumFractionDigits: 0,
+      })}`;
+    }
+
+    if (job.commission.type === "fixed") {
+      // For fixed commission, show the recruiter amount directly
+      return `${
+        job.salary.currency
+      } ${job.commission.recruiterAmount.toLocaleString(undefined, {
+        maximumFractionDigits: 0,
+      })}`;
+    } else {
+      // For percentage-based commission, calculate range based on salary range
+      const minCommission =
+        (job.salary.min * job.commission.recruiterPercentage) / 100;
+      const maxCommission =
+        (job.salary.max * job.commission.recruiterPercentage) / 100;
+
+      return `${job.salary.currency} ${minCommission.toLocaleString(undefined, {
+        maximumFractionDigits: 0,
+      })} - ${maxCommission.toLocaleString(undefined, {
+        maximumFractionDigits: 0,
+      })}`;
+    }
   };
 
+  // Get commission display text with type indicator
+  // (Removed unused getCommissionDisplayText and getRecruiterCommissionPercentage functions)
   // Format salary for display (matching the listing page)
   const formatSalary = (job: IJob) => {
     return `${
@@ -152,7 +166,8 @@ export default function RecruiterJobDetailsPage() {
                           Experience
                         </dt>
                         <dd className="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">
-                          {job.experienceLevel.min} - {job.experienceLevel.max} years
+                          {job.experienceLevel.min} - {job.experienceLevel.max}{" "}
+                          years
                         </dd>
                         <dt className="text-sm font-medium text-gray-500 flex items-center sm:col-span-1">
                           Job Type
@@ -180,7 +195,7 @@ export default function RecruiterJobDetailsPage() {
                         </dd>
                       </div>
 
-                      {/* Fifth Line - Commission and Payment Terms */}
+                      {/* Fifth Line - Commission and Commission Type */}
                       <div className="bg-gray-50 px-4 py-4 sm:grid sm:grid-cols-6 sm:gap-4 sm:px-6">
                         <dt className="text-sm font-medium text-gray-500 flex items-center sm:col-span-1">
                           <DollarSign className="mr-2 h-4 w-4 text-gray-400" />
@@ -190,15 +205,39 @@ export default function RecruiterJobDetailsPage() {
                           {getCommissionValue(job)}
                         </dd>
                         <dt className="text-sm font-medium text-gray-500 sm:col-span-1">
-                          Payment Terms
+                          Commission Type
                         </dt>
                         <dd className="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">
+                          {job.commission ? (
+                            job.commission.type === "fixed" ? (
+                              <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
+                                Fixed Amount
+                              </span>
+                            ) : (
+                              <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-purple-100 text-purple-800">
+                                {job.commission.recruiterPercentage}% of Salary
+                              </span>
+                            )
+                          ) : (
+                            <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-gray-100 text-gray-800">
+                              Legacy Structure
+                            </span>
+                          )}
+                        </dd>
+                      </div>
+
+                      {/* Sixth Line - Payment Terms */}
+                      <div className="bg-white px-4 py-4 sm:grid sm:grid-cols-6 sm:gap-4 sm:px-6">
+                        <dt className="text-sm font-medium text-gray-500 sm:col-span-1">
+                          Payment Terms
+                        </dt>
+                        <dd className="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-5">
                           {job.paymentTerms || "Not specified"}
                         </dd>
                       </div>
 
-                      {/* Sixth Line - Replacement Terms */}
-                      <div className="bg-white px-4 py-4 sm:grid sm:grid-cols-6 sm:gap-4 sm:px-6">
+                      {/* Seventh Line - Replacement Terms */}
+                      <div className="bg-gray-50 px-4 py-4 sm:grid sm:grid-cols-6 sm:gap-4 sm:px-6">
                         <dt className="text-sm font-medium text-gray-500 sm:col-span-1">
                           Replacement Terms
                         </dt>
@@ -247,7 +286,6 @@ export default function RecruiterJobDetailsPage() {
                           </dd>
                         </div>
                       )}
-
                     </dl>
                   </div>
                 </div>

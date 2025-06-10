@@ -31,9 +31,9 @@ export default function AdminJobEditPage() {
   const router = useRouter();
   const params = useParams();
   const id = params?.id as string;
-  
+
   const { user } = useSelector((state: RootState) => state.auth);
-  
+
   const {
     data: job,
     isLoading: isJobLoading,
@@ -59,12 +59,14 @@ export default function AdminJobEditPage() {
     },
     // Enhanced commission structure
     commission: {
+      type: "percentage", // Default to percentage
       originalPercentage: 0,
       recruiterPercentage: 0,
       platformFeePercentage: 0,
       reductionPercentage: COMMISSION_CONFIG.DEFAULT_REDUCTION_PERCENTAGE,
       originalAmount: 0,
       recruiterAmount: 0,
+      fixedAmount: 0,
     },
     // Legacy fields for backward compatibility
     commissionPercentage: 0,
@@ -88,19 +90,14 @@ export default function AdminJobEditPage() {
     }
   }, [user, router]);
 
-  // FIXED: Commission calculation functions
+  // Commission calculation functions
   const calculateRecruiterCommission = (
     originalCommission: number,
     reductionPercentage: number = COMMISSION_CONFIG.DEFAULT_REDUCTION_PERCENTAGE
   ): number => {
     if (originalCommission <= 0) return 0;
-
-    // Calculate what recruiter gets: original * (100 - reduction) / 100
-    // If reduction is 40%, recruiter gets 60% of original
     const recruiterPercentage =
       (originalCommission * (100 - reductionPercentage)) / 100;
-
-    // Ensure minimum commission
     return Math.max(
       recruiterPercentage,
       COMMISSION_CONFIG.MIN_COMMISSION_PERCENTAGE
@@ -114,59 +111,114 @@ export default function AdminJobEditPage() {
     return (salary * percentage) / 100;
   };
 
-  // Populate form when job data is loaded
+  // FIXED: Better commission data detection and population
   useEffect(() => {
     if (job) {
-      // Handle both old and new commission structure
-      const originalPercentage =
-        job.commission?.originalPercentage || job.commissionPercentage || 0;
-      const reductionPercentage =
-        job.commission?.reductionPercentage ||
-        COMMISSION_CONFIG.DEFAULT_REDUCTION_PERCENTAGE;
+      console.log("Job data received:", job); // Debug log
 
-      const recruiterPercentage = calculateRecruiterCommission(
-        originalPercentage,
-        reductionPercentage
-      );
-      const platformFeePercentage = Math.max(
-        0,
-        originalPercentage - recruiterPercentage
-      );
+      // Determine commission type and values
+      let commissionType = "percentage";
+      let originalPercentage = 0;
+      let fixedAmount = 0;
+      let reductionPercentage = COMMISSION_CONFIG.DEFAULT_REDUCTION_PERCENTAGE;
 
-      const commissionData = {
+      // Check if we have new commission structure
+      if (job.commission) {
+        commissionType = job.commission.type || "percentage";
+        originalPercentage = job.commission.originalPercentage || 0;
+        fixedAmount = job.commission.fixedAmount || 0;
+        reductionPercentage =
+          job.commission.reductionPercentage ||
+          COMMISSION_CONFIG.DEFAULT_REDUCTION_PERCENTAGE;
+      }
+      // Fallback to legacy commission structure
+      else if (job.commissionPercentage > 0) {
+        commissionType = "percentage";
+        originalPercentage = job.commissionPercentage;
+      }
+      // If only commissionAmount exists and no percentage, assume fixed
+      else if (
+        job.commissionAmount > 0 &&
+        (!job.commissionPercentage || job.commissionPercentage === 0)
+      ) {
+        commissionType = "fixed";
+        fixedAmount = job.commissionAmount;
+      }
+
+      // Calculate derived values for percentage type
+      let recruiterPercentage = 0;
+      let platformFeePercentage = 0;
+      let originalAmount = 0;
+      let recruiterAmount = 0;
+
+      if (commissionType === "percentage" && originalPercentage > 0) {
+        recruiterPercentage = calculateRecruiterCommission(
+          originalPercentage,
+          reductionPercentage
+        );
+        platformFeePercentage = Math.max(
+          0,
+          originalPercentage - recruiterPercentage
+        );
+
+        if (job.salary?.max > 0) {
+          originalAmount = calculateCommissionAmount(
+            job.salary.max,
+            originalPercentage
+          );
+          recruiterAmount = calculateCommissionAmount(
+            job.salary.max,
+            recruiterPercentage
+          );
+        }
+      } else if (commissionType === "fixed") {
+        recruiterAmount = fixedAmount;
+        originalAmount = fixedAmount;
+      }
+
+      console.log("Calculated commission data:", {
+        type: commissionType,
         originalPercentage,
         recruiterPercentage,
-        platformFeePercentage,
-        reductionPercentage,
-        originalAmount:
-          job.commission?.originalAmount || job.commissionAmount || 0,
-        recruiterAmount: job.commission?.recruiterAmount || 0,
-      };
+        fixedAmount,
+        originalAmount,
+        recruiterAmount,
+      }); // Debug log
 
       setFormData({
-        title: job.title,
-        country: job.country,
-        location: job.location,
-        jobType: job.jobType,
-        positions: job.positions,
-        salary: job.salary,
-        experienceLevel: job.experienceLevel,
-        commission: commissionData,
-        commissionPercentage: commissionData.originalPercentage,
-        commissionAmount: commissionData.originalAmount,
-        description: job.description,
+        title: job.title || "",
+        country: job.country || "",
+        location: job.location || "",
+        jobType: job.jobType || JobType.FULL_TIME,
+        positions: job.positions || 1,
+        salary: job.salary || { min: 0, max: 0, currency: "USD" },
+        experienceLevel: job.experienceLevel || { min: 0, max: 0 },
+        commission: {
+          type: commissionType,
+          originalPercentage,
+          recruiterPercentage,
+          platformFeePercentage,
+          reductionPercentage,
+          originalAmount,
+          recruiterAmount,
+          fixedAmount,
+        },
+        // Legacy fields for backward compatibility
+        commissionPercentage: originalPercentage,
+        commissionAmount: originalAmount,
+        description: job.description || "",
         companyDescription: job.companyDescription || "",
         sourcingGuidelines: job.sourcingGuidelines || "",
         paymentTerms: job.paymentTerms || "",
         replacementTerms: job.replacementTerms || "",
-        status: job.status,
+        status: job.status || JobStatus.DRAFT,
       });
     }
   }, [job]);
 
   // Recalculate commission amounts when salary changes
   useEffect(() => {
-    if (formData.salary.max > 0) {
+    if (formData.salary.max > 0 && formData.commission.type === "percentage") {
       const originalAmount = calculateCommissionAmount(
         formData.salary.max,
         formData.commission.originalPercentage
@@ -190,6 +242,7 @@ export default function AdminJobEditPage() {
     formData.salary.max,
     formData.commission.originalPercentage,
     formData.commission.recruiterPercentage,
+    formData.commission.type,
   ]);
 
   // Handle regular input changes
@@ -249,7 +302,7 @@ export default function AdminJobEditPage() {
     }));
   };
 
-  // FIXED: Handle reduction percentage change (admin control)
+  // Handle reduction percentage change (admin control)
   const handleReductionChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const reductionPercentage = Math.min(
       Math.max(
@@ -280,7 +333,7 @@ export default function AdminJobEditPage() {
     }));
   };
 
-  // FIXED: Handle direct recruiter percentage change (alternative admin control)
+  // Handle direct recruiter percentage change (alternative admin control)
   const handleRecruiterPercentageChange = (
     e: React.ChangeEvent<HTMLInputElement>
   ) => {
@@ -297,7 +350,6 @@ export default function AdminJobEditPage() {
     let reductionPercentage = 0;
 
     if (originalPercentage > 0) {
-      // If recruiter gets X% and original is Y%, then reduction = (Y - X) / Y * 100
       reductionPercentage =
         ((originalPercentage - recruiterPercentage) / originalPercentage) * 100;
     }
@@ -318,12 +370,78 @@ export default function AdminJobEditPage() {
     }));
   };
 
+  // Handle commission type change
+  const handleCommissionTypeChange = (type: string) => {
+    setFormData((prev: any) => ({
+      ...prev,
+      commission: {
+        ...prev.commission,
+        type,
+        // Reset opposite type fields
+        ...(type === "fixed"
+          ? {
+              originalPercentage: 0,
+              recruiterPercentage: 0,
+              platformFeePercentage: 0,
+            }
+          : {
+              fixedAmount: 0,
+            }),
+      },
+      // Update legacy fields
+      ...(type === "fixed"
+        ? {
+            commissionPercentage: 0,
+          }
+        : {}),
+    }));
+  };
+
+  // Handle fixed commission change
+  const handleFixedCommissionChange = (
+    e: React.ChangeEvent<HTMLInputElement>
+  ) => {
+    const fixedAmount = parseFloat(e.target.value) || 0;
+    setFormData((prev: any) => ({
+      ...prev,
+      commission: {
+        ...prev.commission,
+        fixedAmount,
+        recruiterAmount: fixedAmount, // For fixed, recruiter gets the full amount
+        originalAmount: fixedAmount,
+      },
+      commissionAmount: fixedAmount, // Legacy field
+    }));
+  };
+
   // Handle form submission
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
 
     try {
-      await updateJob({ id, job: formData }).unwrap();
+      // Prepare the job data for submission
+      const jobData = {
+        ...formData,
+        // Ensure commission structure is properly formatted
+        commission: {
+          ...formData.commission,
+          // Ensure numeric values are properly formatted
+          originalPercentage:
+            Number(formData.commission.originalPercentage) || 0,
+          recruiterPercentage:
+            Number(formData.commission.recruiterPercentage) || 0,
+          platformFeePercentage:
+            Number(formData.commission.platformFeePercentage) || 0,
+          reductionPercentage:
+            Number(formData.commission.reductionPercentage) ||
+            COMMISSION_CONFIG.DEFAULT_REDUCTION_PERCENTAGE,
+          originalAmount: Number(formData.commission.originalAmount) || 0,
+          recruiterAmount: Number(formData.commission.recruiterAmount) || 0,
+          fixedAmount: Number(formData.commission.fixedAmount) || 0,
+        },
+      };
+
+      await updateJob({ id, job: jobData }).unwrap();
       router.push(`/dashboard/admin/jobs/${id}`);
     } catch (error) {
       console.error("Failed to update job:", error);
@@ -643,164 +761,306 @@ export default function AdminJobEditPage() {
                       </h3>
                       <div className="mt-2 text-sm text-yellow-700">
                         <p>
-                          You have full control over commission settings. The
-                          company sets the original commission, and you control
-                          how much recruiters actually see.
+                          You have full control over commission settings. Choose
+                          between fixed amount or percentage-based commission
+                          structures.
                         </p>
                       </div>
                     </div>
                   </div>
                 </div>
 
-                <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-                  {/* Original Commission (Company Set) */}
-                  <div>
-                    <label
-                      htmlFor="originalCommission"
-                      className="block text-sm font-medium text-gray-700"
-                    >
-                      Original Commission % (Company Set)
+                {/* Commission Type Selection */}
+                <div className="mb-6">
+                  <label className="block text-sm font-medium text-gray-700 mb-3">
+                    Commission Type
+                  </label>
+                  <div className="flex space-x-4">
+                    <label className="flex items-center">
+                      <input
+                        type="radio"
+                        name="commissionType"
+                        value="percentage"
+                        checked={formData.commission?.type === "percentage"}
+                        onChange={(e) =>
+                          handleCommissionTypeChange("percentage")
+                        }
+                        className="mr-2 text-indigo-600 focus:ring-indigo-500"
+                      />
+                      <span className="text-sm text-gray-700">
+                        Percentage-based
+                      </span>
                     </label>
-                    <input
-                      type="number"
-                      id="originalCommission"
-                      value={formData.commission.originalPercentage || ""}
-                      onChange={handleCommissionChange}
-                      min="0"
-                      max={COMMISSION_CONFIG.MAX_COMMISSION_PERCENTAGE}
-                      step="0.1"
-                      className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
-                    />
-                    <p className="mt-1 text-sm text-gray-500">
-                      The commission percentage set by the company
-                    </p>
-                  </div>
-
-                  {/* Admin Reduction Control */}
-                  <div>
-                    <label
-                      htmlFor="reductionPercentage"
-                      className="block text-sm font-medium text-gray-700"
-                    >
-                      Platform Fee Reduction % (Admin Control)
+                    <label className="flex items-center">
+                      <input
+                        type="radio"
+                        name="commissionType"
+                        value="fixed"
+                        checked={formData.commission?.type === "fixed"}
+                        onChange={(e) => handleCommissionTypeChange("fixed")}
+                        className="mr-2 text-indigo-600 focus:ring-indigo-500"
+                      />
+                      <span className="text-sm text-gray-700">
+                        Fixed amount
+                      </span>
                     </label>
-                    <input
-                      type="number"
-                      id="reductionPercentage"
-                      value={formData.commission.reductionPercentage || ""}
-                      onChange={handleReductionChange}
-                      min="0"
-                      max="100"
-                      step="0.1"
-                      className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-orange-500 focus:ring-orange-500 bg-orange-50"
-                    />
-                    <p className="mt-1 text-sm text-orange-600">
-                      Percentage to reduce from original commission (default:{" "}
-                      {COMMISSION_CONFIG.DEFAULT_REDUCTION_PERCENTAGE}%)
-                    </p>
-                  </div>
-
-                  {/* Alternative: Direct Recruiter Commission Control */}
-                  <div>
-                    <label
-                      htmlFor="recruiterPercentage"
-                      className="block text-sm font-medium text-gray-700"
-                    >
-                      Recruiter Commission % (What Recruiters See)
-                    </label>
-                    <input
-                      type="number"
-                      id="recruiterPercentage"
-                      value={
-                        formData.commission.recruiterPercentage?.toFixed(2) ||
-                        ""
-                      }
-                      onChange={handleRecruiterPercentageChange}
-                      min={COMMISSION_CONFIG.MIN_COMMISSION_PERCENTAGE}
-                      max={
-                        formData.commission.originalPercentage ||
-                        COMMISSION_CONFIG.MAX_COMMISSION_PERCENTAGE
-                      }
-                      step="0.01"
-                      className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-green-500 focus:ring-green-500 bg-green-50"
-                    />
-                    <p className="mt-1 text-sm text-green-600">
-                      Direct control: Set exactly what recruiters will see
-                    </p>
-                  </div>
-
-                  {/* Platform Fee (Calculated) */}
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700">
-                      Platform Fee % (Calculated)
-                    </label>
-                    <div className="mt-1 block w-full px-3 py-2 bg-gray-100 border border-gray-300 rounded-md text-gray-700">
-                      {formData.commission.platformFeePercentage?.toFixed(2) ||
-                        "0.00"}
-                      %
-                    </div>
-                    <p className="mt-1 text-sm text-gray-500">
-                      Platform fee = Original Commission - Recruiter Commission
-                    </p>
                   </div>
                 </div>
 
-                {/* Commission Summary */}
-                <div className="mt-6 bg-gray-50 rounded-lg p-4">
-                  <h4 className="text-md font-medium text-gray-900 mb-3">
-                    Commission Breakdown Summary
-                  </h4>
-                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
-                    <div className="bg-blue-100 p-3 rounded">
-                      <div className="font-medium text-blue-800">
-                        Company Pays
+                {/* Conditional Rendering Based on Commission Type */}
+                {formData.commission?.type === "percentage" ? (
+                  /* Percentage-based Commission Fields */
+                  <>
+                    <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+                      {/* Original Commission (Company Set) */}
+                      <div>
+                        <label
+                          htmlFor="originalCommission"
+                          className="block text-sm font-medium text-gray-700"
+                        >
+                          Original Commission % (Company Set)
+                        </label>
+                        <input
+                          type="number"
+                          id="originalCommission"
+                          value={formData.commission.originalPercentage || ""}
+                          onChange={handleCommissionChange}
+                          min="0"
+                          max={COMMISSION_CONFIG.MAX_COMMISSION_PERCENTAGE}
+                          step="0.1"
+                          className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
+                        />
+                        <p className="mt-1 text-sm text-gray-500">
+                          The commission percentage set by the company
+                        </p>
                       </div>
-                      <div className="text-lg font-bold text-blue-900">
-                        {formData.commission.originalPercentage?.toFixed(2) ||
-                          "0.00"}
-                        %
+
+                      {/* Admin Reduction Control */}
+                      <div>
+                        <label
+                          htmlFor="reductionPercentage"
+                          className="block text-sm font-medium text-gray-700"
+                        >
+                          Platform Fee Reduction % (Admin Control)
+                        </label>
+                        <input
+                          type="number"
+                          id="reductionPercentage"
+                          value={formData.commission.reductionPercentage || ""}
+                          onChange={handleReductionChange}
+                          min="0"
+                          max="100"
+                          step="0.1"
+                          className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-orange-500 focus:ring-orange-500 bg-orange-50"
+                        />
+                        <p className="mt-1 text-sm text-orange-600">
+                          Percentage to reduce from original commission
+                          (default:{" "}
+                          {COMMISSION_CONFIG.DEFAULT_REDUCTION_PERCENTAGE}%)
+                        </p>
                       </div>
-                      <div className="text-blue-700">
-                        {formData.salary.currency}{" "}
-                        {formData.commission.originalAmount?.toLocaleString() ||
-                          "0"}
+
+                      {/* Alternative: Direct Recruiter Commission Control */}
+                      <div>
+                        <label
+                          htmlFor="recruiterPercentage"
+                          className="block text-sm font-medium text-gray-700"
+                        >
+                          Recruiter Commission % (What Recruiters See)
+                        </label>
+                        <input
+                          type="number"
+                          id="recruiterPercentage"
+                          value={
+                            formData.commission.recruiterPercentage?.toFixed(
+                              2
+                            ) || ""
+                          }
+                          onChange={handleRecruiterPercentageChange}
+                          min={COMMISSION_CONFIG.MIN_COMMISSION_PERCENTAGE}
+                          max={
+                            formData.commission.originalPercentage ||
+                            COMMISSION_CONFIG.MAX_COMMISSION_PERCENTAGE
+                          }
+                          step="0.01"
+                          className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-green-500 focus:ring-green-500 bg-green-50"
+                        />
+                        <p className="mt-1 text-sm text-green-600">
+                          Direct control: Set exactly what recruiters will see
+                        </p>
+                      </div>
+
+                      {/* Platform Fee (Calculated) */}
+                      <div>
+                        <label className="block text-sm font-medium text-gray-700">
+                          Platform Fee % (Calculated)
+                        </label>
+                        <div className="mt-1 block w-full px-3 py-2 bg-gray-100 border border-gray-300 rounded-md text-gray-700">
+                          {formData.commission.platformFeePercentage?.toFixed(
+                            2
+                          ) || "0.00"}
+                          %
+                        </div>
+                        <p className="mt-1 text-sm text-gray-500">
+                          Platform fee = Original Commission - Recruiter
+                          Commission
+                        </p>
                       </div>
                     </div>
-                    <div className="bg-green-100 p-3 rounded">
-                      <div className="font-medium text-green-800">
-                        Recruiter Gets
-                      </div>
-                      <div className="text-lg font-bold text-green-900">
-                        {formData.commission.recruiterPercentage?.toFixed(2) ||
-                          "0.00"}
-                        %
-                      </div>
-                      <div className="text-green-700">
-                        {formData.salary.currency}{" "}
-                        {formData.commission.recruiterAmount?.toLocaleString() ||
-                          "0"}
+
+                    {/* Percentage Commission Summary */}
+                    <div className="mt-6 bg-gray-50 rounded-lg p-4">
+                      <h4 className="text-md font-medium text-gray-900 mb-3">
+                        Commission Breakdown Summary
+                      </h4>
+                      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
+                        <div className="bg-blue-100 p-3 rounded">
+                          <div className="font-medium text-blue-800">
+                            Company Pays
+                          </div>
+                          <div className="text-lg font-bold text-blue-900">
+                            {formData.commission.originalPercentage?.toFixed(
+                              2
+                            ) || "0.00"}
+                            %
+                          </div>
+                          <div className="text-blue-700">
+                            {formData.salary.currency}{" "}
+                            {formData.commission.originalAmount?.toLocaleString() ||
+                              "0"}
+                          </div>
+                        </div>
+                        <div className="bg-green-100 p-3 rounded">
+                          <div className="font-medium text-green-800">
+                            Recruiter Gets
+                          </div>
+                          <div className="text-lg font-bold text-green-900">
+                            {formData.commission.recruiterPercentage?.toFixed(
+                              2
+                            ) || "0.00"}
+                            %
+                          </div>
+                          <div className="text-green-700">
+                            {formData.salary.currency}{" "}
+                            {formData.commission.recruiterAmount?.toLocaleString() ||
+                              "0"}
+                          </div>
+                        </div>
+                        <div className="bg-orange-100 p-3 rounded">
+                          <div className="font-medium text-orange-800">
+                            Platform Fee
+                          </div>
+                          <div className="text-lg font-bold text-orange-900">
+                            {formData.commission.platformFeePercentage?.toFixed(
+                              2
+                            ) || "0.00"}
+                            %
+                          </div>
+                          <div className="text-orange-700">
+                            {formData.salary.currency}{" "}
+                            {(
+                              (formData.commission.originalAmount || 0) -
+                              (formData.commission.recruiterAmount || 0)
+                            ).toLocaleString()}
+                          </div>
+                        </div>
                       </div>
                     </div>
-                    <div className="bg-orange-100 p-3 rounded">
-                      <div className="font-medium text-orange-800">
-                        Platform Fee
+                  </>
+                ) : (
+                  /* Fixed Amount Commission Fields */
+                  <>
+                    <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+                      {/* Fixed Commission Amount */}
+                      <div>
+                        <label
+                          htmlFor="fixedCommission"
+                          className="block text-sm font-medium text-gray-700"
+                        >
+                          Fixed Commission Amount
+                        </label>
+                        <input
+                          type="number"
+                          id="fixedCommission"
+                          value={
+                            formData.commission?.fixedAmount ||
+                            formData.commissionAmount ||
+                            ""
+                          }
+                          onChange={(e) => {
+                            const fixedAmount = parseFloat(e.target.value) || 0;
+                            setFormData((prev: any) => ({
+                              ...prev,
+                              commission: {
+                                ...prev.commission,
+                                type: "fixed",
+                                fixedAmount,
+                                recruiterAmount: fixedAmount, // For fixed, recruiter gets the full amount
+                              },
+                              commissionAmount: fixedAmount, // Legacy field
+                            }));
+                          }}
+                          min="0"
+                          step="0.01"
+                          className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
+                        />
+                        <p className="mt-1 text-sm text-gray-500">
+                          Fixed commission amount in {formData.salary.currency}
+                        </p>
                       </div>
-                      <div className="text-lg font-bold text-orange-900">
-                        {formData.commission.platformFeePercentage?.toFixed(
-                          2
-                        ) || "0.00"}
-                        %
-                      </div>
-                      <div className="text-orange-700">
-                        {formData.salary.currency}{" "}
-                        {(
-                          (formData.commission.originalAmount || 0) -
-                          (formData.commission.recruiterAmount || 0)
-                        ).toLocaleString()}
+
+                      {/* Currency Display */}
+                      <div>
+                        <label className="block text-sm font-medium text-gray-700">
+                          Currency
+                        </label>
+                        <div className="mt-1 block w-full px-3 py-2 bg-gray-100 border border-gray-300 rounded-md text-gray-700">
+                          {formData.salary.currency}
+                        </div>
+                        <p className="mt-1 text-sm text-gray-500">
+                          Commission currency matches salary currency
+                        </p>
                       </div>
                     </div>
-                  </div>
-                </div>
+
+                    {/* Fixed Commission Summary */}
+                    <div className="mt-6 bg-gray-50 rounded-lg p-4">
+                      <h4 className="text-md font-medium text-gray-900 mb-3">
+                        Fixed Commission Summary
+                      </h4>
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+                        <div className="bg-blue-100 p-3 rounded">
+                          <div className="font-medium text-blue-800">
+                            Commission Amount
+                          </div>
+                          <div className="text-lg font-bold text-blue-900">
+                            {formData.salary.currency}{" "}
+                            {(
+                              formData.commission?.fixedAmount ||
+                              formData.commissionAmount ||
+                              0
+                            ).toLocaleString()}
+                          </div>
+                          <div className="text-blue-700">Fixed Amount</div>
+                        </div>
+                        <div className="bg-green-100 p-3 rounded">
+                          <div className="font-medium text-green-800">
+                            Recruiter Gets
+                          </div>
+                          <div className="text-lg font-bold text-green-900">
+                            {formData.salary.currency}{" "}
+                            {(
+                              formData.commission?.fixedAmount ||
+                              formData.commissionAmount ||
+                              0
+                            ).toLocaleString()}
+                          </div>
+                          <div className="text-green-700">Full Amount</div>
+                        </div>
+                      </div>
+                    </div>
+                  </>
+                )}
               </div>
 
               {/* Description & Guidelines */}

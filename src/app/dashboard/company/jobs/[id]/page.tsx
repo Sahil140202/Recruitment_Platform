@@ -15,8 +15,8 @@ import { JobStatus } from "@/app/constants/jobStatus";
 
 export default function ViewJobPage() {
   const router = useRouter();
-          const params = useParams();
-          const id = params?.id as string;
+  const params = useParams();
+  const id = params?.id as string;
   const { data: job, isLoading, refetch } = useGetJobByIdQuery(id);
   const [updateJobStatus, { isLoading: isUpdating }] =
     useUpdateJobStatusMutation();
@@ -188,7 +188,7 @@ export default function ViewJobPage() {
                       )}
                     </div>
                     <button
-                      onClick={ () =>
+                      onClick={() =>
                         router.push(`/dashboard/company/jobs/${params.id}/edit`)
                       }
                       className="inline-flex items-center px-3 py-2 border border-gray-300 shadow-sm text-sm leading-4 font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
@@ -197,7 +197,7 @@ export default function ViewJobPage() {
                       Edit Job
                     </button>
                     <button
-                      onClick={ () =>
+                      onClick={() =>
                         router.push(
                           `/dashboard/company/jobs/${params.id}/questions`
                         )
@@ -208,7 +208,7 @@ export default function ViewJobPage() {
                       Screening Questions
                     </button>
                     <button
-                      onClick={ () => router.push(`${params.id}/resumes`)}
+                      onClick={() => router.push(`${params.id}/resumes`)}
                       className="px-4 py-2 bg-green-600 text-white rounded-md hover:bg-green-700"
                     >
                       View Resumes
@@ -236,7 +236,6 @@ export default function ViewJobPage() {
                         </dd>
                       </div>
                     </div>
-
                     {/* Row 2: Job Type & Positions */}
                     <div className="bg-white px-4 py-5 sm:grid sm:grid-cols-12 sm:gap-4 sm:px-6">
                       <div className="sm:col-span-6 sm:grid sm:grid-cols-3 sm:gap-4">
@@ -256,7 +255,6 @@ export default function ViewJobPage() {
                         </dd>
                       </div>
                     </div>
-
                     {/* Row 3: Salary & Experience Level */}
                     <div className="bg-gray-50 px-4 py-5 sm:grid sm:grid-cols-12 sm:gap-4 sm:px-6">
                       <div className="sm:col-span-6 sm:grid sm:grid-cols-3 sm:gap-4">
@@ -264,8 +262,9 @@ export default function ViewJobPage() {
                           Salary
                         </dt>
                         <dd className="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">
-                          {job.salary.currency} {job.salary.min.toLocaleString()}{" "}
-                          - {job.salary.max.toLocaleString()}
+                          {job.salary.currency}{" "}
+                          {job.salary.min.toLocaleString()} -{" "}
+                          {job.salary.max.toLocaleString()}
                         </dd>
                       </div>
                       <div className="sm:col-span-6 sm:grid sm:grid-cols-3 sm:gap-4 mt-6 sm:mt-0">
@@ -278,7 +277,8 @@ export default function ViewJobPage() {
                         </dd>
                       </div>
                     </div>
-
+                    {/* // In your ViewJobPage component, replace the Commission row
+                    with this updated version: */}
                     {/* Row 4: Commission & Payment Terms */}
                     <div className="bg-white px-4 py-5 sm:grid sm:grid-cols-12 sm:gap-4 sm:px-6">
                       <div className="sm:col-span-6 sm:grid sm:grid-cols-3 sm:gap-4">
@@ -286,8 +286,29 @@ export default function ViewJobPage() {
                           Commission
                         </dt>
                         <dd className="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">
-                          {job.commissionPercentage}% ({job.salary.currency}{" "}
-                          {job.commissionAmount.toLocaleString()})
+                          {/* Check if commission type exists and is fixed, otherwise fall back to percentage logic */}
+                          {job.commission?.type === "fixed"
+                            ? // Fixed commission display
+                              `${job.salary.currency} ${
+                                job.commission.fixedAmount?.toLocaleString() ||
+                                job.commissionAmount.toLocaleString()
+                              } (Fixed)`
+                            : job.commission?.type === "percentage"
+                            ? // Percentage commission display
+                              `${job.commission.originalPercentage}% (${
+                                job.salary.currency
+                              } ${
+                                job.commission.originalAmount?.toLocaleString() ||
+                                job.commissionAmount.toLocaleString()
+                              })`
+                            : // Legacy fallback - only show if commissionPercentage is greater than 0
+                            job.commissionPercentage > 0
+                            ? `${job.commissionPercentage}% (${
+                                job.salary.currency
+                              } ${job.commissionAmount.toLocaleString()})`
+                            : `${
+                                job.salary.currency
+                              } ${job.commissionAmount.toLocaleString()} (Fixed)`}
                         </dd>
                       </div>
                       <div className="sm:col-span-6 sm:grid sm:grid-cols-3 sm:gap-4 mt-6 sm:mt-0">
@@ -299,8 +320,7 @@ export default function ViewJobPage() {
                         </dd>
                       </div>
                     </div>
-
-                    {/* Full width fields */}
+                    s{/* Full width fields */}
                     <div className="bg-gray-50 px-4 py-5 sm:grid sm:grid-cols-6 sm:gap-4 sm:px-6">
                       <dt className="text-sm font-medium text-gray-500">
                         Replacement Terms
@@ -328,7 +348,6 @@ export default function ViewJobPage() {
                         />
                       </dd>
                     </div>
-                    
                     {job.sourcingGuidelines && (
                       <div className="bg-gray-50 px-4 py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
                         <dt className="text-sm font-medium text-gray-500">

@@ -90,15 +90,58 @@ export default function RecruiterJobs() {
     } ${job.salary.min.toLocaleString()} - ${job.salary.max.toLocaleString()}`;
   };
 
-  // Calculate actual commission value based on salary midpoint
+  // Calculate commission value based on new commission structure
   const calculateCommission = (job: IJob) => {
-  // Use max salary instead of midpoint
-  const commissionValue = job.salary.max * (job.commissionPercentage / 100);
-  
-  return `${job.salary.currency} ${commissionValue.toLocaleString(undefined, {
-    maximumFractionDigits: 0,
-  })}`;
-};
+    if (!job.commission) {
+      // Fallback to legacy commission calculation
+      const commissionValue = job.salary.max * (job.commissionPercentage / 100);
+      return `${job.salary.currency} ${commissionValue.toLocaleString(
+        undefined,
+        {
+          maximumFractionDigits: 0,
+        }
+      )}`;
+    }
+
+    if (job.commission.type === "fixed") {
+      // For fixed commission, show the recruiter amount directly
+      return `${
+        job.salary.currency
+      } ${job.commission.recruiterAmount.toLocaleString(undefined, {
+        maximumFractionDigits: 0,
+      })}`;
+    } else {
+      // For percentage-based commission, calculate based on max salary
+      const commissionValue =
+        job.salary.max * (job.commission.recruiterPercentage / 100);
+      return `${job.salary.currency} ${commissionValue.toLocaleString(
+        undefined,
+        {
+          maximumFractionDigits: 0,
+        }
+      )}`;
+    }
+  };
+
+  // Get commission type badge
+  const getCommissionTypeBadge = (job: IJob) => {
+    if (!job.commission) {
+      return "Legacy";
+    }
+    return job.commission.type === "fixed"
+      ? "Fixed"
+      : `${job.commission.recruiterPercentage}%`;
+  };
+
+  // Get commission badge color based on type
+  const getCommissionBadgeColor = (job: IJob) => {
+    if (!job.commission) {
+      return "bg-gray-100 text-gray-800";
+    }
+    return job.commission.type === "fixed"
+      ? "bg-blue-100 text-blue-800"
+      : "bg-purple-100 text-purple-800";
+  };
 
   return (
     <ProtectedLayout allowedRoles={["RECRUITER"]}>
@@ -268,8 +311,19 @@ export default function RecruiterJobs() {
                                 {job.experienceLevel.min}-
                                 {job.experienceLevel.max} Years
                               </span>
-                              <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-purple-100 text-purple-800">
+                              <span
+                                className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${getCommissionBadgeColor(
+                                  job
+                                )}`}
+                              >
                                 Commission: {calculateCommission(job)}
+                              </span>
+                              <span
+                                className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${getCommissionBadgeColor(
+                                  job
+                                )}`}
+                              >
+                                {getCommissionTypeBadge(job)}
                               </span>
                             </div>
                           </div>

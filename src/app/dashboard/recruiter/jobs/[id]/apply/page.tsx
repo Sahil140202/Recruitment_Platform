@@ -1,22 +1,53 @@
 "use client";
 
-import { useState, useRef, FormEvent, useEffect } from "react";
+import { useState, useRef, FormEvent, useEffect, useCallback } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { useGetJobByIdQuery } from "../../../../../store/services/jobsApi";
-import { useUploadResumeMutation } from "../../../../../store/services/resumesApi";
+import {
+  useUploadResumeMutation,
+  useValidateCandidateMutation,
+} from "../../../../../store/services/resumesApi";
 import ProtectedLayout from "@/app/components/layout/ProtectedLayout";
 import DashboardLayout from "@/app/components/layout/DashboardLayout";
-import { Loader2, ArrowLeft, FileUp, Check, AlertCircle } from "lucide-react";
+import {
+  Loader2,
+  ArrowLeft,
+  FileUp,
+  Check,
+  AlertCircle,
+  AlertTriangle,
+  Info,
+} from "lucide-react";
 import { toast } from "react-hot-toast";
+
+// Validation types
+interface ValidationError {
+  field: string;
+  message: string;
+  details?: any;
+}
+
+interface ValidationWarning {
+  field: string;
+  message: string;
+  count?: number;
+}
+
+interface ValidationResult {
+  isValid: boolean;
+  errors: ValidationError[];
+  warnings: ValidationWarning[];
+}
 
 export default function ApplyForJobPage() {
   const router = useRouter();
-      const params = useParams();
-      const id = params?.id as string;
-      
-      // const { user } = useSelector((state: RootState) => state.auth);
+  const params = useParams();
+  const id = params?.id as string;
+
   const { data: job, isLoading } = useGetJobByIdQuery(id);
   const [uploadResume, { isLoading: isUploading }] = useUploadResumeMutation();
+  const [validateCandidate, { isLoading: isValidating }] =
+    useValidateCandidateMutation();
 
   // Form states
   const [candidateName, setCandidateName] = useState("");
@@ -38,10 +69,99 @@ export default function ApplyForJobPage() {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [submitSuccess, setSubmitSuccess] = useState(false);
 
+  // Validation states
+  const [validationResult, setValidationResult] =
+    useState<ValidationResult | null>(null);
+  const [validationTimeout, setValidationTimeout] =
+    useState<NodeJS.Timeout | null>(null);
+  const [hasValidated, setHasValidated] = useState(false);
+  const [showValidationDetails, setShowValidationDetails] = useState(false);
+
   // State for storing answers to screening questions
   const [screeningAnswers, setScreeningAnswers] = useState<{
     [key: string]: string;
   }>({});
+
+  // Debounced validation function
+  const validateCandidateData = useCallback(
+    async (emailValue: string, phoneValue: string) => {
+      if (!emailValue.trim() || !phoneValue.trim() || !id) {
+        setValidationResult(null);
+        setHasValidated(false);
+        return;
+      }
+
+      // Basic email validation
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      if (!emailRegex.test(emailValue)) {
+        return; // Don't validate if email format is invalid
+      }
+
+      try {
+        const result = await validateCandidate({
+          email: emailValue,
+          phone: phoneValue,
+          jobId: id,
+        }).unwrap();
+
+        setValidationResult(result);
+        setHasValidated(true);
+
+        // Show validation details if there are errors or warnings
+        if (result.errors.length > 0 || result.warnings.length > 0) {
+          setShowValidationDetails(true);
+        }
+      } catch (error) {
+        console.error("Validation error:", error);
+        setValidationResult(null);
+        setHasValidated(false);
+      }
+    },
+    [validateCandidate, id]
+  );
+
+  // Handle email change with validation
+  const handleEmailChange = (value: string) => {
+    setEmail(value);
+
+    // Clear existing timeout
+    if (validationTimeout) {
+      clearTimeout(validationTimeout);
+    }
+
+    // Set new timeout for validation
+    const newTimeout = setTimeout(() => {
+      validateCandidateData(value, phone);
+    }, 500); // 500ms debounce
+
+    setValidationTimeout(newTimeout);
+  };
+
+  // Handle phone change with validation
+  const handlePhoneChange = (value: string) => {
+    setPhone(value);
+
+    // Clear existing timeout
+    if (validationTimeout) {
+      clearTimeout(validationTimeout);
+    }
+
+    // Set new timeout for validation
+    const newTimeout = setTimeout(() => {
+      validateCandidateData(email, value);
+    }, 500); // 500ms debounce
+
+    setValidationTimeout(newTimeout);
+  };
+
+  // Cleanup timeout on unmount
+  useEffect(() => {
+    return () => {
+      if (validationTimeout) {
+        clearTimeout(validationTimeout);
+      }
+    };
+  }, [validationTimeout]);
 
   // Handle file selection
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -58,11 +178,24 @@ export default function ApplyForJobPage() {
     }));
   };
 
+  // Check if form can be submitted
+  const canSubmit = () => {
+    if (!hasValidated || !validationResult) return false;
+    if (validationResult.errors.length > 0) return false;
+    return true;
+  };
+
   // Handle form submission
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
+
     if (!selectedFile) {
       toast.error("Please select a resume file to upload");
+      return;
+    }
+
+    if (!canSubmit()) {
+      toast.error("Please resolve validation issues before submitting");
       return;
     }
 
@@ -121,6 +254,8 @@ export default function ApplyForJobPage() {
       setRemarks("");
       setSelectedFile(null);
       setScreeningAnswers({});
+      setValidationResult(null);
+      setHasValidated(false);
       if (fileInputRef.current) {
         fileInputRef.current.value = "";
       }
@@ -128,13 +263,72 @@ export default function ApplyForJobPage() {
       // After 3 seconds, hide the success message
       setTimeout(() => {
         setSubmitSuccess(false);
-        // Redirect back to the job listings
         router.push("/dashboard/recruiter/jobs");
       }, 3000);
     } catch (error) {
       console.error("Resume upload error:", error);
       toast.error("Failed to upload resume. Please try again.");
     }
+  };
+
+  // Render validation status
+  const renderValidationStatus = () => {
+    if (isValidating) {
+      return (
+        <div className="mt-2 flex items-center text-sm text-blue-600">
+          <Loader2 className="h-4 w-4 animate-spin mr-2" />
+          Validating candidate...
+        </div>
+      );
+    }
+
+    if (!hasValidated || !validationResult) {
+      return null;
+    }
+
+    const { isValid, errors, warnings } = validationResult;
+
+    return (
+      <div className="mt-2 space-y-2">
+        {errors.length > 0 && (
+          <div className="flex items-start space-x-2">
+            <AlertCircle className="h-4 w-4 text-red-500 mt-0.5 flex-shrink-0" />
+            <div className="text-sm text-red-600">
+              <div className="font-medium">Validation Errors:</div>
+              {errors.map((error, index) => (
+                <div key={index} className="mt-1">
+                  • {error.message}
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {warnings.length > 0 && (
+          <div className="flex items-start space-x-2">
+            <AlertTriangle className="h-4 w-4 text-yellow-500 mt-0.5 flex-shrink-0" />
+            <div className="text-sm text-yellow-600">
+              <div className="font-medium">Warnings:</div>
+              {warnings.map((warning, index) => (
+                <div key={index} className="mt-1">
+                  • {warning.message}
+                  {warning.count && ` (${warning.count} similar entries found)`}
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {isValid && errors.length === 0 && (
+          <div className="flex items-center space-x-2">
+            <Check className="h-4 w-4 text-green-500" />
+            <span className="text-sm text-green-600">
+              Candidate validation passed
+            </span>
+          </div>
+        )}
+      </div>
+    );
   };
 
   return (
@@ -144,7 +338,7 @@ export default function ApplyForJobPage() {
           <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="mb-6">
               <button
-                onClick={ () =>
+                onClick={() =>
                   router.push(`/dashboard/recruiter/jobs/${params.id}`)
                 }
                 className="inline-flex items-center text-sm font-medium text-indigo-600 hover:text-indigo-900"
@@ -190,6 +384,39 @@ export default function ApplyForJobPage() {
                     </div>
                   ) : null}
 
+                  {/* Validation Summary */}
+                  {hasValidated &&
+                    validationResult &&
+                    (validationResult.errors.length > 0 ||
+                      validationResult.warnings.length > 0) && (
+                      <div className="rounded-md bg-yellow-50 p-4 mb-6">
+                        <div className="flex">
+                          <div className="flex-shrink-0">
+                            <Info className="h-5 w-5 text-yellow-400" />
+                          </div>
+                          <div className="ml-3">
+                            <h3 className="text-sm font-medium text-yellow-800">
+                              Candidate Validation Results
+                            </h3>
+                            <div className="mt-2 text-sm text-yellow-700">
+                              {validationResult.errors.length > 0 && (
+                                <p className="mb-2">
+                                  ⚠️ This candidate cannot be submitted due to
+                                  validation errors.
+                                </p>
+                              )}
+                              {validationResult.warnings.length > 0 && (
+                                <p>
+                                  ⚡ Please review the warnings below before
+                                  proceeding.
+                                </p>
+                              )}
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    )}
+
                   <form onSubmit={handleSubmit} className="space-y-4">
                     {/* Candidate Information Section */}
                     <div className="border-b border-gray-200 pb-4 mb-6">
@@ -215,7 +442,7 @@ export default function ApplyForJobPage() {
                         />
                       </div>
 
-                      {/* Email */}
+                      {/* Email with validation */}
                       <div className="mb-4">
                         <label
                           htmlFor="email"
@@ -226,14 +453,22 @@ export default function ApplyForJobPage() {
                         <input
                           type="email"
                           id="email"
-                          className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                          className={`mt-1 block w-full border rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 sm:text-sm ${
+                            hasValidated &&
+                            validationResult?.errors.some(
+                              (e) => e.field === "email"
+                            )
+                              ? "border-red-300 focus:border-red-500"
+                              : "border-gray-300 focus:border-indigo-500"
+                          }`}
                           required
                           value={email}
-                          onChange={(e) => setEmail(e.target.value)}
+                          onChange={(e) => handleEmailChange(e.target.value)}
                         />
+                        {renderValidationStatus()}
                       </div>
 
-                      {/* Phone */}
+                      {/* Phone with validation */}
                       <div className="mb-4">
                         <label
                           htmlFor="phone"
@@ -244,10 +479,17 @@ export default function ApplyForJobPage() {
                         <input
                           type="tel"
                           id="phone"
-                          className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                          className={`mt-1 block w-full border rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 sm:text-sm ${
+                            hasValidated &&
+                            validationResult?.errors.some(
+                              (e) => e.field === "phone"
+                            )
+                              ? "border-red-300 focus:border-red-500"
+                              : "border-gray-300 focus:border-indigo-500"
+                          }`}
                           required
                           value={phone}
-                          onChange={(e) => setPhone(e.target.value)}
+                          onChange={(e) => handlePhoneChange(e.target.value)}
                         />
                       </div>
 
@@ -404,7 +646,8 @@ export default function ApplyForJobPage() {
                             htmlFor="currentCTC"
                             className="block text-sm font-medium text-gray-700"
                           >
-                            Current CTC <span className="text-red-500">*</span>
+                            Current Annual CTC{" "}
+                            <span className="text-red-500">*</span>
                           </label>
                           <input
                             type="text"
@@ -422,7 +665,8 @@ export default function ApplyForJobPage() {
                             htmlFor="expectedCTC"
                             className="block text-sm font-medium text-gray-700"
                           >
-                            Expected CTC <span className="text-red-500">*</span>
+                            Expected Annual CTC{" "}
+                            <span className="text-red-500">*</span>
                           </label>
                           <input
                             type="text"
@@ -521,94 +765,117 @@ export default function ApplyForJobPage() {
                     </div>
 
                     {/* Screening Questions Section */}
-                    {/* Screening Questions Section */}
-{job.screeningQuestions &&
-  job.screeningQuestions.length > 0 && (
-    <div className="mb-6">
-      <h4 className="text-md font-medium text-gray-900 mb-4">
-        Screening Questions
-      </h4>
-      <div className="space-y-6">
-        {(
-          job.screeningQuestions as unknown as {
-            _id: string;
-            question: string;
-            questionType: string;
-            required: boolean;
-          }[]
-        ).map((question, index) => (
-          <div
-            key={String(question._id)}
-            className="space-y-2"
-          >
-            <label className="block text-sm font-medium text-gray-700">
-              {index + 1}. {question.question}
-              {question.required && <span className="text-red-500">*</span>}
-            </label>
-            
-            {/* Render different input types based on questionType */}
-            {question.questionType === 'YES_NO' ? (
-              <div className="mt-2">
-                <div className="flex space-x-4">
-                  <label className="flex items-center">
-                    <input
-                      type="radio"
-                      name={`question_${question._id}`}
-                      value="Yes"
-                      checked={screeningAnswers[question._id] === 'Yes'}
-                      onChange={(e) =>
-                        handleAnswerChange(question._id, e.target.value)
-                      }
-                      className="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300"
-                      required={question.required}
-                    />
-                    <span className="ml-2 text-sm text-gray-700">Yes</span>
-                  </label>
-                  <label className="flex items-center">
-                    <input
-                      type="radio"
-                      name={`question_${question._id}`}
-                      value="No"
-                      checked={screeningAnswers[question._id] === 'No'}
-                      onChange={(e) =>
-                        handleAnswerChange(question._id, e.target.value)
-                      }
-                      className="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300"
-                      required={question.required}
-                    />
-                    <span className="ml-2 text-sm text-gray-700">No</span>
-                  </label>
-                </div>
-              </div>
-            ) : question.questionType === 'NUMERIC' ? (
-              <input
-                type="number"
-                className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
-                value={screeningAnswers[question._id] || ""}
-                onChange={(e) =>
-                  handleAnswerChange(question._id, e.target.value)
-                }
-                required={question.required}
-                placeholder="Enter a number"
-              />
-            ) : (
-              // Default to TEXT type
-              <textarea
-                rows={3}
-                className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
-                value={screeningAnswers[question._id] || ""}
-                onChange={(e) =>
-                  handleAnswerChange(question._id, e.target.value)
-                }
-                required={question.required}
-                placeholder="Enter your answer"
-              />
-            )}
-          </div>
-        ))}
-      </div>
-    </div>
-  )}
+                    {job.screeningQuestions &&
+                      job.screeningQuestions.length > 0 && (
+                        <div className="mb-6">
+                          <h4 className="text-md font-medium text-gray-900 mb-4">
+                            Screening Questions
+                          </h4>
+                          <div className="space-y-6">
+                            {(
+                              job.screeningQuestions as unknown as {
+                                _id: string;
+                                question: string;
+                                questionType: string;
+                                required: boolean;
+                              }[]
+                            ).map((question, index) => (
+                              <div
+                                key={String(question._id)}
+                                className="space-y-2"
+                              >
+                                <label className="block text-sm font-medium text-gray-700">
+                                  {index + 1}. {question.question}
+                                  {question.required && (
+                                    <span className="text-red-500">*</span>
+                                  )}
+                                </label>
+
+                                {/* Render different input types based on questionType */}
+                                {question.questionType === "YES_NO" ? (
+                                  <div className="mt-2">
+                                    <div className="flex space-x-4">
+                                      <label className="flex items-center">
+                                        <input
+                                          type="radio"
+                                          name={`question_${question._id}`}
+                                          value="Yes"
+                                          checked={
+                                            screeningAnswers[question._id] ===
+                                            "Yes"
+                                          }
+                                          onChange={(e) =>
+                                            handleAnswerChange(
+                                              question._id,
+                                              e.target.value
+                                            )
+                                          }
+                                          className="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300"
+                                          required={question.required}
+                                        />
+                                        <span className="ml-2 text-sm text-gray-700">
+                                          Yes
+                                        </span>
+                                      </label>
+                                      <label className="flex items-center">
+                                        <input
+                                          type="radio"
+                                          name={`question_${question._id}`}
+                                          value="No"
+                                          checked={
+                                            screeningAnswers[question._id] ===
+                                            "No"
+                                          }
+                                          onChange={(e) =>
+                                            handleAnswerChange(
+                                              question._id,
+                                              e.target.value
+                                            )
+                                          }
+                                          className="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300"
+                                          required={question.required}
+                                        />
+                                        <span className="ml-2 text-sm text-gray-700">
+                                          No
+                                        </span>
+                                      </label>
+                                    </div>
+                                  </div>
+                                ) : question.questionType === "NUMERIC" ? (
+                                  <input
+                                    type="number"
+                                    className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                                    value={screeningAnswers[question._id] || ""}
+                                    onChange={(e) =>
+                                      handleAnswerChange(
+                                        question._id,
+                                        e.target.value
+                                      )
+                                    }
+                                    required={question.required}
+                                    placeholder="Enter a number"
+                                  />
+                                ) : (
+                                  // Default to TEXT type
+                                  <textarea
+                                    rows={3}
+                                    className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                                    value={screeningAnswers[question._id] || ""}
+                                    onChange={(e) =>
+                                      handleAnswerChange(
+                                        question._id,
+                                        e.target.value
+                                      )
+                                    }
+                                    required={question.required}
+                                    placeholder="Enter your answer"
+                                  />
+                                )}
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      )}
 
                     {/* Submit Button */}
                     <div className="mt-6">
