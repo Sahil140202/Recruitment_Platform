@@ -15,6 +15,7 @@ interface RegisterRequest {
   companyName?: string;
   companySize?: string;
   designation?: string;
+  recruitmentFirmName?: string;
 }
 
 interface UserResponse {
@@ -27,6 +28,7 @@ interface UserResponse {
     companyName?: string;
     companySize?: string;
     designation?: string;
+    recruitmentFirmName?: string; // Added this field
   };
   token: string;
 }
@@ -46,6 +48,7 @@ interface RegisterWithOTPRequest {
   companyName?: string;
   companySize?: string;
   designation?: string;
+  recruitmentFirmName?: string;
 }
 
 interface VerifyOTPRequest {
@@ -113,6 +116,10 @@ export const authApi = createApi({
   }),
 });
 
-export const { useLoginMutation, useRegisterMutation, useRegisterWithOTPMutation,
+export const { 
+  useLoginMutation, 
+  useRegisterMutation, 
+  useRegisterWithOTPMutation,
   useVerifyOTPMutation,
-  useResendOTPMutation, } = authApi;
+  useResendOTPMutation, 
+} = authApi;

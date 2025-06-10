@@ -37,6 +37,8 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    console.log('Retrieved OTP record userData:', otpRecord.userData);
+
     // Check if maximum attempts reached
     if (otpRecord.attempts >= 5) {
       console.log(`Maximum OTP attempts reached for email: ${email}`);
@@ -83,11 +85,12 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    // Create user with the stored data INCLUDING company-specific fields
+    // Create user with the stored data INCLUDING all role-specific fields
     const userData = otpRecord.userData;
-    console.log(`Creating user with data: ${JSON.stringify(userData)}`);
+    console.log(`Creating user with complete userData: ${JSON.stringify(userData)}`);
     
-    const user = new User({
+    // Build user object with all fields
+    const userCreateData: any = {
       name: userData.name,
       email: userData.email,
       password: userData.password, // Plain password - will be hashed by pre-save middleware
@@ -96,19 +99,44 @@ export async function POST(req: NextRequest) {
       isPrimary: true,
       emailVerified: true, // Mark as verified since OTP was successful
       emailVerifiedAt: new Date(),
-      
-      // Include company-specific fields if role is COMPANY
-      companyName: userData.companyName,
-      companySize: userData.companySize,
-      designation: userData.designation,
-    });
+    };
 
+    // Add company-specific fields if role is COMPANY
+    if (userData.role === UserRole.COMPANY) {
+      userCreateData.companyName = userData.companyName;
+      userCreateData.companySize = userData.companySize;
+      userCreateData.designation = userData.designation;
+      console.log('Adding company fields to user creation:', {
+        companyName: userData.companyName,
+        companySize: userData.companySize,
+        designation: userData.designation
+      });
+    }
+
+    // Add recruiter-specific fields if role is RECRUITER - FIXED
+    if (userData.role === UserRole.RECRUITER && userData.recruitmentFirmName) {
+      userCreateData.recruitmentFirmName = userData.recruitmentFirmName;
+      console.log('Adding recruitment firm field to user creation:', {
+        recruitmentFirmName: userData.recruitmentFirmName
+      });
+    }
+
+    console.log('Final user creation data:', userCreateData);
+
+    // Create the user
+    const user = new User(userCreateData);
     await user.save();
 
-    // Log successful creation with company details
+    // Log successful creation with all details
     console.log(`User registered and verified successfully: ${email}`);
-    if (userData.role === UserRole.COMPANY) {
-      console.log(`Company details saved - Name: ${userData.companyName}, Size: ${userData.companySize}, Designation: ${userData.designation}`);
+    console.log(`User saved with role: ${user.role}`);
+    
+    if (user.role === UserRole.COMPANY) {
+      console.log(`Company details saved - Name: ${user.companyName}, Size: ${user.companySize}, Designation: ${user.designation}`);
+    }
+    
+    if (user.role === UserRole.RECRUITER) {
+      console.log(`Recruiter details - Firm Name: ${user.recruitmentFirmName || 'Individual'}`);
     }
 
     // Mark OTP as verified and clean up
@@ -124,30 +152,40 @@ export async function POST(req: NextRequest) {
       role: user.role,
     });
 
-    // Build response user data - FIXED: Include emailVerified and company fields
-    const responseUserData = {
+    // Build response user data - FIXED: Properly include ALL role-specific fields
+    const responseUserData: any = {
       id: user._id,
       name: user.name,
       email: user.email,
       role: user.role,
       isPrimary: user.isPrimary,
-      emailVerified: user.emailVerified, // This was missing!
-      // Include company details in response for COMPANY role
-      ...(user.role === UserRole.COMPANY && {
-        companyName: user.companyName,
-      companySize: user.companySize,
-      designation: user.designation,
-      }),
+      emailVerified: user.emailVerified,
     };
 
-    // Debug log to verify company data is included
+    // Add company-specific fields for COMPANY role
     if (user.role === UserRole.COMPANY) {
+      responseUserData.companyName = user.companyName;
+      responseUserData.companySize = user.companySize;
+      responseUserData.designation = user.designation;
+      
       console.log('Response includes company data:', {
         companyName: user.companyName,
         companySize: user.companySize,
         designation: user.designation
       });
     }
+
+    // Add recruiter-specific fields for RECRUITER role - FIXED
+    if (user.role === UserRole.RECRUITER) {
+      // Always include recruitmentFirmName field, even if null/undefined
+      responseUserData.recruitmentFirmName = user.recruitmentFirmName || null;
+      
+      console.log('Response includes recruiter data:', {
+        recruitmentFirmName: user.recruitmentFirmName
+      });
+    }
+
+    console.log('Final response user data:', responseUserData);
 
     // Send welcome email (don't wait for it)
     sendWelcomeEmail(user.email, user.name).catch((error) => {

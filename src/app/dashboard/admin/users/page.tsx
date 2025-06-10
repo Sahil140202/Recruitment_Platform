@@ -440,6 +440,12 @@ function AdminUsersContent() {
                         scope="col"
                         className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
                       >
+                        Organisation
+                      </th>
+                      <th
+                        scope="col"
+                        className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                      >
                         Status
                       </th>
                       <th
@@ -493,6 +499,21 @@ function AdminUsersContent() {
                             >
                               {user.isPrimary ? "Primary" : "Team Member"}
                             </span>
+                          </td>
+                          <td className="px-6 py-4 whitespace-nowrap">
+                            {user.recruitmentFirmName ? (
+                              <span className="px-2 py-1 inline-flex text-xs leading-5 font-semibold rounded-full bg-purple-100 text-purple-800">
+                                {user.recruitmentFirmName}
+                              </span>
+                            ) : user.companyName ? (
+                              <span className="px-2 py-1 inline-flex text-xs leading-5 font-semibold rounded-full bg-indigo-100 text-indigo-800">
+                                {user.companyName}
+                              </span>
+                            ) : (
+                              <span className="px-2 py-1 inline-flex text-xs leading-5 font-semibold rounded-full bg-gray-100 text-gray-800">
+                                Individual
+                              </span>
+                            )}
                           </td>
                           <td className="px-6 py-4 whitespace-nowrap">
                             <span
@@ -563,7 +584,7 @@ function AdminUsersContent() {
                     ) : (
                       <tr>
                         <td
-                          colSpan={7}
+                          colSpan={8}
                           className="px-6 py-4 text-center text-sm text-gray-500"
                         >
                           No users found
@@ -583,7 +604,6 @@ function AdminUsersContent() {
     </ProtectedLayout>
   );
 }
-
 
 export default function AdminUsersPage() {
   return (

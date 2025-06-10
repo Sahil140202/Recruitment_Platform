@@ -14,6 +14,8 @@ export interface IOTPVerification extends Document {
     companyName?: string;
     companySize?: string;
     designation?: string;
+
+    recruitmentFirmName?: string; // Added for recruiter role
   };
   expiresAt: Date;
   verified: boolean;
@@ -42,6 +44,8 @@ const OTPVerificationSchema = new Schema<IOTPVerification>({
     companyName: { type: String, required: false },
     companySize: { type: String, required: false },
     designation: { type: String, required: false },
+
+    recruitmentFirmName: { type: String, required: false }, // Added for recruiter role
   },
   expiresAt: {
     type: Date,

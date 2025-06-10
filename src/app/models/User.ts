@@ -27,6 +27,8 @@ export interface IUser extends Document {
   companyName?: string;
   companySize?: string;
   designation?: string;
+
+  recruitmentFirmName?: string;
   
   createdAt: Date;
   updatedAt: Date;
@@ -59,7 +61,9 @@ const UserSchema = new Schema<IUser>(
     // Company-specific fields (optional, only for COMPANY role)
     companyName: { type: String, required: false },
     companySize: { type: String, required: false },
-    designation: { type: String, required: false }
+    designation: { type: String, required: false },
+
+    recruitmentFirmName: { type: String, required: false }
   },
   { timestamps: true }
 );

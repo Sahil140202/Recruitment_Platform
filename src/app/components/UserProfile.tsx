@@ -13,6 +13,8 @@ interface UpdateProfileFormData {
   companyName?: string;
   companySize?: string;
   designation?: string;
+
+  recruitmentFirmName?: string; 
 }
 
 interface ChangePasswordFormData {
@@ -44,7 +46,11 @@ export default function UserProfile() {
       companyName: '',
       companySize: '',
       designation: ''
-    })
+    }),
+    // Initialize recruiter field
+  ...(user?.role === 'RECRUITER' && {
+    recruitmentFirmName: ''
+  })
   });
   
   // Password change states
@@ -83,7 +89,11 @@ export default function UserProfile() {
               companyName: userData.companyName || '',
               companySize: userData.companySize || '',
               designation: userData.designation || ''
-            })
+            }),
+            // Include recruiter field if user is RECRUITER role
+  ...(userData.role === 'RECRUITER' && {
+    recruitmentFirmName: userData.recruitmentFirmName || ''
+  })
           });
         }
       } catch (err) {
@@ -230,6 +240,12 @@ export default function UserProfile() {
                 <p className="text-xs text-indigo-200">{profileData.companySize}</p>
               </div>
             )}
+            {/* Show recruitment firm info in header if available */}
+{user.role === 'RECRUITER' && profileData.recruitmentFirmName && (
+  <div className="mt-3 text-indigo-100">
+    <p className="text-sm">Recruiter at {profileData.recruitmentFirmName}</p>
+  </div>
+)}
           </div>
         </div>
       </div>
@@ -464,6 +480,40 @@ export default function UserProfile() {
                   </div>
                 </>
               )}
+
+              {/* Recruiter Information Section - Only for RECRUITER role */}
+{user.role === 'RECRUITER' && profileData.recruitmentFirmName && (
+  <>
+    <div className="pt-6 border-t border-gray-200">
+      <div className="bg-green-50 p-5 rounded-lg mb-6">
+        <h3 className="text-lg font-medium text-green-800 mb-2">Recruitment Firm Information</h3>
+        <p className="text-green-600 text-sm">Update your recruitment firm details.</p>
+      </div>
+      
+      <div className="space-y-6">
+        <div className="space-y-2">
+          <label className="block text-sm font-medium text-gray-700">
+            Recruitment Firm Name
+          </label>
+          <div className="relative rounded-md shadow-sm">
+            <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+              <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-gray-400" viewBox="0 0 20 20" fill="currentColor">
+                <path fillRule="evenodd" d="M4 4a2 2 0 012-2h8a2 2 0 012 2v12a1 1 0 110 2h-3a1 1 0 01-1-1v-2a1 1 0 00-1-1H9a1 1 0 00-1 1v2a1 1 0 01-1 1H4a1 1 0 110-2V4zm3 1h2v2H7V5zm2 4H7v2h2V9zm2-4h2v2h-2V5zm2 4h-2v2h2V9z" clipRule="evenodd" />
+              </svg>
+            </div>
+            <input
+              type="text"
+              value={profileData.recruitmentFirmName || ''}
+              onChange={(e) => setProfileData({...profileData, recruitmentFirmName: e.target.value})}
+              className="block w-full pl-10 pr-3 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition duration-150"
+              required
+            />
+          </div>
+        </div>
+      </div>
+    </div>
+  </>
+)}
               
               <div className="pt-5">
                 <button

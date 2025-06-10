@@ -14,9 +14,10 @@ const generateOTP = (): string => {
 export async function POST(req: NextRequest) {
   try {
     await connectDb();
-    const { name, email, password, phone, role, companyName, companySize, designation } = await req.json();
+    const { name, email, password, phone, role, companyName, companySize, designation, recruitmentFirmName  } = await req.json();
 
     console.log(`Registration with OTP attempt for email: ${email}`);
+    console.log('Received payload:', { name, email, phone, role, companyName, companySize, designation, recruitmentFirmName });
 
     // Validate input
     if (!name || !email || !password || !phone || !role) {
@@ -71,6 +72,15 @@ export async function POST(req: NextRequest) {
       }
     }
 
+    // Recruiter-specific validation
+    if (role === UserRole.RECRUITER && recruitmentFirmName && !recruitmentFirmName.trim()) {
+      console.log('Empty recruitment firm name provided');
+      return NextResponse.json(
+        { error: 'Recruitment firm name cannot be empty if provided' },
+        { status: 400 }
+      );
+    }
+
     // Check if user already exists
     const existingUser = await User.findOne({ email });
     if (existingUser) {
@@ -106,19 +116,29 @@ export async function POST(req: NextRequest) {
     const otp = generateOTP();
     const hashedOTP = await bcrypt.hash(otp, 10);
 
-    // Prepare user data object
-    const userData = {
+    // Prepare user data object - Fixed to properly handle recruitmentFirmName
+    const userData: any = {
       name,
       email,
       password, // Store plain password, let User model hash it
       phone,
       role,
-      ...(role === UserRole.COMPANY && {
-        companyName,
-        companySize,
-        designation,
-      }),
     };
+
+    // Add company-specific fields
+    if (role === UserRole.COMPANY) {
+      userData.companyName = companyName;
+      userData.companySize = companySize;
+      userData.designation = designation;
+    }
+
+    // Add recruiter-specific fields - Fixed logic
+    if (role === UserRole.RECRUITER && recruitmentFirmName) {
+      userData.recruitmentFirmName = recruitmentFirmName.trim();
+      console.log(`Adding recruitment firm name to userData: ${userData.recruitmentFirmName}`);
+    }
+
+    console.log('Final userData to be stored:', userData);
 
     // Create OTP verification record
     const otpVerification = new OTPVerification({
@@ -131,6 +151,7 @@ export async function POST(req: NextRequest) {
     });
 
     await otpVerification.save();
+    console.log('OTP verification record saved with userData:', otpVerification.userData);
 
     // Send OTP email
     const emailSent = await sendOTPEmail(email, name, otp);

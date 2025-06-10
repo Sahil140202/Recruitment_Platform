@@ -46,6 +46,7 @@ export async function GET(req: NextRequest) {
       companyName: user.companyName,
       designation: user.designation,
       companySize: user.companySize,
+      recruitmentFirmName: user.recruitmentFirmName,
     });
     
   } catch (error) {
@@ -81,7 +82,7 @@ export async function PUT(req: NextRequest) {
       );
     }
     
-    const { name, email, phone, companyName, designation, companySize } = await req.json();
+    const { name, email, phone, companyName, designation, companySize, recruitmentFirmName } = await req.json();
     
     // Validation
     if (!name || !email) {
@@ -114,6 +115,7 @@ export async function PUT(req: NextRequest) {
       companyName: companyName || '',
       designation: designation || '',
       companySize: companySize || '',
+      recruitmentFirmName: recruitmentFirmName || '',
     };
     
     // Update user
@@ -140,6 +142,7 @@ export async function PUT(req: NextRequest) {
       companyName: updatedUser.companyName,
       designation: updatedUser.designation,
       companySize: updatedUser.companySize,
+      recruitmentFirmName: updatedUser.recruitmentFirmName,
     });
     
   } catch (error) {
