@@ -82,6 +82,16 @@ export default function ApplyForJobPage() {
     [key: string]: string;
   }>({});
 
+  // Remove all warnings - only show errors for same job applications
+  const filterValidationResult = (
+    result: ValidationResult
+  ): ValidationResult => {
+    return {
+      ...result,
+      warnings: [], // Remove all warnings completely
+    };
+  };
+
   // Debounced validation function
   const validateCandidateData = useCallback(
     async (emailValue: string, phoneValue: string) => {
@@ -104,11 +114,13 @@ export default function ApplyForJobPage() {
           jobId: id,
         }).unwrap();
 
-        setValidationResult(result);
+        // Remove all warnings - only keep errors for same job applications
+        const filteredResult = filterValidationResult(result);
+        setValidationResult(filteredResult);
         setHasValidated(true);
 
-        // Show validation details if there are errors or warnings
-        if (result.errors.length > 0 || result.warnings.length > 0) {
+        // Show validation details only if there are errors
+        if (filteredResult.errors.length > 0) {
           setShowValidationDetails(true);
         }
       } catch (error) {
@@ -286,7 +298,7 @@ export default function ApplyForJobPage() {
       return null;
     }
 
-    const { isValid, errors, warnings } = validationResult;
+    const { isValid, errors } = validationResult;
 
     return (
       <div className="mt-2 space-y-2">
@@ -298,21 +310,6 @@ export default function ApplyForJobPage() {
               {errors.map((error, index) => (
                 <div key={index} className="mt-1">
                   • {error.message}
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {warnings.length > 0 && (
-          <div className="flex items-start space-x-2">
-            <AlertTriangle className="h-4 w-4 text-yellow-500 mt-0.5 flex-shrink-0" />
-            <div className="text-sm text-yellow-600">
-              <div className="font-medium">Warnings:</div>
-              {warnings.map((warning, index) => (
-                <div key={index} className="mt-1">
-                  • {warning.message}
-                  {warning.count && ` (${warning.count} similar entries found)`}
                 </div>
               ))}
             </div>
@@ -384,33 +381,24 @@ export default function ApplyForJobPage() {
                     </div>
                   ) : null}
 
-                  {/* Validation Summary */}
+                  {/* Validation Summary - Only show if there are errors */}
                   {hasValidated &&
                     validationResult &&
-                    (validationResult.errors.length > 0 ||
-                      validationResult.warnings.length > 0) && (
-                      <div className="rounded-md bg-yellow-50 p-4 mb-6">
+                    validationResult.errors.length > 0 && (
+                      <div className="rounded-md bg-red-50 p-4 mb-6">
                         <div className="flex">
                           <div className="flex-shrink-0">
-                            <Info className="h-5 w-5 text-yellow-400" />
+                            <AlertCircle className="h-5 w-5 text-red-400" />
                           </div>
                           <div className="ml-3">
-                            <h3 className="text-sm font-medium text-yellow-800">
-                              Candidate Validation Results
+                            <h3 className="text-sm font-medium text-red-800">
+                              Candidate Validation Error
                             </h3>
-                            <div className="mt-2 text-sm text-yellow-700">
-                              {validationResult.errors.length > 0 && (
-                                <p className="mb-2">
-                                  ⚠️ This candidate cannot be submitted due to
-                                  validation errors.
-                                </p>
-                              )}
-                              {validationResult.warnings.length > 0 && (
-                                <p>
-                                  ⚡ Please review the warnings below before
-                                  proceeding.
-                                </p>
-                              )}
+                            <div className="mt-2 text-sm text-red-700">
+                              <p>
+                                ⚠️ This candidate cannot be submitted due to
+                                validation errors.
+                              </p>
                             </div>
                           </div>
                         </div>
