@@ -320,7 +320,7 @@ export default function ViewJobPage() {
                         </dd>
                       </div>
                     </div>
-                    s{/* Full width fields */}
+                    {/* Full width fields */}
                     <div className="bg-gray-50 px-4 py-5 sm:grid sm:grid-cols-6 sm:gap-4 sm:px-6">
                       <dt className="text-sm font-medium text-gray-500">
                         Replacement Terms
