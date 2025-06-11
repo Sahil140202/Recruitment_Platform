@@ -25,7 +25,7 @@ export default function EditJobPage() {
   const [isDataLoaded, setIsDataLoaded] = useState(false);
 
   // Form state
-  const [formData, setFormData] = useState<JobType>({
+  const [formData, setFormData] = useState({
     title: "",
     country: "",
     location: "",
@@ -232,7 +232,8 @@ export default function EditJobPage() {
 
       await updateJob({
         id: params.id as string,
-        job: formData,
+        // job: formData,
+        job: formData as unknown as JobType,
       }).unwrap();
 
       toast.success("Job updated successfully");
