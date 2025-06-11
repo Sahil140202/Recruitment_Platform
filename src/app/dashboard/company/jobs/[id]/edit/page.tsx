@@ -50,7 +50,11 @@ export default function EditJobPage() {
     commission: {
       type: "percentage" as "percentage" | "fixed",
       originalPercentage: 0,
+      recruiterPercentage: 0,
+      platformFeePercentage: 0,
+      reductionPercentage: 0,
       originalAmount: 0,
+      recruiterAmount: 0,
       fixedAmount: 0,
     },
     description: "",
@@ -91,8 +95,12 @@ export default function EditJobPage() {
             (job.commissionPercentage > 0 ? "percentage" : "fixed"),
           originalPercentage:
             job.commission?.originalPercentage || job.commissionPercentage || 0,
+          recruiterPercentage: job.commission?.recruiterPercentage || 0,
+          platformFeePercentage: job.commission?.platformFeePercentage || 0,
+          reductionPercentage: job.commission?.reductionPercentage || 0,
           originalAmount:
             job.commission?.originalAmount || job.commissionAmount || 0,
+          recruiterAmount: job.commission?.recruiterAmount || 0,
           fixedAmount:
             job.commission?.fixedAmount ||
             (job.commissionPercentage === 0 ? job.commissionAmount : 0),
@@ -123,7 +131,7 @@ export default function EditJobPage() {
         ...prev,
         [parent]: {
           ...(typeof (prev as any)[parent] === "object" &&
-          (prev as any)[parent] !== null
+            (prev as any)[parent] !== null
             ? (prev as any)[parent]
             : ({} as Record<string, any>)),
           [child]: value,
@@ -148,7 +156,7 @@ export default function EditJobPage() {
         ...prev,
         [parent]: {
           ...(typeof (prev as any)[parent] === "object" &&
-          (prev as any)[parent] !== null
+            (prev as any)[parent] !== null
             ? (prev as any)[parent]
             : ({} as Record<string, any>)),
           [child]: parseFloat(value) || 0,
@@ -232,8 +240,7 @@ export default function EditJobPage() {
 
       await updateJob({
         id: params.id as string,
-        // job: formData,
-        job: formData as unknown as JobType,
+        job: formData,
       }).unwrap();
 
       toast.success("Job updated successfully");
