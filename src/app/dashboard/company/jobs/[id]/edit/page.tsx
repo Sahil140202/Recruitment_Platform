@@ -25,7 +25,7 @@ export default function EditJobPage() {
   const [isDataLoaded, setIsDataLoaded] = useState(false);
 
   // Form state
-  const [formData, setFormData] = useState({
+  const [formData, setFormData] = useState<JobType>({
     title: "",
     country: "",
     location: "",
