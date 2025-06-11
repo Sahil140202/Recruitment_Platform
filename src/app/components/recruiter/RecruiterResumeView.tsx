@@ -1,7 +1,15 @@
 // components/recruiter/RecruiterResumeView.tsx
 import React, { useState, useEffect } from "react";
 import { useGetResumeByIdQuery } from "@/app/store/services/resumesApi";
-import { Loader2, X, Paperclip, Download, Clock } from "lucide-react";
+import {
+  Loader2,
+  X,
+  Paperclip,
+  Download,
+  Clock,
+  Eye,
+  AlertCircle,
+} from "lucide-react";
 import ResumeStatusBadge from "../company/ResumeStatusBadge";
 import ResumeStatusHistory from "../company/ResumeStatusHistory";
 
@@ -14,6 +22,8 @@ const RecruiterResumeView: React.FC<RecruiterResumeViewProps> = ({
   resumeId,
   onClose,
 }) => {
+  const [previewError, setPreviewError] = useState(false);
+
   const {
     data: resume,
     isLoading,
@@ -42,6 +52,36 @@ const RecruiterResumeView: React.FC<RecruiterResumeViewProps> = ({
       }
     }
     return `Question`;
+  };
+
+  // Function to get the proper file URL
+  const getFileUrl = (filePath: string) => {
+    // If it's already a full URL, return as is
+    if (filePath.startsWith("http://") || filePath.startsWith("https://")) {
+      return filePath;
+    }
+
+    // If it starts with /uploads, it's likely a server path
+    if (filePath.startsWith("/uploads")) {
+      return `${window.location.origin}${filePath}`;
+    }
+
+    // If it's a relative path, construct the full URL
+    if (!filePath.startsWith("/")) {
+      return `${window.location.origin}/uploads/${filePath}`;
+    }
+
+    return `${window.location.origin}${filePath}`;
+  };
+
+  // Function to check if file is PDF
+  const isPdfFile = (filePath: string) => {
+    return filePath.toLowerCase().endsWith(".pdf");
+  };
+
+  // Handle iframe load error
+  const handleIframeError = () => {
+    setPreviewError(true);
   };
 
   if (isLoading) {
@@ -77,6 +117,9 @@ const RecruiterResumeView: React.FC<RecruiterResumeViewProps> = ({
       </div>
     );
   }
+
+  const fileUrl = getFileUrl(resume.resumeFile);
+  const isImageFile = /\.(jpg|jpeg|png|gif|bmp|webp)$/i.test(resume.resumeFile);
 
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
@@ -197,20 +240,32 @@ const RecruiterResumeView: React.FC<RecruiterResumeViewProps> = ({
             <Paperclip className="mr-2 h-5 w-5 text-gray-500" />
             <h3 className="text-lg font-medium text-gray-900">Resume File</h3>
           </div>
-          <div className="flex items-center">
-            <span className="text-sm text-gray-500 truncate flex-grow">
-              {resume.resumeFile.split("/").pop()}
-            </span>
-            <a
-              href={resume.resumeFile}
-              download
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center px-3 py-1.5 border border-transparent text-xs font-medium rounded shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
-            >
-              <Download className="mr-1 h-4 w-4" />
-              Download
-            </a>
+          <div className="flex items-center justify-between">
+            <div className="flex items-center space-x-4">
+              <span className="text-sm text-gray-500 truncate">
+                {resume.resumeFile.split("/").pop()}
+              </span>
+              <span className="text-xs text-gray-400">File URL: {fileUrl}</span>
+            </div>
+            <div className="flex space-x-2">
+              <a
+                href={fileUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center px-3 py-1.5 border border-gray-300 text-xs font-medium rounded shadow-sm text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+              >
+                <Eye className="mr-1 h-4 w-4" />
+                Open in New Tab
+              </a>
+              <a
+                href={fileUrl}
+                download
+                className="inline-flex items-center px-3 py-1.5 border border-transparent text-xs font-medium rounded shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+              >
+                <Download className="mr-1 h-4 w-4" />
+                Download
+              </a>
+            </div>
           </div>
         </div>
 
@@ -240,11 +295,52 @@ const RecruiterResumeView: React.FC<RecruiterResumeViewProps> = ({
           <h3 className="text-lg font-medium text-gray-900 mb-2">
             Resume Preview
           </h3>
-          <iframe
-            src={resume.resumeFile}
-            className="w-full h-96 border border-gray-300 rounded-lg"
-            title={`Resume for ${resume.candidateName}`}
-          ></iframe>
+
+          {previewError ? (
+            <div className="w-full h-96 border border-gray-300 rounded-lg bg-gray-50 flex flex-col items-center justify-center">
+              <AlertCircle className="h-12 w-12 text-gray-400 mb-4" />
+              <p className="text-gray-600 mb-2">Preview not available</p>
+              <p className="text-sm text-gray-500 mb-4">
+                The file cannot be displayed in preview mode.
+              </p>
+              <a
+                href={fileUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+              >
+                <Eye className="mr-2 h-4 w-4" />
+                Open in New Tab
+              </a>
+            </div>
+          ) : isImageFile ? (
+            <div className="w-full h-96 border border-gray-300 rounded-lg overflow-hidden">
+              <img
+                src={fileUrl}
+                alt={`Resume for ${resume.candidateName}`}
+                className="w-full h-full object-contain"
+                onError={handleIframeError}
+              />
+            </div>
+          ) : (
+            <iframe
+              src={
+                isPdfFile(resume.resumeFile) ? `${fileUrl}#view=FitH` : fileUrl
+              }
+              className="w-full h-96 border border-gray-300 rounded-lg"
+              title={`Resume for ${resume.candidateName}`}
+              onError={handleIframeError}
+              onLoad={(e) => {
+                // Check if iframe loaded successfully
+                try {
+                  const iframe = e.target as HTMLIFrameElement;
+                  iframe.contentDocument; // This will throw if blocked by CORS
+                } catch (error) {
+                  console.warn("Preview blocked, likely due to CORS policy");
+                }
+              }}
+            />
+          )}
         </div>
       </div>
     </div>

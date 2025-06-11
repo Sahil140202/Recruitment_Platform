@@ -5,6 +5,14 @@ import { useState, useEffect } from "react";
 import { useSelector } from "react-redux";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import {
+  EyeIcon,
+  PencilIcon,
+  QuestionMarkCircleIcon,
+  DocumentTextIcon,
+  ArrowPathIcon,
+  PlusIcon,
+} from "@heroicons/react/24/outline";
 import ProtectedLayout from "@/app/components/layout/ProtectedLayout";
 import DashboardLayout from "@/app/components/layout/DashboardLayout";
 import { RootState } from "../../../store/index";
@@ -143,6 +151,7 @@ export default function InternalJobsPage() {
                   onClick={() => router.push("/dashboard/internal/jobs/create")}
                   className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
                 >
+                  <PlusIcon className="h-4 w-4 mr-2" />
                   Create New Job
                 </button>
               )}
@@ -246,8 +255,9 @@ export default function InternalJobsPage() {
                 </div>
                 <button
                   onClick={() => refetch()}
-                  className="text-sm font-medium text-indigo-600 hover:text-indigo-500"
+                  className="inline-flex items-center text-sm font-medium text-indigo-600 hover:text-indigo-500"
                 >
+                  <ArrowPathIcon className="h-4 w-4 mr-1" />
                   Refresh
                 </button>
               </div>
@@ -372,24 +382,27 @@ export default function InternalJobsPage() {
                             </select>
                           </td>
                           <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
-                            <div className="flex justify-end items-center space-x-2">
+                            <div className="flex justify-end items-center space-x-3">
                               <Link
                                 href={`/dashboard/internal/jobs/${job._id}`}
-                                className="text-indigo-600 hover:text-indigo-900"
+                                className="text-indigo-600 hover:text-indigo-900 p-1 hover:bg-indigo-50 rounded transition-colors"
+                                title="View Job"
                               >
-                                View
+                                <EyeIcon className="h-4 w-4" />
                               </Link>
                               <Link
                                 href={`/dashboard/internal/jobs/${job._id}/edit`}
-                                className="text-indigo-600 hover:text-indigo-900"
+                                className="text-blue-600 hover:text-blue-900 p-1 hover:bg-blue-50 rounded transition-colors"
+                                title="Edit Job"
                               >
-                                Edit
+                                <PencilIcon className="h-4 w-4" />
                               </Link>
                               <Link
                                 href={`/dashboard/internal/jobs/${job._id}/questions`}
-                                className="text-indigo-600 hover:text-indigo-900"
+                                className="text-purple-600 hover:text-purple-900 p-1 hover:bg-purple-50 rounded transition-colors"
+                                title="Job Questions"
                               >
-                                Questions
+                                <QuestionMarkCircleIcon className="h-4 w-4" />
                               </Link>
                               <button
                                 onClick={() =>
@@ -397,9 +410,11 @@ export default function InternalJobsPage() {
                                     `/dashboard/internal/jobs/${job._id}/resumes`
                                   )
                                 }
-                                className="px-2 py-1 bg-green-600 text-white text-xs rounded-md hover:bg-green-700"
+                                className="inline-flex items-center px-2 py-1 bg-green-600 text-white text-xs rounded-md hover:bg-green-700 transition-colors"
+                                title="View Resumes"
                               >
-                                View Resumes
+                                <DocumentTextIcon className="h-3 w-3 mr-1" />
+                                Resumes
                               </button>
                             </div>
                           </td>

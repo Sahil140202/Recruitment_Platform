@@ -278,7 +278,16 @@ export default function AdminJobDetailPage() {
                       Company Description
                     </dt>
                     <dd className="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">
-                      {job.companyDescription || "Not specified"}
+                      {job.companyDescription ? (
+                        <div
+                          className="prose max-w-none"
+                          dangerouslySetInnerHTML={{
+                            __html: job.companyDescription,
+                          }}
+                        />
+                      ) : (
+                        "Not specified"
+                      )}
                     </dd>
                   </div>
                 </dl>

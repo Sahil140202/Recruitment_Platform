@@ -131,7 +131,7 @@ export default function EditJobPage() {
         ...prev,
         [parent]: {
           ...(typeof (prev as any)[parent] === "object" &&
-            (prev as any)[parent] !== null
+          (prev as any)[parent] !== null
             ? (prev as any)[parent]
             : ({} as Record<string, any>)),
           [child]: value,
@@ -156,7 +156,7 @@ export default function EditJobPage() {
         ...prev,
         [parent]: {
           ...(typeof (prev as any)[parent] === "object" &&
-            (prev as any)[parent] !== null
+          (prev as any)[parent] !== null
             ? (prev as any)[parent]
             : ({} as Record<string, any>)),
           [child]: parseFloat(value) || 0,
@@ -341,23 +341,24 @@ export default function EditJobPage() {
                         />
                       </div>
 
-                      <div className="col-span-6 sm:col-span-4">
-                        <label
-                          htmlFor="companyDescription"
-                          className="block text-sm font-medium text-gray-700"
-                        >
-                          Company Description*
-                        </label>
-                        <input
-                          type="text"
-                          name="companyDescription"
-                          id="companyDescription"
-                          value={formData.companyDescription}
-                          onChange={handleInputChange}
-                          required
-                          className="mt-1 focus:ring-indigo-500 focus:border-indigo-500 block w-full shadow-sm sm:text-sm border-gray-300 rounded-md"
-                        />
-                      </div>
+                      {/* Company Description with Rich Text Editor - Only render when data is loaded */}
+                      {isDataLoaded && (
+                        <div className="col-span-6">
+                          <RichTextEditor
+                            key={`company-${formData.companyDescription.substring(
+                              0,
+                              50
+                            )}`} // Force re-render when content changes
+                            value={formData.companyDescription}
+                            onChange={(content) =>
+                              handleEditorChange(content, "companyDescription")
+                            }
+                            label="Company Description"
+                            required={true}
+                            placeholder="Enter detailed information about the company, its culture, values, and what makes it unique..."
+                          />
+                        </div>
+                      )}
 
                       {/* Country */}
                       <div className="col-span-6 sm:col-span-3">

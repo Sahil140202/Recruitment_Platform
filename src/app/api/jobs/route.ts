@@ -141,8 +141,37 @@ export async function GET(req: NextRequest) {
     // Different handling based on user role
     let jobs;
     if (userData.role === UserRole.ADMIN || userData.role === UserRole.INTERNAL) {
-      // Admin and Internal users can see all jobs
-      jobs = await Job.find().sort({ createdAt: -1 });
+      // Admin and Internal users can see all jobs with company information populated
+      jobs = await Job.find()
+        .populate('postedBy', 'name email companyName role parentId')
+        .sort({ createdAt: -1 });
+      
+      // Add poster name and company information for better context
+      jobs = jobs.map(job => {
+        const jobObj = job.toObject();
+        const poster = job.postedBy as any;
+        
+        if (poster) {
+          jobObj.postedByName = poster.name;
+          jobObj.postedByEmail = poster.email;
+          
+          // Handle company name based on user type
+          if (poster.role === 'COMPANY') {
+            // If it's a company user, use their companyName or name
+            jobObj.companyName = poster.companyName || poster.name;
+          } else if (poster.role === 'ADMIN' || poster.role === 'INTERNAL') {
+            // If posted by admin/internal, might not have a company
+            jobObj.companyName = 'Internal';
+          } else {
+            jobObj.companyName = poster.name;
+          }
+        } else {
+          jobObj.postedByName = 'Unknown User';
+          jobObj.companyName = 'Unknown Company';
+        }
+        
+        return jobObj;
+      });
     } else if (userData.role === UserRole.COMPANY) {
       // Get the current user to check isPrimary status
       const currentUser = await User.findById(userData.userId);
@@ -157,24 +186,62 @@ export async function GET(req: NextRequest) {
         }).select('_id');
         
         const memberIds = companyMembers.map(member => member._id);
-        jobs = await Job.find({ postedBy: { $in: memberIds } }).sort({ createdAt: -1 });
+        jobs = await Job.find({ postedBy: { $in: memberIds } })
+          .populate('postedBy', 'name email companyName role')
+          .sort({ createdAt: -1 });
         
-        // Add poster name information for better context
-        const posters = await User.find({ _id: { $in: memberIds } }).select('_id name');
-        const posterMap = new Map(posters.map(user => [user._id.toString(), user.name]));
-        
+        // Add poster name and company information for better context
         jobs = jobs.map(job => {
           const jobObj = job.toObject();
-          jobObj.postedByName = posterMap.get(job.postedBy.toString());
+          const poster = job.postedBy as any;
+          
+          if (poster) {
+            jobObj.postedByName = poster.name;
+            jobObj.companyName = poster.companyName || currentUser.companyName || currentUser.name;
+          } else {
+            jobObj.postedByName = 'Unknown User';
+            jobObj.companyName = currentUser.companyName || currentUser.name;
+          }
+          
           return jobObj;
         });
       } else {
         // Non-primary company users can only see their own jobs
-        jobs = await Job.find({ postedBy: userData.userId }).sort({ createdAt: -1 });
+        jobs = await Job.find({ postedBy: userData.userId })
+          .populate('postedBy', 'name email companyName')
+          .sort({ createdAt: -1 });
+          
+        // Add company information
+        const currentUser = await User.findById(userData.userId);
+        jobs = jobs.map(job => {
+          const jobObj = job.toObject();
+          const poster = job.postedBy as any;
+          
+          jobObj.postedByName = poster?.name || 'Unknown User';
+          jobObj.companyName = poster?.companyName || currentUser?.companyName || currentUser?.name || 'Unknown Company';
+          
+          return jobObj;
+        });
       }
     } else if (userData.role === UserRole.RECRUITER) {
       // Recruiters can see all active jobs with reduced commission
-      jobs = await Job.find({ status: 'ACTIVE' }).sort({ createdAt: -1 });
+      jobs = await Job.find({ status: 'ACTIVE' })
+        .populate('postedBy', 'name companyName')
+        .sort({ createdAt: -1 });
+        
+      // Add company information for recruiters
+      jobs = jobs.map(job => {
+        const jobObj = job.toObject();
+        const poster = job.postedBy as any;
+        
+        if (poster) {
+          jobObj.companyName = poster.companyName || poster.name;
+        } else {
+          jobObj.companyName = 'Unknown Company';
+        }
+        
+        return jobObj;
+      });
     } else {
       // Default case - return an empty array
       jobs = [];
@@ -362,8 +429,19 @@ export async function POST(req: NextRequest) {
     const job = new Job(jobData);
     await job.save();
 
+    // Populate the created job with user information before returning
+    await job.populate('postedBy', 'name email companyName');
+    
+    // Add company information to the created job
+    const poster = job.postedBy as any;
+    const jobObj = job.toObject();
+    if (poster) {
+      jobObj.postedByName = poster.name;
+      jobObj.companyName = poster.companyName || poster.name;
+    }
+
     // Transform the created job based on user role before returning
-    const transformedJob = transformJobForUser(job, userData.role);
+    const transformedJob = transformJobForUser(jobObj, userData.role);
 
     return NextResponse.json(transformedJob);
   } catch (error) {

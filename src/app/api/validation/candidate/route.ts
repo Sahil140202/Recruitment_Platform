@@ -57,7 +57,7 @@ export async function POST(request: NextRequest) {
       validationResult.isValid = false;
       validationResult.errors.push({
         field: 'email',
-        message: 'This email has already been used to apply for this job position',
+        message: 'This is a Duplicate application for this job position, please do not submit again',
         details: {
           candidateName: existingByEmail.candidateName,
           submittedAt: existingByEmail.createdAt

@@ -15,7 +15,8 @@ export interface IUser extends Document {
   password: string;
   phone: string;
   role: UserRole;
-  isPrimary: boolean;
+  companyName?: string; // Add this field for company users
+  isPrimary?: boolean; // For company hierarchy
   isActive: boolean;
   parentId?: mongoose.Types.ObjectId;
   
@@ -24,7 +25,6 @@ export interface IUser extends Document {
   emailVerifiedAt?: Date;
   
   // Company-specific fields
-  companyName?: string;
   companySize?: string;
   designation?: string;
 

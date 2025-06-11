@@ -9,7 +9,7 @@ import Link from "next/link";
 import ProtectedLayout from "@/app/components/layout/ProtectedLayout";
 import DashboardLayout from "@/app/components/layout/DashboardLayout";
 import LoadingSpinner from "@/app/components/ui/LoadingSpinner";
-
+import RichTextEditor from "@/app/components/RichTextEditor"; // Adjust path as needed
 import { RootState } from "../../../../../store/index";
 import {
   useGetJobByIdQuery,
@@ -414,6 +414,14 @@ export default function AdminJobEditPage() {
     }));
   };
 
+  // Handle rich text editor changes
+  const handleRichTextChange = (field: string) => (content: string) => {
+    setFormData((prev: any) => ({
+      ...prev,
+      [field]: content,
+    }));
+  };
+
   // Handle form submission
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -538,14 +546,18 @@ export default function AdminJobEditPage() {
                     >
                       Company Description
                     </label>
-                    <input
-                      type="text"
+                    <textarea
                       name="companyDescription"
                       id="companyDescription"
                       required
-                      value={formData.companyDescription}
+                      rows={6}
+                      value={
+                        formData.companyDescription?.replace(/<[^>]*>/g, "") ||
+                        ""
+                      }
                       onChange={handleInputChange}
                       className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
+                      placeholder="Enter company description..."
                     />
                   </div>
 
@@ -1070,37 +1082,22 @@ export default function AdminJobEditPage() {
                 </h3>
                 <div className="grid grid-cols-1 gap-6">
                   <div>
-                    <label
-                      htmlFor="description"
-                      className="block text-sm font-medium text-gray-700"
-                    >
-                      Job Description
-                    </label>
-                    <textarea
-                      name="description"
-                      id="description"
-                      rows={6}
-                      required
+                    <RichTextEditor
+                      label="Job Description"
                       value={formData.description}
-                      onChange={handleInputChange}
-                      className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
+                      onChange={handleRichTextChange("description")}
+                      required={true}
+                      placeholder="Enter detailed job description, requirements, and responsibilities..."
                     />
                   </div>
 
                   <div>
-                    <label
-                      htmlFor="sourcingGuidelines"
-                      className="block text-sm font-medium text-gray-700"
-                    >
-                      Sourcing Guidelines (Optional)
-                    </label>
-                    <textarea
-                      name="sourcingGuidelines"
-                      id="sourcingGuidelines"
-                      rows={4}
+                    <RichTextEditor
+                      label="Sourcing Guidelines"
                       value={formData.sourcingGuidelines}
-                      onChange={handleInputChange}
-                      className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
+                      onChange={handleRichTextChange("sourcingGuidelines")}
+                      required={false}
+                      placeholder="Enter specific sourcing guidelines, candidate requirements, or recruiting instructions..."
                     />
                   </div>
                 </div>
