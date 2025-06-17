@@ -32,7 +32,8 @@
     "react-hot-toast": "^2.5.2",
     "react-quill": "^2.0.0",
     "react-redux": "^9.2.0",
-    "recharts": "^2.15.3"
+    "recharts": "^2.15.3",
+    "xlsx": "^0.18.5"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4",
