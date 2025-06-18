@@ -366,13 +366,12 @@ export default function TermsAndConditionsPage() {
                 Download as DOCX
               </a>
               
-              <a 
-                href="mailto:support@sourcingscreen.com"
+              <Link href="/contactUs"
                 className="flex items-center px-4 py-2 rounded-md bg-gray-800 hover:bg-gray-700 text-gray-300 text-sm transition-colors"
               >
                 <Mail className="h-4 w-4 mr-2" />
                 Contact Us
-              </a>
+              </Link>
             </div>
           </motion.div>
           
@@ -459,13 +458,13 @@ export default function TermsAndConditionsPage() {
               &copy; {new Date().getFullYear()} SourcingScreen. All rights reserved.
             </p>
             <div className="flex justify-center space-x-6">
-              <Link href="/privacy-policy" className="text-indigo-400 hover:text-indigo-300 transition-colors">
+              <Link href="/privacyPolicy" className="text-indigo-400 hover:text-indigo-300 transition-colors">
                 Privacy Policy
               </Link>
-              <Link href="/contact" className="text-indigo-400 hover:text-indigo-300 transition-colors">
+              <Link href="/contactUs" className="text-indigo-400 hover:text-indigo-300 transition-colors">
                 Contact Us
               </Link>
-              <Link href="/about" className="text-indigo-400 hover:text-indigo-300 transition-colors">
+              <Link href="/whyChooseUs" className="text-indigo-400 hover:text-indigo-300 transition-colors">
                 About Us
               </Link>
             </div>

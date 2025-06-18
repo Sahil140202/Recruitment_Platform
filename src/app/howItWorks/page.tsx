@@ -316,7 +316,7 @@ export default function HowItWorksPage() {
                 <ChevronRight className="ml-2 h-5 w-5" />
               </Link>
               <Link
-                href="/contact"
+                href="/contactUs"
                 className="px-8 py-3 bg-gray-700 hover:bg-gray-600 text-white rounded-lg transition-all duration-300 font-medium"
               >
                 Contact Sales

@@ -393,35 +393,11 @@ export default function Home() {
                     ecosystem Whether you're hiring for technology, healthcare,
                     manufacturing, finance, or any other sector, we have
                     pre-vetted vendor partners across industries ready to
-                    deliver results. Companies get access to a broader,
-                    qualified talent pool while agencies gain access to
-                    high-value job opportunities from around the globe. Why
-                    Choose SourcingScreen? ✅ One Online Platform. Global Agency
-                    Network. ✅ Global Talent Network – Access a diverse pool of
-                    pre-vetted recruitment partners across industries and
-                    geographies. ✅ AI-Powered Matching – Smart algorithms
-                    connect recruiters to the most relevant jobs based on their
-                    expertise. ✅ No Subscription Needed – Join for free, get
-                    matched to high-value jobs, and start submitting candidates
-                    immediately. ✅ Transparent, Scalable, and Results-Driven
-                    Hiring ✅ Streamlined Workflow – Reduce delays with
-                    real-time communication, automated tracking, and seamless
-                    collaboration. A Marketplace Built for Recruiters &
-                    Employers Join the future of recruitment—where every
-                    placement counts. Showcase your best talent, and grow your
-                    recruitment business with every successful hire. 🌐 Explore
-                    SourcingScreen.com Today!
+                    deliver results. <Link href="/ourStory" className="text-blue-600 dark:text-blue-400 hover:underline">Learn more about our story</Link>
                   </p>
                 </div>
 
-                <div className="bg-gradient-to-r from-blue-50 to-purple-50 dark:from-blue-900/20 dark:to-purple-900/20 p-6 rounded-xl border border-blue-200 dark:border-blue-800">
-                  <p className="text-gray-600 dark:text-gray-300 leading-relaxed">
-                    Our team of HR experts and software engineers collaborated
-                    to build a platform that bridges the gap between companies
-                    and recruitment agencies, creating a seamless ecosystem
-                    where both parties can thrive.
-                  </p>
-                </div>
+                
               </div>
             </motion.div>
           </div>
