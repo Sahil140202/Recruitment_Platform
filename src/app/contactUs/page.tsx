@@ -243,29 +243,16 @@ export default function ContactPage() {
 
                   <div className="flex items-start">
                     <div className="h-10 w-10 bg-indigo-500/20 rounded-lg flex items-center justify-center mr-4 mt-1">
-                      <Phone className="h-5 w-5 text-indigo-400" />
-                    </div>
-                    <div>
-                      <h3 className="font-medium text-gray-200">Phone</h3>
-                      <p className="text-gray-300 mt-1">+1 (555) 123-4567</p>
-                      <p className="text-gray-400 text-sm mt-1">
-                        Mon-Fri 9AM-6PM EST
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="flex items-start">
-                    <div className="h-10 w-10 bg-indigo-500/20 rounded-lg flex items-center justify-center mr-4 mt-1">
                       <MapPin className="h-5 w-5 text-indigo-400" />
                     </div>
                     <div>
                       <h3 className="font-medium text-gray-200">Office</h3>
                       <p className="text-gray-300 mt-1">
-                        123 Business Street
+                        4th floor, Plot No. 70,
                         <br />
-                        Suite 100
+                        Scheme No. 54, PU-4, Vijay Nagar,
                         <br />
-                        New York, NY 10001
+                        Indore, Madhya Pradesh, 452010
                       </p>
                     </div>
                   </div>
@@ -279,11 +266,7 @@ export default function ContactPage() {
                         Business Hours
                       </h3>
                       <p className="text-gray-300 mt-1">
-                        Monday - Friday: 9:00 AM - 6:00 PM
-                        <br />
-                        Saturday: 10:00 AM - 4:00 PM
-                        <br />
-                        Sunday: Closed
+                        Monday - Friday: 10:00 AM - 7:00 PM
                       </p>
                     </div>
                   </div>

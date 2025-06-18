@@ -91,7 +91,7 @@ export default function Home() {
                 How It Works
               </Link>
               <Link
-                href="#why-choose-us"
+                href="/whyChooseUs"
                 className="text-gray-600 hover:text-indigo-600 dark:text-gray-300 dark:hover:text-indigo-400 px-3 py-2 font-medium text-sm"
               >
                 Why Choose Us
@@ -800,247 +800,181 @@ export default function Home() {
       </section>
 
       {/* Why Choose SourcingScreen Section */}
-      <motion.div
-        initial="hidden"
-        whileInView="visible"
-        viewport={{ once: true }}
-        variants={fadeIn}
-        className="text-center mb-16"
-      >
-        <h2 className="text-4xl md:text-5xl font-bold text-gray-900 dark:text-white mb-6">
-          Why Choose SourcingScreen?
-        </h2>
-        <div className="w-32 h-1 bg-gradient-to-r from-blue-500 to-indigo-600 mx-auto mb-6"></div>
-        <p className="text-xl text-gray-600 dark:text-gray-300 max-w-4xl mx-auto leading-relaxed">
-          SourcingScreen combines the collaborative power of expert recruiters
-          with smart matching algorithms, ensuring companies find the right
-          candidates without delays or high agency fees.
-        </p>
-      </motion.div>
+      <div className="bg-gradient-to-br from-slate-800 via-slate-900 to-blue-900 py-20 px-4">
+        <div className="max-w-7xl mx-auto">
+          {/* Header Section */}
+          <motion.div
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true }}
+            variants={fadeIn}
+            className="text-center mb-16"
+          >
+            <h1 className="text-4xl md:text-6xl font-bold text-white mb-8 leading-tight">
+              Why Choose SourcingScreen?
+            </h1>
+            <p className="text-xl md:text-2xl text-slate-300 max-w-4xl mx-auto leading-relaxed">
+              SourcingScreen combines the collaborative power of expert
+              recruiters with smart matching algorithms, ensuring companies find
+              the right candidates without delays or high agency fees.
+            </p>
+          </motion.div>
 
-      <motion.div
-        initial="hidden"
-        whileInView="visible"
-        viewport={{ once: true }}
-        variants={staggerContainer}
-        className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8"
-      >
-        {/* Global Network */}
-        <motion.div
-          variants={fadeIn}
-          className="group bg-white dark:bg-gray-800 rounded-2xl shadow-lg hover:shadow-2xl transition-all duration-300 transform hover:-translate-y-2 p-8 border border-gray-100 dark:border-gray-700"
-        >
-          <div className="flex items-center mb-6">
-            <div className="text-4xl mr-4 group-hover:scale-110 transition-transform duration-300">
-              🌐
-            </div>
-            <div className="w-12 h-1 bg-gradient-to-r from-blue-500 to-indigo-600 rounded-full"></div>
-          </div>
-          <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-4 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors duration-300">
-            Global Network of Specialized Recruiters
-          </h3>
-          <p className="text-gray-600 dark:text-gray-300 leading-relaxed">
-            Tap into a growing pool of pre-vetted, domain-specific recruitment
-            agencies across industries and geographies.
-          </p>
-          <div className="mt-6 flex items-center text-blue-600 dark:text-blue-400 font-medium group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors duration-300">
-            <span className="text-sm">Learn more</span>
-            <svg
-              className="w-4 h-4 ml-2 group-hover:translate-x-2 transition-transform duration-300"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth="2"
-                d="M9 5l7 7-7 7"
-              ></path>
-            </svg>
-          </div>
-        </motion.div>
+          {/* Features Grid */}
+          <motion.div
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true }}
+            variants={staggerContainer}
+            className="grid grid-cols-1 md:grid-cols-2 gap-12 max-w-5xl mx-auto"
+          >
+            {/* Global Network */}
+            <motion.div variants={fadeIn} className="text-center group">
+              <div className="w-20 h-20 mx-auto mb-6 bg-blue-500/10 rounded-full flex items-center justify-center group-hover:bg-blue-500/20 transition-all duration-300 group-hover:scale-110">
+                <svg
+                  className="w-10 h-10 text-blue-400"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <circle cx="12" cy="12" r="10" />
+                  <circle cx="8" cy="8" r="2" />
+                  <circle cx="16" cy="8" r="2" />
+                  <circle cx="8" cy="16" r="2" />
+                  <circle cx="16" cy="16" r="2" />
+                  <path d="M12 2v4M12 18v4M2 12h4M18 12h4" />
+                </svg>
+              </div>
+              <h3 className="text-2xl font-semibold text-white mb-4 flex items-center justify-center gap-3">
+                <span className="text-green-400 text-xl">✓</span>
+                Global Network of Specialized Recruiters
+              </h3>
+              <p className="text-slate-300 text-lg leading-relaxed">
+                Tap into a growing pool of pre-vetted, domain-specific
+                recruitment agencies across industries and geographies.
+              </p>
+            </motion.div>
 
-        {/* Faster Time-to-Hire */}
-        <motion.div
-          variants={fadeIn}
-          className="group bg-white dark:bg-gray-800 rounded-2xl shadow-lg hover:shadow-2xl transition-all duration-300 transform hover:-translate-y-2 p-8 border border-gray-100 dark:border-gray-700"
-        >
-          <div className="flex items-center mb-6">
-            <div className="text-4xl mr-4 group-hover:scale-110 transition-transform duration-300">
-              ⚡
-            </div>
-            <div className="w-12 h-1 bg-gradient-to-r from-blue-500 to-indigo-600 rounded-full"></div>
-          </div>
-          <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-4 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors duration-300">
-            Faster Time-to-Hire
-          </h3>
-          <p className="text-gray-600 dark:text-gray-300 leading-relaxed">
-            Reduce hiring cycles by connecting instantly with domain-specific
-            recruiters who can source qualified candidates quickly.
-          </p>
-          <div className="mt-6 flex items-center text-blue-600 dark:text-blue-400 font-medium group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors duration-300">
-            <span className="text-sm">Learn more</span>
-            <svg
-              className="w-4 h-4 ml-2 group-hover:translate-x-2 transition-transform duration-300"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth="2"
-                d="M9 5l7 7-7 7"
-              ></path>
-            </svg>
-          </div>
-        </motion.div>
+            {/* Faster Time-to-Hire */}
+            <motion.div variants={fadeIn} className="text-center group">
+              <div className="w-20 h-20 mx-auto mb-6 bg-blue-500/10 rounded-full flex items-center justify-center group-hover:bg-blue-500/20 transition-all duration-300 group-hover:scale-110">
+                <svg
+                  className="w-10 h-10 text-blue-400"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <circle cx="12" cy="12" r="10" />
+                  <polyline points="12,6 12,12 16,14" />
+                </svg>
+              </div>
+              <h3 className="text-2xl font-semibold text-white mb-4 flex items-center justify-center gap-3">
+                <span className="text-green-400 text-xl">✓</span>
+                Faster Time-to-Hire
+              </h3>
+              <p className="text-slate-300 text-lg leading-relaxed">
+                Reduce hiring cycles by connecting instantly with
+                domain-specific recruiters who can source qualified candidates
+                quickly.
+              </p>
+            </motion.div>
 
-        {/* End-to-End Transparency */}
-        <motion.div
-          variants={fadeIn}
-          className="group bg-white dark:bg-gray-800 rounded-2xl shadow-lg hover:shadow-2xl transition-all duration-300 transform hover:-translate-y-2 p-8 border border-gray-100 dark:border-gray-700"
-        >
-          <div className="flex items-center mb-6">
-            <div className="text-4xl mr-4 group-hover:scale-110 transition-transform duration-300">
-              📊
-            </div>
-            <div className="w-12 h-1 bg-gradient-to-r from-blue-500 to-indigo-600 rounded-full"></div>
-          </div>
-          <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-4 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors duration-300">
-            End-to-End Transparency
-          </h3>
-          <p className="text-gray-600 dark:text-gray-300 leading-relaxed">
-            Track candidates, recruiter performance, and communication history
-            through a centralized dashboard.
-          </p>
-          <div className="mt-6 flex items-center text-blue-600 dark:text-blue-400 font-medium group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors duration-300">
-            <span className="text-sm">Learn more</span>
-            <svg
-              className="w-4 h-4 ml-2 group-hover:translate-x-2 transition-transform duration-300"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth="2"
-                d="M9 5l7 7-7 7"
-              ></path>
-            </svg>
-          </div>
-        </motion.div>
+            {/* End-to-End Transparency */}
+            <motion.div variants={fadeIn} className="text-center group">
+              <div className="w-20 h-20 mx-auto mb-6 bg-blue-500/10 rounded-full flex items-center justify-center group-hover:bg-blue-500/20 transition-all duration-300 group-hover:scale-110">
+                <svg
+                  className="w-10 h-10 text-blue-400"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
+                  <polyline points="9,9 9,15" />
+                  <polyline points="15,9 15,15" />
+                  <polyline points="9,12 15,12" />
+                </svg>
+              </div>
+              <h3 className="text-2xl font-semibold text-white mb-4 flex items-center justify-center gap-3">
+                <span className="text-green-400 text-xl">✓</span>
+                End-to-End Transparency
+              </h3>
+              <p className="text-slate-300 text-lg leading-relaxed">
+                Track candidates, recruiter performance, and communication
+                history through a centralized dashboard.
+              </p>
+            </motion.div>
 
-        {/* No Upfront Fees */}
-        <motion.div
-          variants={fadeIn}
-          className="group bg-white dark:bg-gray-800 rounded-2xl shadow-lg hover:shadow-2xl transition-all duration-300 transform hover:-translate-y-2 p-8 border border-gray-100 dark:border-gray-700"
-        >
-          <div className="flex items-center mb-6">
-            <div className="text-4xl mr-4 group-hover:scale-110 transition-transform duration-300">
-              💰
-            </div>
-            <div className="w-12 h-1 bg-gradient-to-r from-blue-500 to-indigo-600 rounded-full"></div>
-          </div>
-          <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-4 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors duration-300">
-            No Upfront Fees
-          </h3>
-          <p className="text-gray-600 dark:text-gray-300 leading-relaxed">
-            Pay only when you successfully hire a candidate. There are no hidden
-            charges or subscription costs.
-          </p>
-          <div className="mt-6 flex items-center text-blue-600 dark:text-blue-400 font-medium group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors duration-300">
-            <span className="text-sm">Learn more</span>
-            <svg
-              className="w-4 h-4 ml-2 group-hover:translate-x-2 transition-transform duration-300"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth="2"
-                d="M9 5l7 7-7 7"
-              ></path>
-            </svg>
-          </div>
-        </motion.div>
+            {/* No Upfront Fees */}
+            <motion.div variants={fadeIn} className="text-center group">
+              <div className="w-20 h-20 mx-auto mb-6 bg-blue-500/10 rounded-full flex items-center justify-center group-hover:bg-blue-500/20 transition-all duration-300 group-hover:scale-110">
+                <svg
+                  className="w-10 h-10 text-blue-400"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <circle cx="12" cy="12" r="10" />
+                  <path d="M16 8l-4 4-4-4" />
+                  <path d="M12 12v8" />
+                </svg>
+              </div>
+              <h3 className="text-2xl font-semibold text-white mb-4 flex items-center justify-center gap-3">
+                <span className="text-green-400 text-xl">✓</span>
+                No Upfront Fees
+              </h3>
+              <p className="text-slate-300 text-lg leading-relaxed">
+                Pay only when you successfully hire a candidate. There are no
+                hidden charges or subscription costs.
+              </p>
+            </motion.div>
 
-        {/* AI-Driven Matching */}
-        <motion.div
-          variants={fadeIn}
-          className="group bg-white dark:bg-gray-800 rounded-2xl shadow-lg hover:shadow-2xl transition-all duration-300 transform hover:-translate-y-2 p-8 border border-gray-100 dark:border-gray-700"
-        >
-          <div className="flex items-center mb-6">
-            <div className="text-4xl mr-4 group-hover:scale-110 transition-transform duration-300">
-              🤖
-            </div>
-            <div className="w-12 h-1 bg-gradient-to-r from-blue-500 to-indigo-600 rounded-full"></div>
-          </div>
-          <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-4 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors duration-300">
-            AI-Driven Matching
-          </h3>
-          <p className="text-gray-600 dark:text-gray-300 leading-relaxed">
-            SourcingScreen uses intelligent matchmaking to connect jobs with the
-            best-suited recruiters in real time.
-          </p>
-          <div className="mt-6 flex items-center text-blue-600 dark:text-blue-400 font-medium group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors duration-300">
-            <span className="text-sm">Learn more</span>
-            <svg
-              className="w-4 h-4 ml-2 group-hover:translate-x-2 transition-transform duration-300"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth="2"
-                d="M9 5l7 7-7 7"
-              ></path>
-            </svg>
-          </div>
-        </motion.div>
+            {/* AI-Driven Matching */}
+            <motion.div variants={fadeIn} className="text-center group">
+              <div className="w-20 h-20 mx-auto mb-6 bg-blue-500/10 rounded-full flex items-center justify-center group-hover:bg-blue-500/20 transition-all duration-300 group-hover:scale-110">
+                <svg
+                  className="w-10 h-10 text-blue-400"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
+                  <circle cx="12" cy="12" r="3" />
+                </svg>
+              </div>
+              <h3 className="text-2xl font-semibold text-white mb-4 flex items-center justify-center gap-3">
+                <span className="text-green-400 text-xl">✓</span>
+                AI-Driven Matching
+              </h3>
+              <p className="text-slate-300 text-lg leading-relaxed">
+                SourcingScreen uses intelligent matchmaking to connect jobs with
+                the best-suited recruiters in real time.
+              </p>
+            </motion.div>
 
-        {/* Scalable */}
-        <motion.div
-          variants={fadeIn}
-          className="group bg-white dark:bg-gray-800 rounded-2xl shadow-lg hover:shadow-2xl transition-all duration-300 transform hover:-translate-y-2 p-8 border border-gray-100 dark:border-gray-700"
-        >
-          <div className="flex items-center mb-6">
-            <div className="text-4xl mr-4 group-hover:scale-110 transition-transform duration-300">
-              📈
-            </div>
-            <div className="w-12 h-1 bg-gradient-to-r from-blue-500 to-indigo-600 rounded-full"></div>
-          </div>
-          <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-4 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors duration-300">
-            Scalable for Enterprises & Startups
-          </h3>
-          <p className="text-gray-600 dark:text-gray-300 leading-relaxed">
-            Whether you're a high-growth startup or a global enterprise, our
-            flexible platform adapts to your hiring needs.
-          </p>
-          <div className="mt-6 flex items-center text-blue-600 dark:text-blue-400 font-medium group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors duration-300">
-            <span className="text-sm">Learn more</span>
-            <svg
-              className="w-4 h-4 ml-2 group-hover:translate-x-2 transition-transform duration-300"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth="2"
-                d="M9 5l7 7-7 7"
-              ></path>
-            </svg>
-          </div>
-        </motion.div>
-      </motion.div>
+            {/* Scalable */}
+            <motion.div variants={fadeIn} className="text-center group">
+              <div className="w-20 h-20 mx-auto mb-6 bg-blue-500/10 rounded-full flex items-center justify-center group-hover:bg-blue-500/20 transition-all duration-300 group-hover:scale-110">
+                <svg
+                  className="w-10 h-10 text-blue-400"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <polyline points="22,12 18,12 15,21 9,3 6,12 2,12" />
+                </svg>
+              </div>
+              <h3 className="text-2xl font-semibold text-white mb-4 flex items-center justify-center gap-3">
+                <span className="text-green-400 text-xl">✓</span>
+                Scalable for Enterprises & Startups
+              </h3>
+              <p className="text-slate-300 text-lg leading-relaxed">
+                Whether you're a high-growth startup or a global enterprise, our
+                flexible platform adapts to your hiring needs.
+              </p>
+            </motion.div>
+          </motion.div>
+        </div>
+      </div>
 
       {/* Call to Action */}
       <motion.div
