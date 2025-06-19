@@ -31,7 +31,7 @@ import DashboardLayout from "@/app/components/layout/DashboardLayout";
 import { ResumeStatus } from "@/app/constants/resumeStatus";
 import { useRouter } from "next/navigation";
 
-export default function AdminSubmissionsPage() {
+export default function InternalSubmissionsPage() {
   const [selectedResumeId, setSelectedResumeId] = useState<string | null>(null);
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState<string>("");
@@ -62,7 +62,7 @@ export default function AdminSubmissionsPage() {
   const [updateResumeStatus] = useUpdateResumeStatusMutation();
 
   const handleViewResume = (resumeId: string) => {
-    router.push(`/dashboard/admin/submissions/${resumeId}`);
+    router.push(`/dashboard/internal/submissions/${resumeId}`);
   };
 
   const handleStatusChange = async (
@@ -103,28 +103,35 @@ export default function AdminSubmissionsPage() {
     setRecruiterFilter("");
   };
 
-  // Get unique job IDs and titles from resumes
+  // Get unique job IDs and titles from resumes - Fixed to handle object structure
   const uniqueJobs = resumes
-    ? [...new Set(resumes.map((resume) => resume.jobId))].map((jobId) => {
-        const resume = resumes.find((r) => r.jobId === jobId);
+    ? [...new Set(resumes.map(resume => resume.jobId?._id || ''))]
+      .filter(id => id)
+      .map(jobId => {
+        const resume = resumes.find(r => r.jobId?._id === jobId);
         return {
-          id: jobId.toString(),
-          title: resume?.jobTitle || "Unknown Job",
+          id: jobId,
+          title: typeof resume?.jobId === "object" && "title" in (resume?.jobId ?? {}) 
+            ? (resume.jobId as { title?: string }).title || "Unknown Job"
+            : "Unknown Job",
         };
       })
     : [];
 
-  // Get unique recruiters
+  // Get unique recruiters - Fixed to properly handle null/undefined values
   const uniqueRecruiters = resumes
-    ? [...new Set(resumes.map((resume) => resume.submittedBy))].map(
-        (recruiterId) => {
-          const resume = resumes.find((r) => r.submittedBy === recruiterId);
-          return {
-            id: recruiterId ? recruiterId.toString() : "",
-            name: resume?.submittedByName || "Unknown Recruiter",
-          };
-        }
-      )
+    ? [...new Set(resumes.map(resume => resume.submittedBy?._id || ''))]
+      .filter(id => id)
+      .map(recruiterId => {
+        const resume = resumes.find(r => r.submittedBy?._id === recruiterId);
+        return {
+          id: recruiterId,
+          name:
+            typeof resume?.submittedBy === "object" && "name" in (resume?.submittedBy ?? {})
+              ? (resume.submittedBy as { name?: string }).name || "Unknown Recruiter"
+              : "Unknown Recruiter",
+        };
+      })
     : [];
 
   const handleOpenModal = (resumeId: string) => {
@@ -142,24 +149,21 @@ export default function AdminSubmissionsPage() {
     ? resumes.filter((resume) => {
         const matchesSearch =
           searchTerm === "" ||
-          resume.candidateName
-            .toLowerCase()
-            .includes(searchTerm.toLowerCase()) ||
-          resume.jobTitle?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-          resume.qualification
-            .toLowerCase()
-            .includes(searchTerm.toLowerCase()) ||
-          resume.email?.toLowerCase().includes(searchTerm.toLowerCase());
+          resume.candidateName.toLowerCase().includes(searchTerm.toLowerCase()) ||
+          (typeof resume.jobId === "object" && "title" in (resume.jobId ?? {}) && (resume.jobId as { title?: string }).title
+            ? ((resume.jobId as { title?: string }).title as string).toLowerCase().includes(searchTerm.toLowerCase())
+            : false) ||
+          resume.qualification.toLowerCase().includes(searchTerm.toLowerCase()) ||
+          (resume.email || "").toLowerCase().includes(searchTerm.toLowerCase());
 
         const matchesStatus =
           statusFilter === "" || resume.status === statusFilter;
 
         const matchesJob =
-          jobFilter === "" || resume.jobId.toString() === jobFilter;
+          jobFilter === "" || (resume.jobId?._id?.toString() || "") === jobFilter;
 
         const matchesRecruiter =
-          recruiterFilter === "" ||
-          resume.submittedBy?.toString() === recruiterFilter;
+          recruiterFilter === "" || (resume.submittedBy?._id?.toString() || "") === recruiterFilter;
 
         return matchesSearch && matchesStatus && matchesJob && matchesRecruiter;
       })
@@ -209,7 +213,7 @@ export default function AdminSubmissionsPage() {
   }
 
   return (
-    <ProtectedLayout allowedRoles={["ADMIN"]}>
+    <ProtectedLayout allowedRoles={["INTERNAL"]}>
       <DashboardLayout>
         <div className="p-6">
           <h1 className="text-2xl font-bold mb-6">All Submissions</h1>
@@ -366,7 +370,7 @@ export default function AdminSubmissionsPage() {
                   >
                     <option value="">All Jobs</option>
                     {uniqueJobs.map((job) => (
-                      <option key={job.id} value={job.id}>
+                      <option key={job.id?.toString()} value={job.id?.toString()}>
                         {job.title}
                       </option>
                     ))}
@@ -389,7 +393,7 @@ export default function AdminSubmissionsPage() {
                   >
                     <option value="">All Recruiters</option>
                     {uniqueRecruiters.map((recruiter) => (
-                      <option key={recruiter.id} value={recruiter.id}>
+                      <option key={recruiter.id?.toString()} value={recruiter.id?.toString()}>
                         {recruiter.name}
                       </option>
                     ))}
@@ -468,7 +472,9 @@ export default function AdminSubmissionsPage() {
                         </td>
                         <td className="px-6 py-4 whitespace-nowrap">
                           <div className="text-sm text-gray-900 flex items-center">
-                            {resume.jobTitle || "Unknown Job"}
+                            {typeof resume.jobId === "object" && "title" in (resume.jobId ?? {}) 
+                              ? (resume.jobId as { title?: string }).title || "Unknown Job"
+                              : "Unknown Job"}
                             <Eye
                               className="ml-2 h-4 w-4 text-indigo-500 cursor-pointer hover:text-indigo-700"
                               onClick={(e) => {
@@ -482,7 +488,9 @@ export default function AdminSubmissionsPage() {
                           </div>
                         </td>
                         <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                          {resume.submittedByName || "Unknown Recruiter"}
+                          {typeof resume.submittedBy === "object" && "name" in (resume.submittedBy ?? {}) 
+                            ? (resume.submittedBy as { name?: string }).name || "Unknown Recruiter"
+                            : "Unknown Recruiter"}
                         </td>
                         <td className="px-6 py-4 whitespace-nowrap">
                           <div className="flex flex-col space-y-2">
