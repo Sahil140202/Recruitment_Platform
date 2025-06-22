@@ -11,6 +11,7 @@ import { RootState } from "../../../store/index";
 import {
   useGetJobsQuery,
   useUpdateJobStatusMutation,
+  useDeleteJobMutation,
 } from "../../../store/services/jobsApi";
 import LoadingSpinner from "@/app/components/ui/LoadingSpinner";
 import { UserRole } from "@/app/constants/userRoles";
@@ -24,7 +25,9 @@ import {
   DocumentTextIcon,
   ArrowPathIcon,
   PlusIcon,
+  TrashIcon,
 } from "@heroicons/react/24/outline";
+import { toast } from "react-hot-toast";
 
 export default function AdminJobsPage() {
   const { user } = useSelector((state: RootState) => state.auth);
@@ -32,12 +35,17 @@ export default function AdminJobsPage() {
 
   const { data: jobs, isLoading, error, refetch } = useGetJobsQuery();
   const [updateJobStatus] = useUpdateJobStatusMutation();
+  const [deleteJob, { isLoading: isDeleting }] = useDeleteJobMutation();
 
   // Search and filter states
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState("");
   const [jobTypeFilter, setJobTypeFilter] = useState("");
   const [companyFilter, setCompanyFilter] = useState("");
+
+  // Delete modal states
+  const [jobToDelete, setJobToDelete] = useState<string | null>(null);
+  const [isModalOpen, setIsModalOpen] = useState(false);
 
   // Redirect to appropriate dashboard based on role
   useEffect(() => {
@@ -54,11 +62,38 @@ export default function AdminJobsPage() {
   const handleStatusChange = async (jobId: string, newStatus: JobStatus) => {
     try {
       await updateJobStatus({ id: jobId, status: newStatus }).unwrap();
+      toast.success("Job status updated successfully");
       refetch(); // Refresh the jobs list
     } catch (error) {
       console.error("Failed to update job status:", error);
-      // Show error notification
+      toast.error("Failed to update job status");
     }
+  };
+
+  // Handle job deletion
+  const handleDelete = async (id: string) => {
+    try {
+      await deleteJob(id).unwrap();
+      toast.success("Job deleted successfully");
+      setIsModalOpen(false);
+      setJobToDelete(null);
+      refetch();
+    } catch (error) {
+      toast.error("Failed to delete job");
+      console.error("Error deleting job:", error);
+    }
+  };
+
+  // Open delete confirmation modal
+  const openDeleteModal = (id: string) => {
+    setJobToDelete(id);
+    setIsModalOpen(true);
+  };
+
+  // Close delete confirmation modal
+  const closeDeleteModal = () => {
+    setIsModalOpen(false);
+    setJobToDelete(null);
   };
 
   // Filter jobs based on search term and filters
@@ -369,6 +404,13 @@ export default function AdminJobsPage() {
                         >
                           <DocumentTextIcon className="w-4 h-4" />
                         </button>
+                        <button
+                          onClick={() => openDeleteModal(job._id as string)}
+                          className="p-2 text-red-600 hover:text-red-900 hover:bg-red-50 rounded"
+                          title="Delete Job"
+                        >
+                          <TrashIcon className="w-4 h-4" />
+                        </button>
                       </div>
                     </div>
                   ))
@@ -530,6 +572,13 @@ export default function AdminJobsPage() {
                               >
                                 <DocumentTextIcon className="w-4 h-4" />
                               </button>
+                              <button
+                                onClick={() => openDeleteModal(job._id as string)}
+                                className="p-1 text-red-600 hover:text-red-900 hover:bg-red-50 rounded"
+                                title="Delete Job"
+                              >
+                                <TrashIcon className="w-4 h-4" />
+                              </button>
                             </div>
                           </td>
                         </tr>
@@ -549,6 +598,42 @@ export default function AdminJobsPage() {
               </div>
             </div>
           </div>
+
+          {/* Delete Confirmation Modal */}
+          {isModalOpen && (
+            <div className="fixed inset-0 z-50 flex items-center justify-center bg-gray-900 bg-opacity-50">
+              <div className="bg-white rounded-lg shadow-lg p-6 max-w-sm mx-auto">
+                <h2 className="text-lg font-semibold mb-4 text-gray-900">
+                  Delete Job
+                </h2>
+                <p className="text-gray-600 mb-6">
+                  Are you sure you want to delete this job? This action cannot
+                  be undone and will permanently remove all associated data
+                  including applications.
+                </p>
+                <div className="flex justify-end space-x-3">
+                  <button
+                    onClick={closeDeleteModal}
+                    className="px-4 py-2 text-sm font-medium text-gray-700 bg-gray-100 border border-gray-300 rounded-md hover:bg-gray-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-500"
+                    disabled={isDeleting}
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    onClick={() => handleDelete(jobToDelete!)}
+                    disabled={isDeleting}
+                    className={`px-4 py-2 text-sm font-medium text-white rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500 ${
+                      isDeleting
+                        ? "bg-gray-400 cursor-not-allowed"
+                        : "bg-red-600 hover:bg-red-700"
+                    }`}
+                  >
+                    {isDeleting ? "Deleting..." : "Delete"}
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
         </div>
       </DashboardLayout>
     </ProtectedLayout>

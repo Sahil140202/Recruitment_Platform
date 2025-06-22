@@ -4,6 +4,7 @@ import { useState } from "react";
 import {
   useGetAllSubmissionsQuery,
   useUpdateResumeStatusMutation,
+  useDeleteResumeMutation,
 } from "../../../store/services/resumesApi";
 import ResumeStatusBadge from "@/app/components/company/ResumeStatusBadge";
 import {
@@ -23,6 +24,8 @@ import {
   CheckCircle,
   AlertCircle,
   Copy,
+  Trash2,
+  X,
 } from "lucide-react";
 import ErrorAlert from "@/app/components/ui/ErrorAlert";
 import ResumeDetailModal from "@/app/components/company/ResumeDetailModal";
@@ -50,6 +53,17 @@ export default function AdminSubmissionsPage() {
   const [selectedResumeForModal, setSelectedResumeForModal] = useState<
     string | null
   >(null);
+  
+  // Delete confirmation modal state
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+  const [resumeToDelete, setResumeToDelete] = useState<{
+    id: string;
+    candidateName: string;
+  } | null>(null);
+  const [deleteLoading, setDeleteLoading] = useState(false);
+  const [deleteSuccess, setDeleteSuccess] = useState<string | null>(null);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
+
   const router = useRouter();
 
   const {
@@ -60,6 +74,7 @@ export default function AdminSubmissionsPage() {
   } = useGetAllSubmissionsQuery();
 
   const [updateResumeStatus] = useUpdateResumeStatusMutation();
+  const [deleteResume] = useDeleteResumeMutation();
 
   const handleViewResume = (resumeId: string) => {
     router.push(`/dashboard/admin/submissions/${resumeId}`);
@@ -94,6 +109,47 @@ export default function AdminSubmissionsPage() {
     } finally {
       setUpdateStatusLoading((prev) => ({ ...prev, [resumeId]: false }));
     }
+  };
+
+  // Delete functions
+  const handleDeleteClick = (resumeId: string, candidateName: string) => {
+    setResumeToDelete({ id: resumeId, candidateName });
+    setShowDeleteConfirm(true);
+  };
+
+  const handleDeleteConfirm = async () => {
+    if (!resumeToDelete) return;
+
+    setDeleteLoading(true);
+    setDeleteSuccess(null);
+    setDeleteError(null);
+
+    try {
+      await deleteResume(resumeToDelete.id).unwrap();
+      setDeleteSuccess(`Resume for ${resumeToDelete.candidateName} deleted successfully`);
+      setShowDeleteConfirm(false);
+      setResumeToDelete(null);
+
+      // Clear success message after 3 seconds
+      setTimeout(() => {
+        setDeleteSuccess(null);
+      }, 3000);
+    } catch (err) {
+      console.error("Failed to delete resume:", err);
+      setDeleteError("Failed to delete resume. Please try again.");
+
+      // Clear error message after 3 seconds
+      setTimeout(() => {
+        setDeleteError(null);
+      }, 3000);
+    } finally {
+      setDeleteLoading(false);
+    }
+  };
+
+  const handleDeleteCancel = () => {
+    setShowDeleteConfirm(false);
+    setResumeToDelete(null);
   };
 
   const clearFilters = () => {
@@ -230,6 +286,21 @@ export default function AdminSubmissionsPage() {
             <div className="mb-4 bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded flex items-center">
               <AlertCircle className="h-5 w-5 mr-2" />
               {statusUpdateError}
+            </div>
+          )}
+
+          {/* Delete notifications */}
+          {deleteSuccess && (
+            <div className="mb-4 bg-green-50 border border-green-200 text-green-700 px-4 py-3 rounded flex items-center">
+              <CheckCircle className="h-5 w-5 mr-2" />
+              {deleteSuccess}
+            </div>
+          )}
+
+          {deleteError && (
+            <div className="mb-4 bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded flex items-center">
+              <AlertCircle className="h-5 w-5 mr-2" />
+              {deleteError}
             </div>
           )}
 
@@ -613,14 +684,25 @@ export default function AdminSubmissionsPage() {
                           </div>
                         </td>
                         <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
-                          <button
-                            onClick={() =>
-                              handleViewResume(resume._id as string)
-                            }
-                            className="text-indigo-600 hover:text-indigo-900 bg-indigo-50 px-3 py-1 rounded-md"
-                          >
-                            View Details
-                          </button>
+                          <div className="flex flex-col space-y-2">
+                            <button
+                              onClick={() =>
+                                handleViewResume(resume._id as string)
+                              }
+                              className="text-indigo-600 hover:text-indigo-900 bg-indigo-50 px-3 py-1 rounded-md text-xs"
+                            >
+                              View Details
+                            </button>
+                            <button
+                              onClick={() =>
+                                handleDeleteClick(resume._id as string, resume.candidateName)
+                              }
+                              className="text-red-600 hover:text-red-900 bg-red-50 px-3 py-1 rounded-md text-xs flex items-center justify-center"
+                            >
+                              <Trash2 className="h-3 w-3 mr-1" />
+                              Delete
+                            </button>
+                          </div>
                         </td>
                       </tr>
                     ))}
@@ -630,15 +712,53 @@ export default function AdminSubmissionsPage() {
             </div>
           </div>
         </div>
-      </DashboardLayout>
 
-      {/* Resume Detail Modal */}
-      {isModalOpen && selectedResumeForModal && (
-        <ResumeDetailModal
-          resumeId={selectedResumeForModal}
-          onClose={handleCloseModal}
-        />
-      )}
+        {/* Delete Confirmation Modal */}
+        {showDeleteConfirm && resumeToDelete && (
+          <div className="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full z-50">
+            <div className="relative top-20 mx-auto p-5 border w-96 shadow-lg rounded-md bg-white">
+              <div className="mt-3 text-center">
+                <div className="mx-auto flex items-center justify-center h-12 w-12 rounded-full bg-red-100">
+                  <Trash2 className="h-6 w-6 text-red-600" />
+                </div>
+                <h3 className="text-lg font-medium text-gray-900 mt-2">
+                  Delete Resume for {resumeToDelete.candidateName}?
+                </h3>
+                <p className="text-sm text-gray-500 mt-1">
+                  Are you sure you want to delete this resume? This action cannot
+                  be undone.
+                </p>
+                <div className="mt-4">
+                  <button
+                    onClick={handleDeleteConfirm}
+                    disabled={deleteLoading}
+                    className="inline-flex justify-center px-4 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-red-600 hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500"
+                  >
+                    {deleteLoading ? (
+                      <Loader2 className="h-5 w-5 animate-spin" />
+                    ) : (
+                      "Delete"
+                    )}
+                  </button>
+                  <button
+                    onClick={handleDeleteCancel}
+                    className="ml-3 inline-flex justify-center px-4 py-2 border border-gray-300 shadow-sm text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                  >
+                    Cancel
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+        {/* Resume Detail Modal */}
+        {isModalOpen && selectedResumeForModal && (
+          <ResumeDetailModal
+            resumeId={selectedResumeForModal}
+            onClose={handleCloseModal}
+          />
+        )}
+      </DashboardLayout>
     </ProtectedLayout>
   );
 }
